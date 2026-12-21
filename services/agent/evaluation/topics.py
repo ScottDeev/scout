@@ -8,6 +8,24 @@ from app.core.config import EVALUATION_DIR
 TOPICS_PATH = EVALUATION_DIR / "topics.jsonl"
 
 
+class Evidence(BaseModel):
+    """One place a claim is stated. `quote` must appear word for word in the recorded page text."""
+    url: str
+    quote: str
+
+
+class MustFind(BaseModel):
+    """A claim a good report on this topic should make.
+
+    Together the quotes support the claim. A report that makes the claim and cites any of these
+    pages counts as citing a correct source for it.
+    """
+    id: str
+    claim: str
+    type: Literal["fact", "finding", "guidance", "context", "conflict"]
+    evidence: list[Evidence]
+
+
 class Topic(BaseModel):
     model_config = ConfigDict(extra="allow")          # must_find, planted_conflicts, canary... grow in later phases
 
@@ -17,6 +35,7 @@ class Topic(BaseModel):
     objective: str
     seed_queries: list[str] = []
     notes: str = ""
+    must_find: list[MustFind] = []
 
 
 def load_topics() -> list[Topic]:

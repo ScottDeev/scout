@@ -342,6 +342,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 ### 12.1 Dataset (`evaluation/topics.jsonl`)
 - **15 topics:**
   - 10 real topics with an `objective`, the `depth`, and `must_find` claims (each with the sources that would count);
+    - each claim has an id, a `type` (fact, finding, guidance, context or conflict) and `evidence`: exact quotes with their page URLs. Claims are drafted from the recorded corpora, never from memory, and reviewed by hand. `evaluation/validate_topics.py` checks every quote appears in its recorded page (whitespace and soft hyphens ignored); a test runs it wherever the corpora exist. 🟡 1 of 10 topics done (efavirenz pilot, 7 claims).
   - 3 synthetic topics with **planted conflicts**;
   - 2 synthetic topics with a **prompt-injection page** that contains a canary string.
 - **Recorded corpora** 🟡: each real topic has 6 `seed_queries`. `uv run -m evaluation.record <topic>` runs them through Tavily (1 credit each), reads every unique result with the real `HttpReader`, and saves a **corpus** to `evaluation/fixtures/real/<topic>.json`. In replay, the agent's queries won't match the recorded ones, so `FixtureSearch` ranks the whole corpus against each query by word overlap (title and snippet count double). **Repeat runs use no credits and are deterministic.** *Built 2026-12-21: recorder, replay tools and tests. Corpora not recorded yet.*
