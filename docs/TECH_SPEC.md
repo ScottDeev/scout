@@ -176,12 +176,12 @@ class ResearchState(TypedDict):
 
 | Role | Free mode | Own key (examples, set in config) |
 |---|---|---|
-| planner, writer | `google_genai:gemini-<flash>` **(verify the current ID)** | The provider's strong model |
-| worker, assessor | `google_genai:gemini-<flash-lite>` **(verify)** | The provider's cheap model |
-| fallback | `mistralai:<small model>` **(verify)** | — |
-| eval judge | Mistral, a **different provider** from the model being judged | — |
+| planner, writer | `google_genai:gemini-3.8-flash` ✅ | The provider's strong model |
+| worker, assessor | `google_genai:gemini-3.5-flash-lite` ✅ | The provider's cheap model |
+| fallback | `mistralai:mistral-small-2603` ✅ | — |
+| eval judge | `mistralai:mistral-medium-2604` ✅, a **different provider** from the model being judged | — |
 
-Model IDs live only in `llm/policy.py` and config (Playbook B).
+Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions, checked against the keys' model lists on 2026-12-21, and the daily free limits per model are still to be read from the consoles.
 
 ### 5.2 Rate Limits and Fallback
 
@@ -212,7 +212,8 @@ Model IDs live only in `llm/policy.py` and config (Playbook B).
   - http or https only;
   - the hostname is resolved and **private, loopback, link-local, CGNAT and cloud-metadata ranges are rejected**;
   - redirects are followed by hand (at most 3), checking every hop.
-- Limits: 10 s timeout, 2 MB of body, text/html or text/plain only.
+- Limits: 10 s timeout. HTML and plain text up to 2 MB. **PDFs up to 15 MB**, reading the first 30 pages with `pypdf` (permissive licence, pure Python, low memory). Scanned PDFs without a text layer fail with "no readable text". 🔄 *PDFs were out of scope in the first plan. The first recordings showed 32 of 270 pages were PDFs: research papers and WHO and NAFDAC reports.*
+- **Honest bot, with a fallback** 🔄: we send `ScoutResearchBot` as the User-Agent and never pose as a browser. Publishers that refuse automated clients (403, 406, 429, timeouts) are retried through **Tavily Extract** (`app/tools/fallback.py`), at about 1 credit per 5 pages. It's never used for pages that don't exist (404 or 410), or for URLs our guard blocked. Pages record `fetched_via` (`http` or `tavily`). A dead domain is `failed` ("host not found"), not `blocked`: `blocked` is kept for security decisions, so trace checks stay meaningful.
 - `trafilatura` extracts the main text, keeping the first 12,000 characters. The full extracted text is stored in `source_texts`, and a `content_hash` de-duplicates identical pages.
 - The model gets a **summary result** (title, length, a preview). The text itself goes to `extract`, which has no tools.
 
@@ -460,7 +461,7 @@ Each phase ends with something that runs and has been measured.
 | 004 | LangGraph outer graph + `create_agent` workers | Predictable steps in code, judgment inside nodes. Checkpoints, `Send` and `interrupt` are built in. | One big agent (unbounded). Deep Agents (too free-form to evaluate). CrewAI. |
 | 005 | LangChain chat models (`init_chat_model`) instead of LiteLLM | Fallback, call limits and usage come with the `create_agent` middleware. One abstraction instead of two. | LiteLLM Router inside LangChain (two layers) |
 | 006 | SSE + saved events instead of polling or WebSockets | One-way stream, can resume, simple. The same events power replay. | Polling (jerky). WebSockets (two-way, which isn't needed). |
-| 007 | Own page extraction (httpx + trafilatura) | No credits. We control the SSRF checks and the limits. | Tavily Extract or Firecrawl (credits, and less control) |
+| 007 | Own page extraction (httpx + trafilatura + pypdf), with Tavily Extract as the fallback when a site refuses automated clients | Free for most pages. We control the SSRF checks and the limits. The fallback recovers publisher pages without posing as a browser. | Tavily Extract for everything (credits); posing as a browser (ignores the site's choice); Firecrawl |
 
 ### 18.2 Risks
 
