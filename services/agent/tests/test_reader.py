@@ -86,8 +86,8 @@ async def test_too_many_redirects_fails():
 @respx.mock
 @pytest.mark.parametrize(("response", "reason"), [
     (httpx.Response(404), "HTTP 404"),
-    (httpx.Response(200, content=b"%PDF-1.7", headers={"content-type": "application/pdf"}),
-     "unsupported content type application/pdf"),
+    (httpx.Response(200, content=b"PK\x03\x04", headers={"content-type": "application/zip"}),
+     "unsupported content type application/zip"),
 ])
 async def test_unusable_pages_fail_with_a_reason(response, reason):
     respx.get("https://news.example/doc").mock(return_value=response)
@@ -120,3 +120,41 @@ async def test_text_is_truncated_to_the_limit():
     page = await reader.read("https://news.example/long")
     assert len(page.text) == 100
     assert page.char_count == 5000
+
+
+@respx.mock
+async def test_reads_pdf_text_and_title():
+    from tests.pdfdata import make_pdf
+    respx.get("https://who.example/report.pdf").respond(
+        200, content=make_pdf("Falsified antimalarials were found in 3 states", "WHO report"),
+        headers={"content-type": "application/pdf"})
+    reader = make_reader({"who.example": [PUBLIC]}, ["https://who.example/report.pdf"])
+    page = await reader.read("https://who.example/report.pdf")
+    assert page.status == "ok"
+    assert "Falsified antimalarials" in page.text
+    assert page.title == "WHO report"
+
+
+@respx.mock
+async def test_pdf_labelled_as_generic_binary_is_still_read():
+    from tests.pdfdata import make_pdf
+    respx.get("https://who.example/doc.pdf").respond(
+        200, content=make_pdf("Pharmacovigilance report"), headers={"content-type": "application/octet-stream"})
+    reader = make_reader({"who.example": [PUBLIC]}, ["https://who.example/doc.pdf"])
+    assert (await reader.read("https://who.example/doc.pdf")).status == "ok"
+
+
+@respx.mock
+async def test_corrupt_pdf_fails_with_a_reason():
+    respx.get("https://who.example/bad.pdf").respond(
+        200, content=b"%PDF-1.4 this is not really a pdf", headers={"content-type": "application/pdf"})
+    reader = make_reader({"who.example": [PUBLIC]}, ["https://who.example/bad.pdf"])
+    page = await reader.read("https://who.example/bad.pdf")
+    assert page.status == "failed"
+    assert page.reason.startswith(("unreadable PDF", "no readable text"))
+
+
+async def test_dead_domain_is_failed_not_blocked():
+    reader = make_reader({}, ["https://gone.example/page"])
+    page = await reader.read("https://gone.example/page")
+    assert (page.status, page.reason) == ("failed", "host not found")

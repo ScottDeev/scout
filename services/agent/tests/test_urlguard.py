@@ -1,6 +1,6 @@
 import pytest
 
-from app.tools.urlguard import BlockedURL, UrlGuard, is_public
+from app.tools.urlguard import BlockedURL, HostNotFound, UrlGuard, is_public
 
 
 def fake_resolver(table: dict[str, list[str]]):
@@ -55,6 +55,6 @@ async def test_non_http_schemes_are_blocked(url):
         await UrlGuard(fake_resolver({})).check_destination(url)
 
 
-async def test_unresolvable_host_is_blocked():
-    with pytest.raises(BlockedURL, match="could not be resolved"):
+async def test_unresolvable_host_is_not_found_rather_than_blocked():
+    with pytest.raises(HostNotFound):
         await UrlGuard(fake_resolver({})).check_destination("https://nowhere.invalid/")

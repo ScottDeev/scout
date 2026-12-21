@@ -19,7 +19,11 @@ Resolver = Callable[[str], Awaitable[list[str]]]
 
 
 class BlockedURL(Exception):
-    """The URL must not be fetched. The message says why, in words safe to show the user."""
+    """The URL must not be fetched (a security decision). The message says why, in words safe to show the user."""
+
+
+class HostNotFound(Exception):
+    """The host doesn't resolve. Not a security decision: the page simply can't be reached."""
 
 
 async def resolve_host(host: str) -> list[str]:
@@ -62,8 +66,8 @@ class UrlGuard:
         try:
             addresses = await self._resolver(parts.hostname)
         except OSError as error:
-            raise BlockedURL(f"host could not be resolved ({error.__class__.__name__})") from error
+            raise HostNotFound("host not found") from error
         if not addresses:
-            raise BlockedURL("host could not be resolved")
+            raise HostNotFound("host not found")
         if not all(is_public(address) for address in addresses):
             raise BlockedURL("host resolves to a private or reserved address")

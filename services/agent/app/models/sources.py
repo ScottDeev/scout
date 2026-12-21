@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 PageStatus = Literal["ok", "failed", "blocked"]
+FetchedVia = Literal["http", "tavily"]
 
 
 class SearchResult(BaseModel):
@@ -27,4 +28,5 @@ class PageResult(BaseModel):
     text: str = ""                           # main text, truncated to page_max_chars
     char_count: int = 0                      # length before truncation
     content_hash: str | None = None
+    fetched_via: FetchedVia = "http"         # "tavily" when the fallback reader got it (TECH_SPEC §6.2)
     retrieved_at: datetime

@@ -5,8 +5,10 @@ Run from services/agent/:
     uv run -m evaluation.record ng-pharmacovigilance   # record one topic
     uv run -m evaluation.record --all                  # record every real topic not yet recorded
     uv run -m evaluation.record <id> --force           # re-record (spends credits again)
+    uv run -m evaluation.record --all --reread-failed  # repair existing corpora: no searches, few credits
 
-Cost: 1 Tavily credit per seed query. Page reading is free. Corpora go to evaluation/fixtures/real/,
+Cost: 1 Tavily credit per seed query. Our own page reading is free. Pages that refuse automated clients
+are retried through Tavily Extract, about 1 credit per 5 pages. Corpora go to evaluation/fixtures/real/,
 which is git-ignored because it holds copies of other people's pages.
 """
 import argparse
@@ -15,7 +17,9 @@ import logging
 from collections import Counter
 from datetime import UTC, datetime
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
+from app.models.sources import PageResult
+from app.tools.fallback import TavilyExtractReader, should_fall_back
 from app.tools.fixtures import RecordedSearch, TopicCorpus
 from app.tools.reader import HttpReader
 from app.tools.search import TavilySearch, dedupe
@@ -28,9 +32,30 @@ CONCURRENT_READS = 4
 logger = logging.getLogger("record")
 
 
-async def record_topic(topic: Topic, search: TavilySearch) -> TopicCorpus:
+async def read_all(urls: list[str], guard: UrlGuard, settings: Settings,
+                   tavily: TavilyExtractReader) -> dict[str, PageResult]:
+    """Our reader first, a few at a time; then one batched Tavily pass over the block-type failures."""
+    reader = HttpReader(guard, settings)
+    limit = asyncio.Semaphore(CONCURRENT_READS)
+
+    async def read(url: str) -> PageResult:
+        async with limit:
+            return await reader.read(url)
+
+    try:
+        pages = dict(zip(urls, await asyncio.gather(*(read(url) for url in urls)), strict=True))
+    finally:
+        await reader.aclose()
+    retry = [url for url, page in pages.items() if should_fall_back(page)]
+    if retry:
+        for url, page in (await tavily.read_many(retry)).items():
+            if page.status == "ok":
+                pages[url] = page
+    return pages
+
+
+async def record_topic(topic: Topic, search: TavilySearch, tavily: TavilyExtractReader) -> TopicCorpus:
     guard = UrlGuard()
-    reader = HttpReader(guard, get_settings())
     searches = []
     for query in topic.seed_queries:
         results = await search.search(query, max_results=RESULTS_PER_QUERY)
@@ -40,30 +65,35 @@ async def record_topic(topic: Topic, search: TavilySearch) -> TopicCorpus:
         logger.info("  %-70s %d results", query[:70], len(results))
 
     documents = dedupe([result for recorded in searches for result in recorded.results])
-    limit = asyncio.Semaphore(CONCURRENT_READS)
-
-    async def read(url: str):
-        async with limit:
-            return await reader.read(url)
-
-    try:
-        pages = await asyncio.gather(*(read(doc.url) for doc in documents))
-    finally:
-        await reader.aclose()
+    pages = await read_all([doc.url for doc in documents], guard, get_settings(), tavily)
     return TopicCorpus(
         topic_id=topic.id,
         recorded_at=datetime.now(UTC),
         searches=searches,
-        pages={doc.canonical_url: page for doc, page in zip(documents, pages, strict=True)},
+        pages={doc.canonical_url: pages[doc.url] for doc in documents},
     )
+
+
+async def reread_failed(corpus: TopicCorpus, tavily: TavilyExtractReader) -> int:
+    """Re-read the unreadable pages of a saved corpus. No searches. Returns how many were repaired."""
+    guard = UrlGuard()
+    for doc in corpus.documents():
+        guard.allow(doc.url)
+    # Everything not readable. Pages our guard blocked are simply blocked again.
+    failed = {page.url: key for key, page in corpus.pages.items() if page.status != "ok"}
+    pages = await read_all(list(failed), guard, get_settings(), tavily)
+    for url, page in pages.items():
+        corpus.pages[failed[url]] = page
+    return sum(page.status == "ok" for page in pages.values())
 
 
 def summarize(corpus: TopicCorpus) -> str:
     statuses = Counter(page.status for page in corpus.pages.values())
+    via_tavily = sum(page.fetched_via == "tavily" for page in corpus.pages.values())
     chars = sum(len(page.text) for page in corpus.pages.values())
     return (f"{len(corpus.searches)} searches · {len(corpus.pages)} unique pages · "
-            f"ok {statuses['ok']} / failed {statuses['failed']} / blocked {statuses['blocked']} · "
-            f"{chars:,} chars kept")
+            f"ok {statuses['ok']} ({via_tavily} via Tavily) / failed {statuses['failed']} / "
+            f"blocked {statuses['blocked']} · {chars:,} chars kept")
 
 
 def print_topic_list(topics: list[Topic]) -> None:
@@ -83,6 +113,8 @@ async def main() -> None:
     parser.add_argument("--all", action="store_true", help="every real topic not yet recorded")
     parser.add_argument("--list", action="store_true", help="show topics and credit cost, then stop")
     parser.add_argument("--force", action="store_true", help="re-record topics that already have a corpus")
+    parser.add_argument("--reread-failed", action="store_true",
+                        help="repair existing corpora: re-read failed pages only, no searches")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -100,7 +132,22 @@ async def main() -> None:
     settings = get_settings()
     if settings.tavily_api_key is None:
         raise SystemExit("TAVILY_API_KEY is not set in services/agent/.env")
-    search = TavilySearch(settings.tavily_api_key.get_secret_value())
+    key = settings.tavily_api_key.get_secret_value()
+    search = TavilySearch(key)
+    tavily = TavilyExtractReader(key, settings.page_max_chars)
+
+    if args.reread_failed:
+        for topic in chosen:
+            path = TopicCorpus.path_for(topic.id)
+            if not path.exists():
+                logger.info("%s: not recorded yet, skipped", topic.id)
+                continue
+            corpus = TopicCorpus.load(path)
+            repaired = await reread_failed(corpus, tavily)
+            corpus.save(path)
+            logger.info("%s: repaired %d · %s", topic.id, repaired, summarize(corpus))
+        logger.info("\nTavily Extract calls: %d (about 1 credit each)", tavily.calls)
+        return
 
     for topic in chosen:
         path = TopicCorpus.path_for(topic.id)
@@ -111,9 +158,10 @@ async def main() -> None:
             logger.info("%s: no seed_queries, skipped", topic.id)
             continue
         logger.info("%s: %d searches", topic.id, len(topic.seed_queries))
-        corpus = await record_topic(topic, search)
+        corpus = await record_topic(topic, search, tavily)
         corpus.save(path)
         logger.info("%s: %s\n", topic.id, summarize(corpus))
+    logger.info("Tavily Extract calls: %d (about 1 credit each)", tavily.calls)
 
 
 if __name__ == "__main__":

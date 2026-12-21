@@ -325,7 +325,7 @@ The first targets, to be adjusted after the Phase 0 baseline. Measured on the ev
 - Uploading documents or private knowledge bases.
 - Actions outside research (forms, purchases, email). All tools are read-only.
 - Billing, subscriptions and team workspaces.
-- PDF and video sources (HTML and plain text only in v2.0).
+- Video and audio sources. (PDFs are in scope: research papers and WHO and NAFDAC reports are often PDFs. Added 2026-12-21.)
 - Storing users' keys.
 
 ---

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     page_max_bytes: int = 2_000_000
     page_max_chars: int = 12_000
     page_max_redirects: int = 3
+    pdf_max_bytes: int = 15_000_000
+    pdf_max_pages: int = 30
     user_agent: str = "ScoutResearchBot/0.1 (research agent; portfolio project)"
 
 
