@@ -158,3 +158,18 @@ async def test_dead_domain_is_failed_not_blocked():
     reader = make_reader({}, ["https://gone.example/page"])
     page = await reader.read("https://gone.example/page")
     assert (page.status, page.reason) == ("failed", "host not found")
+
+
+@respx.mock
+async def test_bot_check_page_is_failed_not_ok():
+    respx.get("https://papers.example/a").respond(
+        200, html="<html><head><title>Checking your browser</title></head><body><p>Checking your browser "
+                  "before accessing papers.example. Please wait.</p></body></html>")
+    reader = make_reader({"papers.example": [PUBLIC]}, ["https://papers.example/a"])
+    page = await reader.read("https://papers.example/a")
+    assert (page.status, page.reason) == ("failed", "bot check page")
+
+
+def test_long_article_mentioning_cookies_is_not_a_bot_check():
+    from app.tools.reader import looks_like_bot_check
+    assert not looks_like_bot_check("Efavirenz study", "Cookies must be enabled. " + "Real findings. " * 200)

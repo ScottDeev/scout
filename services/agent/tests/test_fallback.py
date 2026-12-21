@@ -12,7 +12,8 @@ def failed(reason: str, status: str = "failed") -> PageResult:
     return PageResult(url="https://journal.example/a", status=status, reason=reason, retrieved_at=NOW)
 
 
-@pytest.mark.parametrize("reason", ["HTTP 403", "HTTP 406", "HTTP 429", "HTTP 503", "ReadTimeout", "no readable text"])
+@pytest.mark.parametrize("reason", ["HTTP 403", "HTTP 406", "HTTP 429", "HTTP 503", "ReadTimeout",
+                                    "no readable text", "bot check page"])
 def test_block_type_failures_fall_back(reason):
     assert should_fall_back(failed(reason))
 

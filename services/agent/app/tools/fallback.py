@@ -17,7 +17,7 @@ from app.tools.urls import canonicalize
 
 RETRYABLE_HTTP = {401, 403, 406, 408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 524}
 RETRYABLE_REASONS = {"ConnectTimeout", "ReadTimeout", "ConnectError", "RemoteProtocolError", "TimeoutError",
-                     "no readable text"}
+                     "no readable text", "bot check page"}
 TAVILY_BATCH = 5                                    # Tavily bills extraction per 5 successful URLs
 
 

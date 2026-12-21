@@ -6,6 +6,7 @@ and a reason, so one bad source never stops a run.
 import asyncio
 import hashlib
 import io
+import re
 from datetime import UTC, datetime
 from typing import Protocol
 from urllib.parse import urljoin, urlsplit
@@ -20,6 +21,9 @@ from app.models.sources import FetchedVia, PageResult
 from app.tools.urlguard import BlockedURL, HostNotFound, UrlGuard
 
 HTML_TYPES = {"text/html", "application/xhtml+xml"}
+BOT_CHECK = re.compile(r"checking your browser|cookies must be enabled|just a moment|access denied|"
+                       r"enable javascript|are you a robot|captcha|attention required", re.I)
+BOT_CHECK_MAX_CHARS = 1500                                   # real articles are longer than holding pages
 PDF_TYPE = "application/pdf"
 GENERIC_BINARY_TYPES = {"application/octet-stream", "binary/octet-stream"}
 
@@ -77,6 +81,9 @@ class HttpReader:
         if not text.strip():
             return PageResult(url=url, final_url=final_url, status="failed", reason="no readable text",
                               title=title, retrieved_at=retrieved_at)
+        if looks_like_bot_check(title, text):
+            return PageResult(url=url, final_url=final_url, status="failed", reason="bot check page",
+                              title=title, retrieved_at=retrieved_at)
         return ok_page(url, text, max_chars=self._settings.page_max_chars, final_url=final_url,
                        title=title, published_at=published_at)
 
@@ -107,6 +114,11 @@ class HttpReader:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+
+
+def looks_like_bot_check(title: str | None, text: str) -> bool:
+    """A short holding page shown to bots ("Checking your browser") rather than the article."""
+    return len(text) <= BOT_CHECK_MAX_CHARS and bool(BOT_CHECK.search(f"{title or ''} {text}"))
 
 
 def readable_type(header: str, url: str) -> str:
