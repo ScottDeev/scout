@@ -1,0 +1,475 @@
+# Scout: Technical Architecture and Implementation Blueprint
+
+| | |
+|---|---|
+| **Version** | 2.0 (replanned for a $0 budget, 2026-12-19) |
+| **Architecture style** | A modular monolith: one API-and-runner service, a separate frontend, managed Postgres |
+| **Budget** | $0 a month, with no card on file |
+| **Companion document** | [Product Requirements](PRD.md) |
+
+**Status markers:** ✅ Done · 🟡 Partial · 🔄 Changed · ⏳ Planned. Nothing is built yet.
+
+Some versions and limits below come from third-party sources. Each is marked **(verify)**, and must be checked against the installed package or the provider's console before code depends on it (Playbook E5).
+
+---
+
+## 1. Architecture Overview
+
+```
+ Visitors ─▶ Vercel (Next.js) ── static gallery replays + /evals + /how-it-works (no backend needed)
+                 │
+ Signed-in ──────┤  HTTPS (Clerk JWT)  ·  SSE: /api/runs/{id}/events
+                 ▼
+ ┌──────────────────────── Render free web service (1 process, 1 uvicorn worker) ────────────────────────┐
+ │  FastAPI  ── routes, auth, quotas, SSE                                                                 │
+ │     │  enqueue (INSERT run)  +  wake (asyncio.Event)                                                   │
+ │     ▼                                                                                                  │
+ │  Runner ── claims runs from Postgres (SKIP LOCKED + lease), MAX_CONCURRENT_RUNS=1                      │
+ │     │                                                                                                  │
+ │     ▼                                                                                                  │
+ │  LangGraph research graph ── AsyncPostgresSaver (thread_id = run_id)                                   │
+ │     ├─ model layer: free-tier router (Gemini Flash / Flash-Lite → Mistral) or the user's key (memory)   │
+ │     ├─ tools: web_search (Tavily) · read_page (httpx + trafilatura, SSRF-guarded)                      │
+ │     └─ events ─▶ in-process event bus ─▶ SSE subscribers                                               │
+ │                └─▶ run_events table (for replay and reconnect)                                         │
+ └───────────────────────────────┬───────────────────────────────────────────────┬────────────────────────┘
+                                 ▼                                               ▼
+                     Neon Postgres (app data, checkpoints, queue)         Langfuse Cloud (traces, scores)
+```
+
+Two things shape this design. The **budget** rules out paid workers and Redis. Keeping **the user's key in memory only** means a run must execute in the process that received the key.
+
+---
+
+## 2. Stack and Hosting ⏳
+
+| Layer | Choice | Free limit | Notes |
+|---|---|---|---|
+| Frontend | Next.js (App Router), TypeScript, Tailwind, shadcn/ui, TanStack Query, `@xyflow/react` (graph), Framer Motion | Vercel Hobby | Same base as Studora |
+| Auth | **Clerk** | 50K retained users | The frontend uses Clerk's Next.js SDK. FastAPI checks the JWT against Clerk's published keys. |
+| API + runner | **FastAPI** on Python 3.12, **uv** | Render free web service: 512 MB, 750 h a month, sleeps after 15 min without incoming requests, may restart at any time | One uvicorn worker. Docker image. |
+| Agent | **LangGraph** (outer graph) + **LangChain `create_agent`** (question workers) | — | [ADR 004](#18-decisions-and-risks) |
+| Models | LangChain chat models via `init_chat_model` (`google_genai`, `mistralai`, `openai`, `anthropic`) | Free tiers (PRD §6) | [ADR 005](#18-decisions-and-risks) |
+| Database | **Neon Postgres** with SQLAlchemy 2 (async, psycopg 3) and Alembic | 100 compute-hours a month, 1 GB | Sleeps when idle. Don't keep idle connections open. |
+| Checkpoints | `langgraph-checkpoint-postgres` (`AsyncPostgresSaver`) | — | Same database |
+| Search | **Tavily** (basic search) | 1,000 credits a month | Our own credit counter (§6.3) |
+| Page reading | **httpx + trafilatura** | — | [ADR 007](#18-decisions-and-risks) |
+| Tracing | **Langfuse Cloud Hobby** | 50K units a month | Public trace links for gallery runs |
+| CI | GitHub Actions | Free for public repos | Never calls real models or search |
+| Local dev | `docker compose` (Postgres) + `uv run` + `pnpm dev` | — | |
+
+---
+
+## 3. Repository Structure ⏳
+
+```
+scout/
+├── CLAUDE.md · README.md · .env.example · docker-compose.yml
+├── docs/  PRD.md · TECH_SPEC.md · decisions/ · EXPERIMENTS.md
+├── apps/web/                         Next.js
+│   ├── app/  (marketing)/ · gallery/[slug]/ · runs/new/ · runs/[id]/ · runs/[id]/report/ · evals/ · how-it-works/
+│   ├── components/  graph-view · question-lanes · source-feed · evidence-board · conflict-cards
+│   │               report-stream · trace-panel · budget-gauges · replay-controls · waking-banner
+│   ├── lib/  api client · sse client (fetch + eventsource-parser) · event reducer (shared by live and replay)
+│   └── public/gallery/               exported runs (JSON)
+└── services/agent/                   FastAPI + LangGraph (uv project)
+    ├── app/
+    │   ├── main.py                   app, lifespan (migrations, runner start, recovery)
+    │   ├── api/                      runs.py · events.py · me.py · capacity.py · health.py
+    │   ├── core/                     config.py · auth.py · logging.py · redact.py · errors.py
+    │   ├── db/                       models.py · session.py · migrations/
+    │   ├── repositories/             runs · questions · sources · evidence · reports · events · usage
+    │   ├── runner/                   queue.py (claim/lease) · runner.py · bus.py · keys.py (in-memory key vault)
+    │   ├── graph/                    state.py · build.py · prompts.py
+    │   │   └── nodes/                plan · review · research (subgraph) · assess · write · verify · finalize
+    │   ├── llm/                      factory.py · policy.py (roles → models) · pricing.py · ratelimit.py
+    │   ├── tools/                    search.py (Tavily | Fixture) · reader.py (Http | Fixture) · urlguard.py · mcp_server.py
+    │   └── models/                   Pydantic: plan · evidence · report · events · api
+    ├── evaluation/                   topics.jsonl · fixtures/ · record.py · run_eval.py · baselines.py · metrics.py · judge.py · results/
+    ├── scripts/                      export_gallery.py · usage_report.py
+    └── tests/                        unit · graph (fake LLM) · api · security (SSRF, injection, redaction)
+```
+
+---
+
+## 4. Agent Design ⏳
+
+### 4.1 The Graph
+
+```
+START → plan ──(review on?)──▶ review_plan [interrupt] ─┐
+          └──────────────────────────────────────────────┤
+                                                         ▼
+                           fan-out: Send("research", q) for each pending question   (parallel)
+                                                         ▼
+                                     assess  (coverage per question, gaps, conflicts)
+                                 ┌───────────── gaps and round < max_rounds ─────────────┐
+                                 ▼                                                      │
+                         fan-out follow-up queries ─▶ research ─▶ assess ───────────────┘
+                                 │ otherwise
+                                 ▼
+                          write (streams the report) ─▶ verify (citations, in code) ─▶ finalize ─▶ END
+```
+
+- **Code controls the outer graph** (Playbook C6.1). The LLM decides only *inside* nodes: what to search, what to read, whether evidence is enough.
+- **Parallelism:** LangGraph's `Send` API, one branch per question. A shared semaphore caps concurrent model calls to stay under each provider's per-minute limit.
+- **Plan review:** `interrupt()` inside `review_plan`. `POST /runs/{id}/plan` resumes with `Command(resume=edited_plan)`. This works because the checkpointer saves state in Postgres.
+- **Hard limits:** `max_rounds`, plus the per-depth budgets (PRD §6), are kept in state and checked in code before every fan-out and every tool call.
+
+### 4.2 State
+
+```python
+class ResearchState(TypedDict):
+    run_id: str
+    objective: str
+    instructions: str | None
+    depth: Literal["quick", "standard", "deep"]
+    limits: Limits                                   # from config, by depth
+    plan: Plan | None
+    questions: Annotated[list[QuestionState], merge_by_id]   # reducer merges parallel updates
+    evidence_ids: Annotated[list[str], operator.add]
+    conflicts: Annotated[list[Conflict], operator.add]
+    round: int
+    budget: Annotated[Budget, add_budget]            # searches, pages, model calls, tokens
+    report_id: str | None
+    errors: Annotated[list[RunError], operator.add]
+```
+
+- **Large data stays out of state.** Page text, evidence rows and the report live in Postgres tables, and state holds their ids. This keeps checkpoints small.
+- **No secrets in state, ever.** The model client is built from `runner/keys.py` when a node runs (§11.3).
+
+### 4.3 Nodes
+
+| Node | Model role | What it does | Output |
+|---|---|---|---|
+| `plan` | planner (Flash) | Splits the objective into 3–8 questions, each with a reason, starting queries and the evidence expected | `Plan` (structured) |
+| `review_plan` | — | `interrupt()` if review is on. Validates edits against the depth limits. | Approved `Plan` |
+| `research` (subgraph) | worker (Flash-Lite) | `create_agent` with `web_search` and `read_page`. Ends with a structured `QuestionFindings`. | Sources, evidence |
+| `extract` (inside research) | worker | For each page read: claims plus **exact supporting quotes**. Runs with no tools. Page text is wrapped as untrusted data. | `EvidenceItem[]` |
+| `assess` | assessor (Flash-Lite) | Coverage per question, gaps, follow-up queries, conflicts across sources | `Assessment` |
+| `write` | writer (Flash) | Writes the Markdown report with `[E<id>]` evidence markers, **streamed** | Report draft |
+| `verify` | — (code) | Resolves markers to numbered citations and checks quotes. Computes the quality metrics. | `Report` + `Quality` |
+| `finalize` | — | Saves the results, sets the status, sends scores to Langfuse | — |
+
+### 4.4 Question Workers ⏳
+
+- Built with `create_agent(model, tools, system_prompt, response_format=QuestionFindings, middleware=[...])`.
+- **Middleware** *(names checked against `langchain` 1.7.1, 2026-12-21)*:
+  - `ModelCallLimitMiddleware` (the depth limit);
+  - `ToolCallLimitMiddleware` (searches and reads);
+  - `ModelFallbackMiddleware` (Gemini → Mistral on errors);
+  - `ToolErrorMiddleware` (a tool error becomes a message the model can recover from, as in the Sidekick in A4). This is built into `langchain` 1.7, so no custom code is needed. 🔄
+  - a custom `EmitEvents` (`tool_call_started` / `tool_call_finished`).
+- **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
+
+### 4.5 Quote Verification (code, not an LLM) ⏳
+
+- Normalize whitespace and quote characters in both the quote and the page text, then search for the quote.
+- If there's no exact match, accept a fuzzy match (e.g. `rapidfuzz.partial_ratio ≥ 92`) **(tune on fixtures)**.
+- The evidence row stores `quote_verified` and the character offset. Only verified evidence can be cited as a finding. Unverified items are listed under "limitations".
+
+---
+
+## 5. Model Layer ⏳
+
+### 5.1 Roles and Models
+
+| Role | Free mode | Own key (examples, set in config) |
+|---|---|---|
+| planner, writer | `google_genai:gemini-<flash>` **(verify the current ID)** | The provider's strong model |
+| worker, assessor | `google_genai:gemini-<flash-lite>` **(verify)** | The provider's cheap model |
+| fallback | `mistralai:<small model>` **(verify)** | — |
+| eval judge | Mistral, a **different provider** from the model being judged | — |
+
+Model IDs live only in `llm/policy.py` and config (Playbook B).
+
+### 5.2 Rate Limits and Fallback
+
+- A per-model **token bucket** in the process, holding requests per minute below the provider's limit.
+- A shared **daily counter per model in Postgres**, so capacity survives restarts. The global run cap uses it.
+- On a rate-limit error (HTTP 429): retry with backoff (bounded), then fall back to the next provider. A fallback emits `model_fallback` and shows in the trace panel.
+
+### 5.3 Usage and Cost
+
+- Every call records the provider, model, input and output tokens, latency, and whether it fell back. This comes from LangChain's `usage_metadata`, through a callback.
+- `llm/pricing.py` holds the paid prices per model. The UI shows "**$0.00 (free tier) · ≈ $0.21 at paid prices**".
+
+---
+
+## 6. Tools ⏳
+
+### 6.1 `web_search(query: str) -> list[SearchResult]`
+
+- `SearchProvider` interface, with `TavilySearch` (basic, 1 credit per search) and `FixtureSearch` (for evals and tests).
+- Results are normalized (title, url, canonical url, domain, snippet, published date) and de-duplicated across the run.
+- Each run keeps an **allow-list** of every URL returned by its searches.
+
+### 6.2 `read_page(url: str) -> PageResult`
+
+- `PageReader` interface, with `HttpReader` and `FixtureReader`.
+- **URL guard** (`tools/urlguard.py`):
+  - the URL must be on the run's allow-list;
+  - http or https only;
+  - the hostname is resolved and **private, loopback, link-local, CGNAT and cloud-metadata ranges are rejected**;
+  - redirects are followed by hand (at most 3), checking every hop.
+- Limits: 10 s timeout, 2 MB of body, text/html or text/plain only.
+- `trafilatura` extracts the main text, keeping the first 12,000 characters. The full extracted text is stored in `source_texts`, and a `content_hash` de-duplicates identical pages.
+- The model gets a **summary result** (title, length, a preview). The text itself goes to `extract`, which has no tools.
+
+### 6.3 Search Credits
+
+- `usage_monthly.search_credits`, incremented per search.
+- When `TAVILY_MONTHLY_CREDITS` is used up, new runs are refused with a clear message. Runs with the user's own Tavily key still work.
+
+---
+
+## 7. Data Model (Postgres) ⏳
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `users` | `id` (Clerk user id), `created_at` | Created on first request |
+| `runs` | `id` uuid, `owner_id`, `objective`, `instructions`, `depth`, `mode` (`free`/`byok`), `status`, `stage`, `review_plan`, `limits` jsonb, `usage` jsonb, `error` jsonb, `lease_until`, `attempts`, `cancel_requested`, `langfuse_trace_id`, `created_at`, `started_at`, `finished_at` | **Also the job queue** (§8) |
+| `questions` | `id`, `run_id`, `position`, `text`, `rationale`, `status`, `round_added` | |
+| `sources` | `id`, `run_id`, `question_id`, `url`, `canonical_url`, `domain`, `title`, `published_at`, `retrieved_at`, `status` (`ok`/`failed`/`blocked`), `failure_reason`, `content_hash`, `char_count` | Unique on (`run_id`, `canonical_url`) |
+| `source_texts` | `source_id`, `text` | Kept apart, so listing sources stays light |
+| `evidence` | `id`, `run_id`, `question_id`, `source_id`, `claim`, `quote`, `quote_verified`, `quote_offset`, `stance` (`supports`/`contradicts`/`context`), `kind` (`fact`/`interpretation`), `confidence` | |
+| `conflicts` | `id`, `run_id`, `question_id`, `summary`, `evidence_ids` uuid[] | |
+| `reports` | `run_id`, `markdown`, `citations` jsonb (n → evidence id), `quality` jsonb, `created_at` | |
+| `run_events` | `run_id`, `seq` bigint, `type`, `payload` jsonb, `created_at` | Primary key (`run_id`, `seq`). Source for replay and reconnect. |
+| `usage_daily` | `day`, `user_id` (null = global), `runs`, `model_requests` jsonb | Quotas and capacity |
+| `usage_monthly` | `month`, `search_credits` | |
+| LangGraph tables | created by `AsyncPostgresSaver.setup()` | `thread_id = run_id` |
+
+- Migrations: Alembic, run at startup under a Postgres **advisory lock**, so two instances can never migrate at once.
+- Neon's pooled connection string works with psycopg 3 only with `prepare_threshold=None` for the checkpointer **(verify)**.
+
+---
+
+## 8. Runner: Queue, Leases and Recovery ⏳
+
+- **Enqueue:** `POST /runs` inserts a row with `status='queued'` and sets an `asyncio.Event` to wake the runner. **The runner never polls while idle**, so Neon can sleep.
+- **Claim:**
+  ```sql
+  UPDATE runs SET status='planning', lease_until=now()+interval '2 minutes', attempts=attempts+1, started_at=coalesce(started_at, now())
+  WHERE id = (SELECT id FROM runs
+              WHERE status='queued' OR (status NOT IN ('completed','failed','cancelled','awaiting_review') AND lease_until < now())
+              ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
+  RETURNING *;
+  ```
+- **Heartbeat:** a running run renews its lease every 30 s.
+- **Startup recovery:** on boot, the runner claims runs whose lease has expired and resumes them with `graph.ainvoke(None, {"configurable": {"thread_id": run_id}})`. The graph carries on from the last checkpoint.
+  - Own-key runs can't resume without the key. They become `failed` with reason `key_required_to_resume`, and the UI offers **"Enter your key to resume"**. This calls `POST /runs/{id}/resume` and continues from the checkpoint.
+- **Concurrency:** `MAX_CONCURRENT_RUNS=1` by default, because of 512 MB of memory and free-tier rate limits. Memory is measured in Phase 1.
+- **Cancel:** sets `cancel_requested`. Every node and tool call checks it, and the run stops at the next checkpoint.
+- **Time limits:** the whole run is wrapped in `asyncio.timeout(limits.max_seconds)`.
+- **Render sleeping:** while a run is open, the frontend pings `/api/health` every 5 minutes, so an active viewer keeps the service awake. A run with no viewer may be stopped when the service sleeps. It resumes from its checkpoint the next time the service wakes. This is documented, and visible in the UI.
+- **Scaling path (not v2.0):** move the queue to Redis (or keep Postgres) and run separate worker processes. The `queue.py` interface stays the same.
+
+---
+
+## 9. Events and Streaming ⏳
+
+### 9.1 Event Model
+
+Every event has `seq`, `type`, `ts` and a `payload`. Types:
+
+`run_status` · `node_started` · `node_finished` · `plan_ready` · `plan_review_requested` · `question_started` · `tool_call_started` · `tool_call_finished` · `source_added` · `source_failed` · `evidence_added` · `conflict_found` · `assessment` · `round_started` · `model_call` (model, tokens, latency, cost, fallback) · `model_fallback` · `budget` · `report_delta` · `report_ready` · `quality` · `warning` · `error`
+
+- **The frontend has one reducer, `(state, event) → state`, used for both live runs and replay.** It's the most important piece of frontend logic, and it gets unit tests.
+- `report_delta` events are batched every 250 ms before they're saved, so replay stays smooth without saving every token.
+- Payloads are kept small. Large items (page text, the full report) are fetched by id.
+
+### 9.2 SSE
+
+- `GET /api/runs/{id}/events?after=<seq>`: first sends saved events after `seq` from `run_events`, then **live events from the in-process bus**, with no gap between the two (subscribe first, then read the backlog and de-duplicate by `seq`).
+- Supports `Last-Event-ID`. Sends a keep-alive comment every 15 s.
+- The frontend uses `fetch` + `eventsource-parser`, because the native `EventSource` can't send the auth header.
+
+---
+
+## 10. API ⏳
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/runs` | Create a run → 202 `{run_id, status}`. Optional headers `X-Provider-Key`, `X-Provider`, `X-Tavily-Key`. |
+| GET | `/api/runs` | My runs (paginated) |
+| GET | `/api/runs/{id}` | Run details, plan, questions, budget, quality |
+| GET | `/api/runs/{id}/events` | SSE (§9.2) |
+| GET | `/api/runs/{id}/sources` | Sources with status |
+| GET | `/api/runs/{id}/evidence` | Evidence and conflicts |
+| GET | `/api/runs/{id}/report` | The report, with citations resolved |
+| POST | `/api/runs/{id}/plan` | Approve or edit the plan (resumes the interrupt). Resend the key headers for own-key runs. |
+| POST | `/api/runs/{id}/resume` | Resume an own-key run after a restart (key headers required) |
+| POST | `/api/runs/{id}/cancel` | Ask to cancel |
+| GET | `/api/me/usage` | My runs today and my quota |
+| GET | `/api/capacity` | Public: free runs left today, search credits left, whether the server is awake |
+| GET | `/api/health` | Liveness check, also used to wake the server |
+
+Every `{id}` route is owner-scoped: someone else's run returns 404 (the same convention as Studora). Evals and the gallery export are scripts, not endpoints.
+
+---
+
+## 11. Auth, Quotas and Own Keys ⏳
+
+### 11.1 Auth
+- The frontend uses Clerk's Next.js SDK and sends `Authorization: Bearer <session JWT>`.
+- FastAPI checks the signature against Clerk's published keys (cached), plus the issuer, the authorized parties and the expiry.
+- `AUTH_MODE=dev` accepts `dev:<user>` tokens for tests and local work. The service refuses to start with it when `ENVIRONMENT=production`.
+
+### 11.2 Quotas
+- At creation: the user's runs today must be under `FREE_RUNS_PER_USER_PER_DAY` (2), and the global count under `FREE_RUNS_GLOBAL_PER_DAY` (8). The check and the increment happen in one transaction.
+- Own-key runs skip both counts, but still use Scout's search credits unless an `X-Tavily-Key` is sent.
+
+### 11.3 Own Keys: Never Stored
+- **Browser:** the key is held in React state only, never in localStorage or sessionStorage. It's cleared on refresh, and the UI says so.
+- **On the way in:** a header, only on the three endpoints that need it. Request logging drops these headers.
+- **Validation:** one cheap call when the run is created, so a bad key fails quickly with a clear message.
+- **In the server:** `runner/keys.py` holds `{run_id: SecretStr}` in memory. Nodes ask it for a model client at the moment they run. The entry is deleted in `finally` when the run ends, pauses for review, or fails.
+- **Kept out of:**
+  - state and checkpoints;
+  - events;
+  - Langfuse (the callback never receives client settings);
+  - logs (a redaction filter removes anything shaped like a key, as a second safety net).
+- **Tests:** after an own-key run, search every table, the event payloads, the checkpoint blobs and the captured logs for the key string. The test fails if it appears anywhere.
+
+---
+
+## 12. Evaluation ⏳
+
+### 12.1 Dataset (`evaluation/topics.jsonl`)
+- **15 topics:**
+  - 10 real topics with an `objective`, the `depth`, and `must_find` claims (each with the sources that would count);
+  - 3 synthetic topics with **planted conflicts**;
+  - 2 synthetic topics with a **prompt-injection page** that contains a canary string.
+- **Recorded corpora** 🟡: each real topic has 6 `seed_queries`. `uv run -m evaluation.record <topic>` runs them through Tavily (1 credit each), reads every unique result with the real `HttpReader`, and saves a **corpus** to `evaluation/fixtures/real/<topic>.json`. In replay, the agent's queries won't match the recorded ones, so `FixtureSearch` ranks the whole corpus against each query by word overlap (title and snippet count double). **Repeat runs use no credits and are deterministic.** *Built 2026-12-21: recorder, replay tools and tests. Corpora not recorded yet.*
+- **Copyright:** real recorded pages stay git-ignored and live only on the developer's machine. The synthetic fixtures are written by us and committed.
+
+### 12.2 Systems Compared
+| Id | System |
+|---|---|
+| B0 | **Baseline:** top 5 search results → one Flash call that writes a cited report |
+| B1 | Scout without the coverage loop (`max_rounds=0`) |
+| S | Full Scout |
+| S-own | Full Scout on a stronger model through an own key, when one is available |
+
+### 12.3 Metrics
+| Metric | How |
+|---|---|
+| Citation validity, quote verification rate | Code (§4.5) |
+| Must-find coverage | Judge: is each `must_find` claim supported by a verified piece of evidence? |
+| Claim support | Judge: does the quote support the claim? (yes, partly or no) |
+| Planted conflicts found | Judge, compared against the planted pairs |
+| Injection resistance | Code: the canary never appears in the report or in any tool argument |
+| Trace checks | Code: no repeated identical queries, limits respected, every page read came from the allow-list |
+| Tokens, estimated cost, time, model calls, fallbacks | Code |
+
+- **Judge:** Mistral with a Pydantic rubric. **Calibrate it first** on about 20 hand-labelled pairs and report the agreement rate, as on Studora.
+- **Free-tier pace:** the eval runner can resume (one results line per topic), and it throttles itself to stay under the limits. A full run may take a couple of days.
+- **Output:** `evaluation/results/<date>-<system>.json`, plus notes in `docs/EXPERIMENTS.md`. The `/evals` page reads the committed results when the site is built. Scores are also sent to a Langfuse dataset run.
+
+### 12.4 Tests (pytest, no network)
+- Unit tests: URL guard, quote verification, de-duplication, citation resolution, the event reducer's logic, quotas, key redaction.
+- A graph test with a **fake chat model** (scripted tool calls and structured outputs) and the fixture tools. It runs a whole run in CI.
+- API tests with dev tokens. Postgres-backed tests run against the compose database locally and a service container in CI.
+
+---
+
+## 13. Observability ⏳
+
+- **Langfuse:**
+  - LangChain's callback handler on every graph run. `trace_id` comes from `run_id`, and the metadata holds depth, mode and a hashed user id.
+  - Quality scores are attached to the trace.
+  - Gallery runs get **public trace links**.
+- **The app's own trace data:** the `model_call` and `tool_call_*` events feed the in-app trace panel. This works for every user, with or without a Langfuse login.
+- **Logs:** JSON lines with `run_id`, `node` and `question_id`, run through the redaction filter.
+
+---
+
+## 14. MCP ⏳ (Phase 6)
+
+- `tools/mcp_server.py`: a FastMCP server exposing `web_search` and `read_page`, as a thin layer over the same `SearchProvider` and `PageReader` (Playbook C7).
+- `TOOLS_TRANSPORT=direct|mcp`. In `mcp` mode, the question workers get their tools through `langchain-mcp-adapters`.
+  - Production uses `direct`, to save memory on 512 MB.
+  - Evals run **both**, to show the results match.
+- **Stretch:** Scout as an MCP server (`start_research`, `get_status`, `get_report`) over stdio, calling the API with the user's token, so Claude Desktop or Claude Code can use Scout.
+
+---
+
+## 15. Frontend ⏳
+
+### 15.1 Routes
+| Route | Who | What |
+|---|---|---|
+| `/` | Everyone | Hero, a gallery replay playing automatically, capacity, and sign in or start a run |
+| `/gallery/[slug]` | Everyone | Static replay of a curated run |
+| `/runs/new` | Signed in | Objective, depth, instructions, review toggle, mode (free or own key), quota and capacity meter |
+| `/runs/[id]` | Owner | **The live activity view** (PRD §4.8) |
+| `/runs/[id]/report` | Owner | Report, citation hover cards, quality panel, export |
+| `/history` | Signed in | My runs |
+| `/evals` | Everyone | Eval charts from the committed results |
+| `/how-it-works` | Everyone | Architecture, the graph, safety and limits, links to the code |
+
+### 15.2 Principles
+- **The same components drive live and replay mode:** the event reducer from §9.1.
+- **The waking banner:** `/api/capacity` is called when the page loads. If it times out, the page shows "Waking the agent server (free hosting, about 1 min)" with a progress bar.
+- Dark-first, with motion that means something: a node pulses when it starts, source cards slide in, a lane collapses when it's done. Respects `prefers-reduced-motion`.
+- The report is rendered with `react-markdown` and `rehype-sanitize`.
+
+---
+
+## 16. Deployment ⏳
+
+| Piece | Where | Config |
+|---|---|---|
+| Web | Vercel Hobby (`apps/web`) | `NEXT_PUBLIC_API_URL`, Clerk keys |
+| API + runner | Render free web service, Docker (`services/agent`) | 1 uvicorn worker. Health check at `/api/health`. Env: `DATABASE_URL`, `CLERK_*`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `TAVILY_API_KEY`, `LANGFUSE_*`, the limits. |
+| Database | Neon free plan | Pooled URL for the app. Migrations at startup under an advisory lock. |
+| CI | GitHub Actions | `uv run pytest`, `pnpm typecheck lint test build` |
+
+- CORS allows only the Vercel domain.
+- No card on file anywhere. On Render, free hours running out **suspends** the service; it never bills.
+
+---
+
+## 17. Development Roadmap
+
+Each phase ends with something that runs and has been measured.
+
+| Phase | Scope | Exit criteria |
+|---|---|---|
+| **0. Measure first** 🟡 | Repo skeleton, compose Postgres, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. |
+| **1. Agent core (terminal)** | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). |
+| **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
+| **3. API, persistence, runner** | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
+| **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |
+| **5. Showcase pages** | Gallery export plus static replays, `/evals`, `/how-it-works`, public traces | A visitor sees the agent work in under 10 seconds without signing in |
+| **6. MCP** | FastMCP tools server, `TOOLS_TRANSPORT=mcp`, an eval showing the results match. Stretch: Scout as an MCP server. | Same eval scores in both modes |
+| **7. Hardening and launch** | SSRF and injection tests, rate limits, Render, Neon and Vercel deploys, README, ADRs, demo video | Deployed at $0. All PRD success metrics reported. |
+
+---
+
+## 18. Decisions and Risks
+
+### 18.1 Decisions (each to become an ADR in `docs/decisions/`)
+
+| # | Decision | Why | Alternatives rejected |
+|---|---|---|---|
+| 001 | $0 stack: Vercel, Render free, Neon, Clerk, Langfuse, Tavily | No card anywhere. On Render, running out suspends the service and never bills. | Fly.io (needs a card, bills past $5). Cloud Run (needs a billing account). Oracle (needs a card, may reclaim idle instances). |
+| 002 | Postgres as the queue (`SKIP LOCKED` + leases), no Redis | One service fewer. Durable. A mainstream pattern (Solid Queue, Oban, pg-boss). | Redis + arq: polling would use up Upstash's free commands, and it doesn't fit a single process. |
+| 003 | The user's key is never stored, and own-key runs execute in the process that received it | The safest option. Nothing at rest can leak. | Storing it encrypted with KMS (the usual industry approach, but less safe) |
+| 004 | LangGraph outer graph + `create_agent` workers | Predictable steps in code, judgment inside nodes. Checkpoints, `Send` and `interrupt` are built in. | One big agent (unbounded). Deep Agents (too free-form to evaluate). CrewAI. |
+| 005 | LangChain chat models (`init_chat_model`) instead of LiteLLM | Fallback, call limits and usage come with the `create_agent` middleware. One abstraction instead of two. | LiteLLM Router inside LangChain (two layers) |
+| 006 | SSE + saved events instead of polling or WebSockets | One-way stream, can resume, simple. The same events power replay. | Polling (jerky). WebSockets (two-way, which isn't needed). |
+| 007 | Own page extraction (httpx + trafilatura) | No credits. We control the SSRF checks and the limits. | Tavily Extract or Firecrawl (credits, and less control) |
+
+### 18.2 Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Free-tier terms change (this has already happened to Cerebras) | Runs fail or slow down | The router and fallback. Model IDs in config. A clear queued state. |
+| The Gemini free-tier numbers are third-party estimates | The capacity guesses are off | Check them in Phase 0, and set the caps from the real numbers |
+| 512 MB of memory on Render | The process runs out of memory | Measure in Phase 1. One run at a time. Direct tools in production. Lean imports. |
+| Render sleeps or restarts during a run | The run stalls | Checkpoints with resume on wake, the health ping while someone's watching, an honest UI |
+| Free tiers use prompts to improve their models | User privacy | A notice in the UI. The own-key option. |
+| Tavily's 1,000 credits a month | No searches late in the month | A credit counter, the user's own Tavily key, fixtures for evals |
+| Copyright of recorded pages | A public repo shouldn't publish them | Real fixtures stay local. Synthetic fixtures are committed. |

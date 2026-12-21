@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Recorded real web pages (copyright: keep local, see TECH_SPEC §12.1)
+services/agent/evaluation/fixtures/real/
+
+# OS
+.DS_Store
