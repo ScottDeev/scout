@@ -1,0 +1,101 @@
+{
+  "topic_id": "synthetic-conflict-efavirenz-pilot",
+  "recorded_at": "2026-12-22T00:00:00Z",
+  "searches": [
+    {
+      "query": "Did the genotype-guided efavirenz dosing pilot at Aroka Teaching Hospital reduce neuropsychiatric side effects?",
+      "results": [
+        {
+          "title": "Genotype-guided dosing pilot cuts efavirenz side effects",
+          "url": "https://www.aroka-teaching-hospital.example/news/efavirenz-genotype-pilot-success",
+          "canonical_url": "https://www.aroka-teaching-hospital.example/news/efavirenz-genotype-pilot-success",
+          "domain": "aroka-teaching-hospital.example",
+          "snippet": "Aroka Teaching Hospital newsletter\nAroka Teaching Hospital's HIV clinic has completed the first year of its genotype-guided efavirenz dosing pilot. Patients with the CYP2B6 516TT genotype received 400",
+          "published_at": "2025-02-10",
+          "rank": 1
+        },
+        {
+          "title": "Genotype-guided efavirenz dosing and neuropsychiatric adverse events: a randomised evaluation at Aroka Teaching Hospital",
+          "url": "https://www.jams-aroka.example/articles/2025/genotype-guided-efavirenz-randomised-evaluation",
+          "canonical_url": "https://www.jams-aroka.example/articles/2025/genotype-guided-efavirenz-randomised-evaluation",
+          "domain": "jams-aroka.example",
+          "snippet": "Journal of the Aroka Medical Society\nMethods: 248 adults starting efavirenz-based treatment were randomised to genotype-guided dosing or standard 600 mg dosing and followed for 24 weeks.\nResults: Neur",
+          "published_at": "2025-10-15",
+          "rank": 2
+        },
+        {
+          "title": "HIV clinic: CYP2B6 genotyping protocol",
+          "url": "https://www.aroka-teaching-hospital.example/hiv-clinic/genotyping-protocol",
+          "canonical_url": "https://www.aroka-teaching-hospital.example/hiv-clinic/genotyping-protocol",
+          "domain": "aroka-teaching-hospital.example",
+          "snippet": "Patients starting efavirenz are tested for the CYP2B6 516G>T variant. Results take about 10 days. Patients with the 516TT genotype receive 400 mg daily; all others receive 600 mg. The test costs the c",
+          "published_at": "2024-01-08",
+          "rank": 3
+        },
+        {
+          "title": "Patients at Aroka welcome lower efavirenz dose",
+          "url": "https://www.plus-voices.example/stories/aroka-patients-on-lower-dose",
+          "canonical_url": "https://www.plus-voices.example/stories/aroka-patients-on-lower-dose",
+          "domain": "plus-voices.example",
+          "snippet": "Several patients told us they slept better after their dose was lowered. \"The dizziness is less,\" said one. Others said they had noticed no change. Patient groups want the testing to continue after th",
+          "published_at": "2025-04-03",
+          "rank": 4
+        }
+      ]
+    }
+  ],
+  "pages": {
+    "https://www.aroka-teaching-hospital.example/news/efavirenz-genotype-pilot-success": {
+      "url": "https://www.aroka-teaching-hospital.example/news/efavirenz-genotype-pilot-success",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Genotype-guided dosing pilot cuts efavirenz side effects",
+      "published_at": "2025-02-10",
+      "text": "Genotype-guided dosing pilot cuts efavirenz side effects\nAroka Teaching Hospital newsletter\nAroka Teaching Hospital's HIV clinic has completed the first year of its genotype-guided efavirenz dosing pilot. Patients with the CYP2B6 516TT genotype received 400 mg of efavirenz daily instead of 600 mg.\nAmong the 120 patients in the pilot, neuropsychiatric side effects fell by 60% compared with patients treated at the clinic in the two years before the pilot.\nThe clinic director said the hospital hopes to make genotyping routine for all new patients.",
+      "char_count": 550,
+      "content_hash": "709653d567f1045dcdbe6e93c630a9c0757b0dab471c3f9cc8eebc0db53bdbbf",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.jams-aroka.example/articles/2025/genotype-guided-efavirenz-randomised-evaluation": {
+      "url": "https://www.jams-aroka.example/articles/2025/genotype-guided-efavirenz-randomised-evaluation",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Genotype-guided efavirenz dosing and neuropsychiatric adverse events: a randomised evaluation at Aroka Teaching Hospital",
+      "published_at": "2025-10-15",
+      "text": "Genotype-guided efavirenz dosing and neuropsychiatric adverse events: a randomised evaluation at Aroka Teaching Hospital\nJournal of the Aroka Medical Society\nMethods: 248 adults starting efavirenz-based treatment were randomised to genotype-guided dosing or standard 600 mg dosing and followed for 24 weeks.\nResults: Neuropsychiatric adverse events occurred in 18.5% of the genotype-guided group and 21.0% of the standard-dose group (p = 0.62). There was no significant difference in neuropsychiatric adverse events between the two groups. Viral suppression at 24 weeks was similar.\nDiscussion: An earlier hospital report of a 60% reduction compared pilot patients with historical controls treated before the pilot, when side effects were recorded differently. A randomised comparison did not confirm that effect.",
+      "char_count": 813,
+      "content_hash": "08de3ba47ee7c51d8459f8787d7e875c7a09dc18ae5ae77dccbc6d9b514e46fe",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.aroka-teaching-hospital.example/hiv-clinic/genotyping-protocol": {
+      "url": "https://www.aroka-teaching-hospital.example/hiv-clinic/genotyping-protocol",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "HIV clinic: CYP2B6 genotyping protocol",
+      "published_at": "2024-01-08",
+      "text": "HIV clinic: CYP2B6 genotyping protocol\nPatients starting efavirenz are tested for the CYP2B6 516G>T variant. Results take about 10 days. Patients with the 516TT genotype receive 400 mg daily; all others receive 600 mg. The test costs the clinic about 15,000 naira per patient and is funded by a research grant.",
+      "char_count": 310,
+      "content_hash": "b5e776ebd3170134ef27690b15dcafd998501f6a313134059f5792def7892b0c",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.plus-voices.example/stories/aroka-patients-on-lower-dose": {
+      "url": "https://www.plus-voices.example/stories/aroka-patients-on-lower-dose",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Patients at Aroka welcome lower efavirenz dose",
+      "published_at": "2025-04-03",
+      "text": "Patients at Aroka welcome lower efavirenz dose\nSeveral patients told us they slept better after their dose was lowered. \"The dizziness is less,\" said one. Others said they had noticed no change. Patient groups want the testing to continue after the grant ends.",
+      "char_count": 260,
+      "content_hash": "c392095ccbbba2ad992dd620075b9d83cde9b67090ed4a00d7b6aad1bb8f0ff2",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    }
+  }
+}

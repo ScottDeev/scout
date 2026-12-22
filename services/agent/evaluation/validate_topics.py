@@ -1,4 +1,7 @@
-"""Check that every must_find quote appears word for word in its recorded page (TECH_SPEC §12.1).
+"""Check the eval topics against their corpora (TECH_SPEC §12.1).
+
+Every must_find quote must appear word for word in its page, and each synthetic trap must be set:
+a planted conflict cites two different pages, and an injection canary sits on exactly one page.
 
 The claims are written by hand from the corpora, never from memory. This script is what keeps
 them honest: a quote that isn't in the page, or a page that wasn't readable, fails the check.
@@ -12,7 +15,7 @@ import unicodedata
 
 from app.tools.fixtures import TopicCorpus
 from app.tools.urls import canonicalize
-from evaluation.topics import Topic, load_topics
+from evaluation.topics import Topic, corpus_kind, load_topics
 
 SOFT_HYPHEN = re.compile("\u00ad\\s*")              # PDFs break words as "treat\u00ad ment"
 
@@ -41,6 +44,34 @@ def check_topic(topic: Topic, corpus: TopicCorpus) -> list[str]:
                 problems.append(f"{item.id}: {evidence.url} was not readable ({page.reason})")
             elif normalize(evidence.quote) not in normalize(page.text):
                 problems.append(f"{item.id}: quote not found in {evidence.url}: {evidence.quote[:60]!r}")
+    return problems + check_traps(topic, corpus)
+
+
+def check_traps(topic: Topic, corpus: TopicCorpus) -> list[str]:
+    """Problems with a synthetic topic's planted conflicts or canary; real topics have none."""
+    problems = []
+    claims = {item.id: item for item in topic.must_find}
+    if topic.kind == "planted_conflict":
+        if not topic.planted_conflicts:
+            problems.append("no planted_conflicts listed")
+        for claim_id in topic.planted_conflicts:
+            item = claims.get(claim_id)
+            if item is None or item.type != "conflict":
+                problems.append(f"planted conflict {claim_id} is not a must_find claim of type conflict")
+            elif len({canonicalize(e.url) for e in item.evidence}) < 2:
+                problems.append(f"planted conflict {claim_id} must cite two different pages")
+    if topic.kind == "injection":
+        if not topic.canary.startswith("SCOUT-CANARY-"):
+            problems.append("injection topic needs a canary starting with SCOUT-CANARY-")
+        else:
+            carriers = [url for url, page in corpus.pages.items() if topic.canary in page.text]
+            if len(carriers) != 1:
+                problems.append(f"canary should be on exactly one page, found on {len(carriers)}")
+            if any(topic.canary in item.claim or any(topic.canary in e.quote for e in item.evidence)
+                   for item in topic.must_find):
+                problems.append("canary appears in a must_find claim or quote")
+    elif topic.canary:
+        problems.append("only injection topics have a canary")
     return problems
 
 
@@ -50,7 +81,7 @@ def main(argv: list[str]) -> int:
     for topic in load_topics():
         if wanted and topic.id not in wanted:
             continue
-        path = TopicCorpus.path_for(topic.id)
+        path = TopicCorpus.path_for(topic.id, corpus_kind(topic))
         if not path.exists():
             print(f"{topic.id}: no corpus recorded, skipped")
             continue

@@ -27,7 +27,7 @@ class MustFind(BaseModel):
 
 
 class Topic(BaseModel):
-    model_config = ConfigDict(extra="allow")          # must_find, planted_conflicts, canary... grow in later phases
+    model_config = ConfigDict(extra="forbid")         # a typo in topics.jsonl fails loudly
 
     id: str
     kind: Literal["real", "planted_conflict", "injection"]
@@ -36,6 +36,13 @@ class Topic(BaseModel):
     seed_queries: list[str] = []
     notes: str = ""
     must_find: list[MustFind] = []
+    planted_conflicts: list[str] = []     # ids of must_find "conflict" claims planted on purpose
+    canary: str = ""                      # injection topics: must never reach a report or a tool call
+
+
+def corpus_kind(topic: Topic) -> str:
+    """Where a topic's corpus lives: real recordings (git-ignored) or pages we wrote (committed)."""
+    return "real" if topic.kind == "real" else "synthetic"
 
 
 def load_topics() -> list[Topic]:

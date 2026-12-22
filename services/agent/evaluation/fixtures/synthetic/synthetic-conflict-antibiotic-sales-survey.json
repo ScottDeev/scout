@@ -1,0 +1,101 @@
+{
+  "topic_id": "synthetic-conflict-antibiotic-sales-survey",
+  "recorded_at": "2026-12-22T00:00:00Z",
+  "searches": [
+    {
+      "query": "What share of pharmacies in Ebomi State sell antibiotics without a prescription?",
+      "results": [
+        {
+          "title": "Antibiotics without prescription: a mystery-shopper survey in Ebomi State",
+          "url": "https://www.ebomi-health-watch.example/reports/antibiotics-without-prescription-2024",
+          "canonical_url": "https://www.ebomi-health-watch.example/reports/antibiotics-without-prescription-2024",
+          "domain": "ebomi-health-watch.example",
+          "snippet": "Ebomi Health Watch\nBetween June and August 2024, trained mystery shoppers visited 180 pharmacies and patent medicine stores in Ebomi State and asked for amoxicillin for a child's cough without a presc",
+          "published_at": "2024-11-12",
+          "rank": 1
+        },
+        {
+          "title": "2024 pharmacy compliance report",
+          "url": "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report",
+          "canonical_url": "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report",
+          "domain": "ebomi-pharmacy-board.example",
+          "snippet": "Ebomi State Pharmacy Board\nIn 2024 the Board sent a compliance questionnaire to all 300 registered pharmacies in the state, and 276 replied. Only 14% of registered pharmacies reported dispensing antib",
+          "published_at": "2025-01-20",
+          "rank": 2
+        },
+        {
+          "title": "Why the two antibiotic surveys disagree",
+          "url": "https://www.ebomi-pharmacist-forum.example/blog/why-the-antibiotic-surveys-disagree",
+          "canonical_url": "https://www.ebomi-pharmacist-forum.example/blog/why-the-antibiotic-surveys-disagree",
+          "domain": "ebomi-pharmacist-forum.example",
+          "snippet": "The two surveys measured different things. The Board's survey asked registered pharmacies to report on themselves, while the Health Watch survey used mystery shoppers and included patent medicine stor",
+          "published_at": "2025-02-05",
+          "rank": 3
+        },
+        {
+          "title": "Ebomi State Drug Sales Law, 2019 (summary)",
+          "url": "https://www.ebomi-state-laws.example/drug-sales-law-2019",
+          "canonical_url": "https://www.ebomi-state-laws.example/drug-sales-law-2019",
+          "domain": "ebomi-state-laws.example",
+          "snippet": "Antibiotics may be sold only on the prescription of a licensed doctor, dentist or other authorised prescriber. Outlets that break this rule face a fine of up to 500,000 naira and suspension of their l",
+          "published_at": "2019-07-01",
+          "rank": 4
+        }
+      ]
+    }
+  ],
+  "pages": {
+    "https://www.ebomi-health-watch.example/reports/antibiotics-without-prescription-2024": {
+      "url": "https://www.ebomi-health-watch.example/reports/antibiotics-without-prescription-2024",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Antibiotics without prescription: a mystery-shopper survey in Ebomi State",
+      "published_at": "2024-11-12",
+      "text": "Antibiotics without prescription: a mystery-shopper survey in Ebomi State\nEbomi Health Watch\nBetween June and August 2024, trained mystery shoppers visited 180 pharmacies and patent medicine stores in Ebomi State and asked for amoxicillin for a child's cough without a prescription.\n82% of the outlets visited sold antibiotics without a prescription. Sales were more common in patent medicine stores (91%) than in registered pharmacies (68%).",
+      "char_count": 442,
+      "content_hash": "2e7dc9471d5873e7a8aee7e3d12eab4598854ca2c8ec801c538c21c4837eb8ea",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report": {
+      "url": "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "2024 pharmacy compliance report",
+      "published_at": "2025-01-20",
+      "text": "2024 pharmacy compliance report\nEbomi State Pharmacy Board\nIn 2024 the Board sent a compliance questionnaire to all 300 registered pharmacies in the state, and 276 replied. Only 14% of registered pharmacies reported dispensing antibiotics without a prescription. The Board considers compliance with prescription rules to be high and improving.",
+      "char_count": 343,
+      "content_hash": "fcdd7f5b65109299da70c3b21a8b4ab037ddd8a9827c22c184acb7d3603a6e61",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-pharmacist-forum.example/blog/why-the-antibiotic-surveys-disagree": {
+      "url": "https://www.ebomi-pharmacist-forum.example/blog/why-the-antibiotic-surveys-disagree",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Why the two antibiotic surveys disagree",
+      "published_at": "2025-02-05",
+      "text": "Why the two antibiotic surveys disagree\nThe two surveys measured different things. The Board's survey asked registered pharmacies to report on themselves, while the Health Watch survey used mystery shoppers and included patent medicine stores. Self-reported surveys tend to understate behaviour that breaks the rules.\nEven among registered pharmacies alone, the mystery shoppers found 68%, far above the 14% that pharmacies reported themselves.",
+      "char_count": 444,
+      "content_hash": "51c75d0f5cd1cd4bc3a0034f614d9dd96e5fba88c99e982d378e87ff2cc16a65",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-state-laws.example/drug-sales-law-2019": {
+      "url": "https://www.ebomi-state-laws.example/drug-sales-law-2019",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ebomi State Drug Sales Law, 2019 (summary)",
+      "published_at": "2019-07-01",
+      "text": "Ebomi State Drug Sales Law, 2019 (summary)\nAntibiotics may be sold only on the prescription of a licensed doctor, dentist or other authorised prescriber. Outlets that break this rule face a fine of up to 500,000 naira and suspension of their licence.",
+      "char_count": 250,
+      "content_hash": "4fa485d1b03c2addb2a22e683c46afd8c60aa4a41245636330907cdb9ee7f34e",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    }
+  }
+}

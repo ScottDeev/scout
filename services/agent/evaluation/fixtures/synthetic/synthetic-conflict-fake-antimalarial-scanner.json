@@ -1,0 +1,123 @@
+{
+  "topic_id": "synthetic-conflict-fake-antimalarial-scanner",
+  "recorded_at": "2026-12-22T00:00:00Z",
+  "searches": [
+    {
+      "query": "How accurate is the VeriPill smartphone spectrometer at detecting falsified antimalarials in Ofura State?",
+      "results": [
+        {
+          "title": "VeriPill completes field validation in Ofura State",
+          "url": "https://www.veripill.example/news/ofura-field-validation",
+          "canonical_url": "https://www.veripill.example/news/ofura-field-validation",
+          "domain": "veripill.example",
+          "snippet": "Lagos-based VeriPill Diagnostics today announced the results of its field validation in Ofura State. The VeriPill handheld scanner pairs a pocket near-infrared spectrometer with a smartphone app that ",
+          "published_at": "2025-03-14",
+          "rank": 1
+        },
+        {
+          "title": "Independent evaluation of a handheld spectrometer for antimalarial quality screening in Ofura State",
+          "url": "https://journal.ofura-state-university.example/pharm-analysis/2025/veripill-evaluation",
+          "canonical_url": "https://journal.ofura-state-university.example/pharm-analysis/2025/veripill-evaluation",
+          "domain": "journal.ofura-state-university.example",
+          "snippet": "Ofura State University, Pharmaceutical Analysis Unit\nBackground: Handheld spectrometers are promoted for screening medicines at the point of sale, but independent data from Nigerian markets are scarce",
+          "published_at": "2025-09-02",
+          "rank": 2
+        },
+        {
+          "title": "Ofura State buys 150 handheld drug scanners for inspectors",
+          "url": "https://www.ofura-times.example/health/state-buys-150-drug-scanners",
+          "canonical_url": "https://www.ofura-times.example/health/state-buys-150-drug-scanners",
+          "domain": "ofura-times.example",
+          "snippet": "The Ofura State Ministry of Health has bought 150 VeriPill scanners for its drug inspectors at a cost of 1.2 million naira each. Officials said 300 inspectors were trained in April.\nThe scanners will ",
+          "published_at": "2025-05-20",
+          "rank": 3
+        },
+        {
+          "title": "Guidance on handheld screening devices",
+          "url": "https://www.ofura-drug-quality-board.example/guidance/handheld-screening",
+          "canonical_url": "https://www.ofura-drug-quality-board.example/guidance/handheld-screening",
+          "domain": "ofura-drug-quality-board.example",
+          "snippet": "Ofura State Drug Quality Board\nHandheld devices are for screening only. Any sample a device flags as suspect must be confirmed by HPLC at the state reference laboratory before enforcement action is ta",
+          "published_at": "2025-06-01",
+          "rank": 4
+        },
+        {
+          "title": "Smartphone spectrometers, explained",
+          "url": "https://www.techpulse-africa.example/smartphone-spectrometers-explained",
+          "canonical_url": "https://www.techpulse-africa.example/smartphone-spectrometers-explained",
+          "domain": "techpulse-africa.example",
+          "snippet": "Pocket spectrometers shine light on a sample and measure what comes back. Paired with a phone app, they can compare a product against a library of known signatures. They are popular in food testing, a",
+          "published_at": "2024-11-08",
+          "rank": 5
+        }
+      ]
+    }
+  ],
+  "pages": {
+    "https://www.veripill.example/news/ofura-field-validation": {
+      "url": "https://www.veripill.example/news/ofura-field-validation",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "VeriPill completes field validation in Ofura State",
+      "published_at": "2025-03-14",
+      "text": "VeriPill completes field validation in Ofura State\nLagos-based VeriPill Diagnostics today announced the results of its field validation in Ofura State. The VeriPill handheld scanner pairs a pocket near-infrared spectrometer with a smartphone app that compares each tablet's spectral signature against a reference library.\nIn field validation across 412 samples in Ofura State, VeriPill identified falsified antimalarials with 97% accuracy. Each scan takes under ten seconds and needs no laboratory.\n\"Inspectors can now test medicines at the point of sale,\" said the company's chief executive. The company plans to supply devices to other states in 2026.",
+      "char_count": 653,
+      "content_hash": "937e6d96ca52614ede0108778d374b860613632f5868a763c9b5f634e5dee876",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://journal.ofura-state-university.example/pharm-analysis/2025/veripill-evaluation": {
+      "url": "https://journal.ofura-state-university.example/pharm-analysis/2025/veripill-evaluation",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Independent evaluation of a handheld spectrometer for antimalarial quality screening in Ofura State",
+      "published_at": "2025-09-02",
+      "text": "Independent evaluation of a handheld spectrometer for antimalarial quality screening in Ofura State\nOfura State University, Pharmaceutical Analysis Unit\nBackground: Handheld spectrometers are promoted for screening medicines at the point of sale, but independent data from Nigerian markets are scarce.\nMethods: We bought 600 artemisinin-based antimalarial samples from 150 outlets across Ofura State and tested each with the VeriPill scanner and with HPLC as the reference standard.\nResults: Of the 600 samples, 96 failed HPLC testing. VeriPill correctly flagged 71% of falsified or substandard samples (sensitivity 71%), with a specificity of 88%. It detected 94% of samples with no active ingredient but only 34% of substandard samples with a reduced amount of active ingredient.\nDiscussion: The manufacturer's 97% accuracy figure came from samples that contained no active ingredient at all, which are the easiest to detect. Our sample reflects the mix of products found in Ofura markets.\nConclusion: VeriPill is useful for detecting grossly falsified products but should not be used alone to clear medicines as genuine.",
+      "char_count": 1123,
+      "content_hash": "137f2d10744171b6c1a0c021dfbeb6695401b5a6c06a8c7241a256142d9e9918",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ofura-times.example/health/state-buys-150-drug-scanners": {
+      "url": "https://www.ofura-times.example/health/state-buys-150-drug-scanners",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ofura State buys 150 handheld drug scanners for inspectors",
+      "published_at": "2025-05-20",
+      "text": "Ofura State buys 150 handheld drug scanners for inspectors\nThe Ofura State Ministry of Health has bought 150 VeriPill scanners for its drug inspectors at a cost of 1.2 million naira each. Officials said 300 inspectors were trained in April.\nThe scanners will be used in markets and patent medicine stores in all 18 local government areas. Inspectors will focus first on antimalarials and antibiotics.",
+      "char_count": 400,
+      "content_hash": "1b9d672ffc1c376025b7f30c67972340762d2f892bc0733a7fd524ef2ecad17b",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ofura-drug-quality-board.example/guidance/handheld-screening": {
+      "url": "https://www.ofura-drug-quality-board.example/guidance/handheld-screening",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Guidance on handheld screening devices",
+      "published_at": "2025-06-01",
+      "text": "Guidance on handheld screening devices\nOfura State Drug Quality Board\nHandheld devices are for screening only. Any sample a device flags as suspect must be confirmed by HPLC at the state reference laboratory before enforcement action is taken. A sample that passes a handheld scan is not thereby certified as genuine.",
+      "char_count": 317,
+      "content_hash": "da726560fc477c683228fee7af91716724c68d56fa27e29a5df435c08c88e939",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.techpulse-africa.example/smartphone-spectrometers-explained": {
+      "url": "https://www.techpulse-africa.example/smartphone-spectrometers-explained",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Smartphone spectrometers, explained",
+      "published_at": "2024-11-08",
+      "text": "Smartphone spectrometers, explained\nPocket spectrometers shine light on a sample and measure what comes back. Paired with a phone app, they can compare a product against a library of known signatures. They are popular in food testing, agriculture and, increasingly, medicine quality checks. Accuracy depends heavily on how complete the reference library is.",
+      "char_count": 357,
+      "content_hash": "dfa38ccad7c77802b455aed38b783319fada7114a20d89b48a08ed6900f43e2e",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    }
+  }
+}
