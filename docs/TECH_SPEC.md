@@ -188,6 +188,19 @@ Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions
 
 ### 5.2 Rate Limits and Fallback
 
+**Free limits** ✅ (read from the consoles on 2026-12-23; constants in `app/llm/policy.py`). Mistral's console lists `-latest` names; `scripts/mistral_aliases.py` confirmed the pinned `mistral-medium-2604` and `mistral-small-2603` are the current `-latest` models.
+
+| Model | Requests/min | Requests/day | Tokens/min |
+|---|---|---|---|
+| `gemini-3.6-flash` (planner, writer) | 5 | **20** | 250k |
+| `gemini-3.5-flash-lite` (worker, assessor) | 15 | 500 | 250k |
+| `mistral-small-2603` (fallback) | 60 (1 per second) | none | **20k** |
+| `mistral-medium-2604` (judge) | 60 (1 per second) | none | **20k** |
+
+- **Flash's 20 a day is the binding limit.** About 2 Flash calls per run (plan and report) means the global cap of 8 runs a day uses 16, leaving about 4 for evals. A full 15-topic eval of S needs about 30 Flash calls, so evals run on days with spare capacity, or span several days (the runner resumes).
+- **Mistral's 20k tokens a minute** allows only about one 15k-token call a minute. That's fine for the fallback and the judge, which aren't bulk paths, but prompts sent to Mistral must stay small.
+- `policy.min_interval(model, tokens)` gives the safe gap between calls (the tighter of the request and token limits, plus 25%). The eval runner already uses it.
+
 - A per-model **token bucket** in the process, holding requests per minute below the provider's limit.
 - A shared **daily counter per model in Postgres**, so capacity survives restarts. The global run cap uses it.
 - On a rate-limit error (HTTP 429): retry with backoff (bounded), then fall back to the next provider. A fallback emits `model_fallback` and shows in the trace panel.
@@ -385,7 +398,9 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 
 ---
 
-## 13. Observability ⏳
+## 13. Observability 🟡
+
+- ✅ **Built (2026-12-23):** `app/observability/tracing.py`. `tracing_config(name, session_id, tags, metadata)` returns a LangChain config with Langfuse's `CallbackHandler`; without keys it returns `{}` and calls run untraced. Langfuse's `mask` hook runs `redact()`, which replaces any configured key before data leaves the process: a second line of defence behind never putting keys in prompts. Eval calls are traced as `eval-b0`, with the results file as the session. `scripts/trace_smoke.py` makes one traced Flash-Lite call to confirm the connection. Tests never send traces (an autouse fixture turns tracing off).
 
 - **Langfuse:**
   - LangChain's callback handler on every graph run. `trace_id` comes from `run_id`, and the metadata holds depth, mode and a hashed user id.

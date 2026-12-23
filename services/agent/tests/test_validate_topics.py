@@ -4,10 +4,11 @@ import pytest
 
 from app.models.sources import PageResult
 from app.tools.fixtures import TopicCorpus
+from app.tools.quotes import normalize
 from app.tools.reader import ok_page
 from app.tools.urls import canonicalize
 from evaluation.topics import Topic, corpus_kind, load_topics
-from evaluation.validate_topics import check_topic, normalize
+from evaluation.validate_topics import check_topic
 
 URL = "https://example.org/study"
 

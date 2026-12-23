@@ -9,21 +9,12 @@ them honest: a quote that isn't in the page, or a page that wasn't readable, fai
     uv run -m evaluation.validate_topics            # all topics that have a corpus
     uv run -m evaluation.validate_topics <id>...    # just these
 """
-import re
 import sys
-import unicodedata
 
 from app.tools.fixtures import TopicCorpus
+from app.tools.quotes import normalize
 from app.tools.urls import canonicalize
 from evaluation.topics import Topic, corpus_kind, load_topics
-
-SOFT_HYPHEN = re.compile("\u00ad\\s*")              # PDFs break words as "treat\u00ad ment"
-
-
-def normalize(text: str) -> str:
-    """Compare text the way a reader sees it: same characters, any whitespace, no soft hyphens."""
-    text = SOFT_HYPHEN.sub("", unicodedata.normalize("NFKC", text))
-    return " ".join(text.split())
 
 
 def check_topic(topic: Topic, corpus: TopicCorpus) -> list[str]:
