@@ -463,7 +463,7 @@ Each phase ends with something that runs and has been measured.
 
 | Phase | Scope | Exit criteria |
 |---|---|---|
-| **0. Measure first** 🟡 | Repo skeleton, compose Postgres, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. |
+| **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
 | **1. Agent core (terminal)** | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
 | **3. API, persistence, runner** | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
