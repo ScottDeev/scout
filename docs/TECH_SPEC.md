@@ -162,10 +162,11 @@ class ResearchState(TypedDict):
   - a custom `EmitEvents` (`tool_call_started` / `tool_call_finished`).
 - **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
 
-### 4.5 Quote Verification (code, not an LLM) ⏳
+### 4.5 Quote Verification (code, not an LLM) 🟡
 
 - Normalize whitespace and quote characters in both the quote and the page text, then search for the quote.
 - If there's no exact match, accept a fuzzy match (e.g. `rapidfuzz.partial_ratio ≥ 92`) **(tune on fixtures)**.
+- ✅ Built in `app/tools/quotes.py` (2026-12-22): normalizes whitespace, curly quotes, dashes and soft hyphens; exact match first, then `partial_ratio ≥ 92` for quotes of 25+ characters (shorter ones must match exactly). Used by the eval metrics and the topic validator. The threshold is still to be tuned on the B0 results.
 - The evidence row stores `quote_verified` and the character offset. Only verified evidence can be cited as a finding. Unverified items are listed under "limitations".
 
 ---
@@ -176,10 +177,12 @@ class ResearchState(TypedDict):
 
 | Role | Free mode | Own key (examples, set in config) |
 |---|---|---|
-| planner, writer | `google_genai:gemini-3.8-flash` ✅ | The provider's strong model |
+| planner, writer | `google_genai:gemini-3.6-flash` 🔄 (was 3.8; see below) | The provider's strong model |
 | worker, assessor | `google_genai:gemini-3.5-flash-lite` ✅ | The provider's cheap model |
 | fallback | `mistralai:mistral-small-2603` ✅ | — |
 | eval judge | `mistralai:mistral-medium-2604` ✅, a **different provider** from the model being judged | — |
+
+- 🔄 **2026-12-22:** planner and writer moved from `gemini-3.8-flash` to `gemini-3.6-flash`. On the free tier, 3.8 returned 503 "high demand" for over an hour (Google sheds load at peak times), 3.5 needed three retries, and 3.6 answered first time. Baseline and Scout's writer stay on the same model so the comparison stays fair.
 
 Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions, checked against the keys' model lists on 2026-12-21, and the daily free limits per model are still to be read from the consoles.
 
@@ -354,7 +357,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 ### 12.2 Systems Compared
 | Id | System |
 |---|---|
-| B0 | **Baseline:** top 5 search results → one Flash call that writes a cited report |
+| B0 | **Baseline:** top 5 search results → one Flash call that writes a cited report. ✅ Built in `evaluation/baselines.py` (structured output: findings with numbered citations and exact quotes, conflicts, limitations). Scored 2026-12-23 on `gemini-3.6-flash`: quotes 100% verified, retrieved recall 39% and cited recall 36% on the real topics ([EXPERIMENTS 001](EXPERIMENTS.md)). |
 | B1 | Scout without the coverage loop (`max_rounds=0`) |
 | S | Full Scout |
 | S-own | Full Scout on a stronger model through an own key, when one is available |
@@ -370,6 +373,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 | Trace checks | Code: no repeated identical queries, limits respected, every page read came from the allow-list |
 | Tokens, estimated cost, time, model calls, fallbacks | Code |
 
+- 🟡 **Code metrics built** (`evaluation/metrics.py`): citation validity, quote verification, findings with a verified citation, `retrieved_recall` (did the top 5 include a page behind each must_find claim?), `cited_recall` (did the report cite one with a verified quote? a code-only stand-in for coverage until the judge exists) and canary leaks. `evaluation/run_eval.py` resumes, waits 30 s between calls, stops cleanly on a rate limit, and has a free `--dry-run`. Results go to `evaluation/results/<date>-b0.jsonl` plus a `.summary.json`.
 - **Judge:** Mistral with a Pydantic rubric. **Calibrate it first** on about 20 hand-labelled pairs and report the agreement rate, as on Studora.
 - **Free-tier pace:** the eval runner can resume (one results line per topic), and it throttles itself to stay under the limits. A full run may take a couple of days.
 - **Output:** `evaluation/results/<date>-<system>.json`, plus notes in `docs/EXPERIMENTS.md`. The `/evals` page reads the committed results when the site is built. Scores are also sent to a Langfuse dataset run.
@@ -480,3 +484,4 @@ Each phase ends with something that runs and has been measured.
 | Free tiers use prompts to improve their models | User privacy | A notice in the UI. The own-key option. |
 | Tavily's 1,000 credits a month | No searches late in the month | A credit counter, the user's own Tavily key, fixtures for evals |
 | Copyright of recorded pages | A public repo shouldn't publish them | Real fixtures stay local. Synthetic fixtures are committed. |
+| Free-tier Gemini overload | `gemini-3.8-flash` returned 503 for over an hour on 2026-12-22, and the daily limit split a 15-call eval over two days. A demo that relies only on Gemini can fail. | Mistral fallback in Phase 1 (`ModelFallbackMiddleware`), retries with backoff, and evals that resume. Consider Mistral as the main free model if overloads continue. |

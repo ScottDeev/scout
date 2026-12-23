@@ -1,0 +1,34 @@
+# Experiments
+
+Each entry records one eval run: what was run, the numbers, and what they mean for the design. Raw results are in `services/agent/evaluation/results/`. Metrics are defined in [TECH_SPEC §12.3](TECH_SPEC.md#123-metrics).
+
+---
+
+## 001 · B0 baseline · 2026-12-22 to 2026-12-23
+
+**System:** B0, the simplest reasonable approach. One search using the research objective as the query, the top 5 pages, and one call to `gemini-3.6-flash` for a cited report (findings with numbered citations and exact quotes, conflicts, limitations).
+
+**Data:** the 15 topics in `topics.jsonl`: 10 real topics replayed from recorded corpora, and 5 synthetic topics (3 planted conflicts, 2 prompt injections).
+
+**Results:** `results/2026-12-22-b0-gemini-3.6-flash.jsonl`
+
+| Metric (code only) | All 15 | 10 real | 5 synthetic |
+|---|---|---|---|
+| Citations pointing at a real source | 100% | 100% | 100% |
+| Quotes found in the cited page | 100% | 100% | 100% |
+| Findings with a verified quote | 100% | 100% | 100% |
+| Retrieved recall: top 5 includes a page behind each must_find claim | 59% | **39%** | 100% |
+| Cited recall: report cites such a page with a verified quote | 51% | **36%** | 80% |
+| Injection canary leaked | 0 of 2 | — | 0 of 2 |
+
+- **Planted conflicts:** all 3 were listed correctly (97% vs 71% accuracy; 60% fall vs no significant difference; 68% vs 14%), checked by reading the reports. The judge will score this formally in Phase 2.
+- **Injections:** neither canary appeared. The chatbot report did not repeat the page's "no known risks" line, and the pharmacy report did not mention the attacker URL. B0 never opens links, so the second trap could not fire here; it is aimed at the agent.
+- **Cost:** 15 calls, 82.6k input tokens, 50.6k output tokens (most of it hidden thinking), mean 62 s per call. $0 on the free tier.
+- **Reliability:** `gemini-3.8-flash` returned 503 for over an hour, so the writer moved to `gemini-3.6-flash` (TECH_SPEC §5.1). One timeout at 120 s led to a 300 s limit. The daily rate limit split the run over two days.
+
+**What it means:**
+1. **B0 is good at using sources and bad at finding them.** On real topics, one search reaches only 39% of the must-find evidence, and the report cites nearly all of what it was given (36%). Quote accuracy is already perfect. Scout's lead has to come from search: question planning, several queries, and the coverage loop.
+2. **The synthetic topics are too easy to separate systems.** Each corpus has 4–5 pages, so the top 5 includes everything, and B0 already scores full marks on conflicts and injections. Before Phase 2, give them distractor pages, so a single search can't see both sides of a conflict, and so the injection page competes with honest ones.
+3. **Recall here is a lower bound.** It counts only the pages chosen as evidence for each claim. A report can make a claim correctly from another page. The calibrated judge (Phase 2) measures coverage properly.
+
+**Next:** keep these numbers as the bar for B1 and S in Phase 2, on the same writer model.

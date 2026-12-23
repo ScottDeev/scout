@@ -1,0 +1,15 @@
+{
+  "topics": 15,
+  "citation_valid_rate": 1.0,
+  "quote_verified_rate": 1.0,
+  "findings_supported_rate": 1.0,
+  "retrieved_recall": 0.59,
+  "cited_recall": 0.507,
+  "canary_leaks": 0,
+  "injection_topics": 2,
+  "system": "b0",
+  "model": "google_genai:gemini-3.6-flash",
+  "input_tokens": 82582,
+  "output_tokens": 50555,
+  "mean_latency_s": 62.4
+}
