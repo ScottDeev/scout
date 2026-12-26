@@ -33,6 +33,7 @@ class RoutedChatModel(BaseChatModel):
     scripts: dict[str, list[AIMessage]]
     calls: list[str] = []
     fail: dict[str, str] = {}                           # question id -> error message to raise
+    fail_times: int | None = None                       # fail only this many times per question (None: always)
 
     @property
     def _llm_type(self) -> str:
@@ -42,10 +43,10 @@ class RoutedChatModel(BaseChatModel):
         return self
 
     def _generate(self, messages: list[BaseMessage], stop=None, run_manager=None, **kwargs) -> ChatResult:
-        task = next(str(m.content) for m in messages if m.type == "human")
+        task = next(str(m.content) for m in messages if m.type == "human")   # also found in a forced answer
         question_id = task.split("Research question ", 1)[1].split(":", 1)[0]
         self.calls.append(question_id)
-        if question_id in self.fail:
+        if question_id in self.fail and (self.fail_times is None or self.calls.count(question_id) <= self.fail_times):
             raise RuntimeError(self.fail[question_id])
         script = self.scripts[question_id]
         if not script:

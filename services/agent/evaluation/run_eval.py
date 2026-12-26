@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import EVALUATION_DIR
+from app.llm.errors import error_text, is_overload, is_rate_limit  # noqa: F401 - re-exported
 from app.llm.models import chat_model, model_id
 from app.llm.policy import FREE_LIMITS, min_interval
 from app.observability.tracing import flush, tracing_config
@@ -33,9 +34,6 @@ SYSTEM = "b0"
 ROLE = "writer"
 FALLBACK_INTERVAL = 30.0                          # seconds between calls for a model with no recorded limits
 TOKENS_PER_CALL = 15_000                          # B0's largest prompt is ~10k tokens, plus output
-RATE_LIMIT_SIGNS = ("429", "resource_exhausted", "resourceexhausted", "rate limit", "ratelimit", "quota")
-OVERLOAD_SIGNS = ("503", "unavailable", "overloaded", "high demand", "500 internal", "deadline", "timeout",
-                  "timed out")
 OVERLOAD_WAITS = (20.0, 60.0, 120.0)              # seconds before each retry when the provider is overloaded
 
 
@@ -49,18 +47,6 @@ class RateLimited(StopRun):
 
 class ProviderUnavailable(StopRun):
     pass
-
-
-def error_text(error: BaseException) -> str:
-    return f"{type(error).__name__} {error}".lower()
-
-
-def is_rate_limit(error: BaseException) -> bool:
-    return any(sign in error_text(error) for sign in RATE_LIMIT_SIGNS)
-
-
-def is_overload(error: BaseException) -> bool:
-    return any(sign in error_text(error) for sign in OVERLOAD_SIGNS)
 
 
 def pace(model: str) -> float:

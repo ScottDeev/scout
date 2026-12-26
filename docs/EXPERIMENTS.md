@@ -89,3 +89,43 @@ Per topic, the plan reached 100% on 6 topics; the lowest were efavirenz (71%) an
 - **More searches, not just better ones:** the plan uses 7.2 searches against B0's 1. The fair comparison of whole systems at equal budget is Phase 2.
 
 **Design finding (for step 1.2):** the starting queries use up most of the search budget: 7.2 of 10 on standard, and **all 5 of 5 on quick**. That would leave the workers no searches of their own, and none for follow-up rounds. Before building the workers, split the budget: starting queries get at most about half, the rest is kept for workers and follow-ups.
+
+---
+
+## 004 · Parallel research, first run: what broke · 2026-12-26
+
+**Question:** with the saved plans, how much must-find evidence do the parallel question agents back with a verified quote?
+
+**Setup:** `evaluation/research_eval.py`, `gemini-3.5-flash-lite` workers, plans reused from 003 (0 Flash calls), corpus replay (0 Tavily credits). Results: `results/research/2026-12-26-research-gemini-3.5-flash-lite.jsonl`.
+
+**Result (8 of 10 topics; the other 2 crashed, see below):**
+
+| | Value |
+|---|---:|
+| Evidence recall (must-find claims backed by a verified quote) | 37.3% |
+| Read recall (evidence page read) | 48.6% |
+| Quotes verified | 43 of 62 (69%) |
+| Questions done | 19 of 32 |
+| Pages read per topic | 4.4 (first-round pool: 7–11) |
+| Model calls / tokens | 121 / 281k in, 14k out |
+
+That's level with B0's cited recall (36%), so no gain yet. The failures explain why, and almost none are about research quality:
+
+1. **Crash in my scoring code (2 topics).** Topics with zero evidence gave a rate of `None`, which the record's type rejected. Both topics produced no evidence at all.
+2. **Flash-Lite overload (6 of 32 agents).** 503 errors, with no retry inside the agent, so those questions scored zero.
+3. **The tool's own message stopped agents from reading.** When the search share ran out, the tool said "answer now". Agents that had searched twice and not yet read anything obeyed, and answered with nothing verified.
+4. **Agents stopped by the call limit lost everything (3 agents).** The limit ends the agent before its answer, so the pages it read were wasted.
+5. **Quoting search snippets (14 items flagged "page not read").** The model quoted the preview text in search results instead of opening the page. The verifier caught every one.
+6. **Quotes cut with "..." (3 items flagged "quote not found").** The text existed in the page, but in two pieces.
+
+**Fixes (step 1.2b):**
+- Zero-evidence topics are scored, with rates left empty, not crashed.
+- `ModelRetryMiddleware` retries 503s and timeouts up to 3 times (10 s, 30 s, 90 s). A 429 is never retried.
+- A refused search now says "read the most promising pages from your results, then answer".
+- An agent stopped by its call limit gets one extra call that must answer from what its tools returned (plain text, any provider). Quotes are still checked by code. Recorded as `forced_answer`.
+- Snippets are labelled "a preview: read the page before quoting it", and the prompt says to read after each search.
+- A quote cut with "..." is verified piece by piece: every substantial piece must be on the page, in order. Stitching in new text or reordering fails.
+
+**What held up:** the verifier. Every snippet quote, malformed answer and paraphrase was flagged, not counted. Failure isolation held too: no failed branch took a run down.
+
+**Next:** rerun with the fixes (`--new`), compared against this run and B0.

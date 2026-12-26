@@ -26,3 +26,20 @@ def test_a_small_wording_change_in_a_long_quote_passes_as_fuzzy():
 ])
 def test_quotes_not_in_the_page_fail(quote):
     assert not verify_quote(quote, PAGE).verified
+
+
+SURVEY_PAGE = ("The survey covered 180 outlets in three districts. Most outlets were small patent medicine stores. "
+        "Overall, 82% of the outlets visited sold antibiotics without a prescription.")
+
+
+def test_a_quote_shortened_with_an_ellipsis_verifies_piece_by_piece():
+    match = verify_quote("The survey covered 180 outlets ... 82% of the outlets visited sold antibiotics", SURVEY_PAGE)
+    assert match.verified and match.method == "fragments"
+    assert verify_quote("… sold antibiotics without a prescription.", SURVEY_PAGE).verified
+
+
+def test_an_ellipsis_cannot_stitch_in_new_text_or_reorder_the_page():
+    stitched = "The survey covered 180 outlets ... all of them were licensed pharmacies"
+    assert not verify_quote(stitched, SURVEY_PAGE).verified
+    assert not verify_quote("82% of the outlets visited sold antibiotics ... The survey covered 180 outlets",
+                            SURVEY_PAGE).verified

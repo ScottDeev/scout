@@ -25,12 +25,37 @@ def normalize(text: str) -> str:
 @dataclass(frozen=True)
 class QuoteMatch:
     verified: bool
-    method: Literal["exact", "fuzzy"] | None
+    method: Literal["exact", "fuzzy", "fragments"] | None
     score: float              # 100 for exact matches
     offset: int | None        # where the match starts in the normalized page text
 
 
+ELLIPSIS = "..."              # NFKC turns "…" into "..." during normalize()
+MIN_FRAGMENT_CHARS = 12       # shorter pieces around an ellipsis prove nothing on their own
+
+
 def verify_quote(quote: str, page_text: str, threshold: float = FUZZY_THRESHOLD) -> QuoteMatch:
+    """Exact match, then fuzzy. A quote shortened with "..." passes only if every substantial piece
+    is in the page, in order: the model is allowed to cut a passage, not to stitch new text into it."""
+    needle = normalize(quote)
+    if ELLIPSIS in needle:
+        pieces = [p.strip() for p in needle.split(ELLIPSIS) if len(p.strip()) >= MIN_FRAGMENT_CHARS]
+        if len(pieces) > 1 or (pieces and needle.strip() != pieces[0]):
+            return verify_fragments(pieces, page_text, threshold)
+    return verify_whole(quote, page_text, threshold)
+
+
+def verify_fragments(pieces: list[str], page_text: str, threshold: float) -> QuoteMatch:
+    if not pieces:
+        return QuoteMatch(False, None, 0.0, None)
+    matches = [verify_whole(piece, page_text, threshold) for piece in pieces]
+    offsets = [m.offset for m in matches]
+    if all(m.verified for m in matches) and offsets == sorted(offsets):
+        return QuoteMatch(True, "fragments", min(m.score for m in matches), offsets[0])
+    return QuoteMatch(False, None, min(m.score for m in matches), None)
+
+
+def verify_whole(quote: str, page_text: str, threshold: float = FUZZY_THRESHOLD) -> QuoteMatch:
     needle, haystack = normalize(quote), normalize(page_text)
     if not needle:
         return QuoteMatch(False, None, 0.0, None)

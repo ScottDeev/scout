@@ -13,6 +13,7 @@ from app.agent.budget import RoundBudget, RunBudget
 from app.agent.evidence import Evidence
 from app.agent.plan import PlanResult
 from app.agent.tools import ResearchLog
+from app.agent.worker import RETRY_DELAY
 from app.core.config import DEPTH_LIMITS, MAX_PARALLEL_WORKERS, Depth
 from app.tools.reader import PageReader
 from app.tools.search import SearchProvider
@@ -42,6 +43,7 @@ class ResearchContext:
     store: RunStore = field(default_factory=RunStore)
     trace: dict[str, Any] = field(default_factory=dict)   # tracing callbacks and metadata, no secrets
     parallel: int = MAX_PARALLEL_WORKERS
+    retry_delay: float = RETRY_DELAY                      # tests set 0
     budget: RunBudget | None = None
     rounds: dict[int, RoundBudget] = field(default_factory=dict)
     _slots: asyncio.Semaphore | None = None

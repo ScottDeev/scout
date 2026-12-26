@@ -31,6 +31,7 @@ class WorkerRun(BaseModel):
     searches: int = 0
     pages: int = 0
     budget_refusals: int = 0
+    forced_answer: bool = False       # the call limit stopped it, and one extra call made it answer
     evidence: int = 0
     verified: int = 0
     seconds: float = 0.0

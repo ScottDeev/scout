@@ -1,4 +1,6 @@
 """The research check, with scripted agents on a synthetic corpus: no network, no quota."""
+from langchain_core.messages import AIMessage
+
 from app.agent.plan import ResearchQuestion
 from app.tools.fixtures import TopicCorpus
 from evaluation import research_eval
@@ -31,3 +33,12 @@ async def test_a_rate_limit_inside_an_agent_stops_the_run_without_saving(tmp_pat
     path = tmp_path / "r.jsonl"
     assert await research_eval.run(todo(), "fake:model", path, worker=worker) == []
     assert not path.exists() or path.read_text() == ""
+
+
+async def test_a_topic_with_no_evidence_is_scored_not_crashed(tmp_path):
+    empty = {"findings": [], "gaps": ["nothing found"]}
+    worker = RoutedChatModel(scripts={q: [AIMessage(content="", tool_calls=[{"name": "QuestionFindings",
+                                       "args": empty, "id": q, "type": "tool_call"}])] for q in ("q1", "q2")})
+    records = await research_eval.run(todo(), "fake:model", tmp_path / "r.jsonl", worker=worker)
+    assert records[0].status == "ok" and records[0].scores["verified_rate"] is None
+    assert research_eval.summarize(records)["verified_rate"] is None

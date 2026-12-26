@@ -55,7 +55,7 @@ class ResearchRecord(BaseModel):
     worker_runs: list[WorkerRun] = []
     evidence: list[Evidence] = []
     errors: list[str] = []
-    scores: dict[str, float | int] = {}
+    scores: dict[str, float | int | None] = {}     # a rate is None when there is nothing to divide by
 
 
 class RateLimitedRun(RuntimeError):
@@ -89,6 +89,7 @@ def score(topic: Topic, ctx: ResearchContext, runs: list[WorkerRun], evidence: l
         "searches": ctx.budget.searches_used if ctx.budget else 0,
         "pages": ctx.budget.pages_used if ctx.budget else 0,
         "budget_refusals": sum(r.budget_refusals for r in runs),
+        "forced_answers": sum(r.forced_answer for r in runs),
         "model_calls": sum(r.model_calls for r in runs),
         "input_tokens": sum(r.input_tokens for r in runs),
         "output_tokens": sum(r.output_tokens for r in runs),
@@ -116,10 +117,14 @@ async def research_topic(topic: Topic, corpus: TopicCorpus, questions: list[Rese
 
 
 def results_path(model: str, new: bool = False) -> Path:
-    existing = sorted(RESULTS_DIR.glob(f"*-research-{model_slug(model)}.jsonl"))
+    existing = sorted(RESULTS_DIR.glob(f"*-research-{model_slug(model)}*.jsonl"), key=lambda p: p.stat().st_mtime)
     if existing and not new:
         return existing[-1]
-    return RESULTS_DIR / f"{datetime.now(UTC):%Y-%m-%d}-research-{model_slug(model)}.jsonl"
+    stem = f"{datetime.now(UTC):%Y-%m-%d}-research-{model_slug(model)}"
+    path, run = RESULTS_DIR / f"{stem}.jsonl", 2
+    while path.exists():                              # a second run on the same day gets its own file
+        path, run = RESULTS_DIR / f"{stem}-run{run}.jsonl", run + 1
+    return path
 
 
 def load_records(path: Path) -> list[ResearchRecord]:
@@ -130,13 +135,19 @@ def load_records(path: Path) -> list[ResearchRecord]:
 
 
 def call_ceiling(topic: Topic, questions: list[ResearchQuestion]) -> int:
-    return len(questions) * DEPTH_LIMITS[topic.depth].worker_model_calls
+    """Per question: the agent's call limit, plus one forced answer if it stops before answering."""
+    return len(questions) * (DEPTH_LIMITS[topic.depth].worker_model_calls + 1)
 
 
 def summarize(records: list[ResearchRecord]) -> dict:
     ok = list({r.topic_id: r for r in records if r.status == "ok"}.values())
-    mean = lambda key: round(sum(r.scores[key] for r in ok) / len(ok), 3) if ok else 0.0  # noqa: E731
-    total = lambda key: sum(r.scores[key] for r in ok)  # noqa: E731
+    def mean(key: str) -> float:
+        values = [r.scores[key] for r in ok if r.scores.get(key) is not None]
+        return round(sum(values) / len(values), 3) if values else 0.0
+
+    def total(key: str) -> int:
+        return sum(r.scores.get(key) or 0 for r in ok)
+
     return {"topics": len(ok), "evidence_recall": mean("evidence_recall"), "read_recall": mean("read_recall"),
             "verified_rate": ratio(total("verified"), total("evidence")),
             "evidence": total("evidence"), "quote_not_found": total("quote_not_found"),
@@ -145,12 +156,12 @@ def summarize(records: list[ResearchRecord]) -> dict:
             "mean_searches": mean("searches"), "mean_pages": mean("pages"),
             "budget_refusals": total("budget_refusals"), "model_calls": total("model_calls"),
             "input_tokens": total("input_tokens"), "output_tokens": total("output_tokens"),
-            "branch_errors": sum(len(r.errors) for r in ok)}
+            "forced_answers": total("forced_answers"), "branch_errors": sum(len(r.errors) for r in ok)}
 
 
 def format_scores(s: dict) -> str:
     return (f"{s['questions_done']}/{s['questions']} questions done · {s['verified']}/{s['evidence']} quotes "
-            f"verified · evidence recall {s['evidence_recall']:.2f} · read recall {s['read_recall']:.2f} · "
+            f"verified · evidence recall {s['evidence_recall'] or 0:.2f} · read recall {s['read_recall'] or 0:.2f} · "
             f"{s['searches']} searches · {s['pages']} pages · {s['model_calls']} model calls")
 
 
