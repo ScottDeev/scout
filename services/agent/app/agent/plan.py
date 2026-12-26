@@ -12,6 +12,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
 
+from app.agent.budget import first_round_searches
 from app.core.config import DEPTH_LIMITS, QUERIES_PER_QUESTION, Depth, Limits
 from app.graph.prompts import PLANNER_SYSTEM_PROMPT
 
@@ -96,19 +97,19 @@ def apply_limits(plan: Plan, limits: Limits) -> tuple[list[ResearchQuestion], li
             queries = queries[:QUERIES_PER_QUESTION]
         query_lists.append(queries)
 
-    # Starting queries must fit the run's search budget. Trim round-robin: every question keeps its
-    # first query before any question keeps a second one.
-    total = sum(map(len, query_lists))
-    if total > limits.searches:
+    # Starting queries must fit the first round's search budget (the rest is kept for follow-ups,
+    # EXPERIMENTS 003). Trim round-robin: every question keeps its first query before any keeps a second.
+    budget, total = first_round_searches(limits), sum(map(len, query_lists))
+    if total > budget:
         allowed = [0] * len(query_lists)
-        budget = limits.searches
+        left = budget
         for depth in range(QUERIES_PER_QUESTION):
             for index, queries in enumerate(query_lists):
-                if budget and len(queries) > depth:
+                if left and len(queries) > depth:
                     allowed[index] += 1
-                    budget -= 1
+                    left -= 1
         query_lists = [queries[:n] for queries, n in zip(query_lists, allowed, strict=True)]
-        notes.append(f"kept {limits.searches} of {total} starting queries (search budget)")
+        notes.append(f"kept {budget} of {total} starting queries (first-round search budget)")
 
     questions = [
         ResearchQuestion(id=f"q{number}", question=clean(item.question), why=clean(item.why),

@@ -55,8 +55,12 @@ class Limits(BaseModel):
 
 
 DEPTH_LIMITS: dict[Depth, Limits] = {
-    "quick": Limits(questions=3, searches=5, pages=5, extra_rounds=1, worker_model_calls=4, time_limit_s=300),
-    "standard": Limits(questions=5, searches=10, pages=10, extra_rounds=2, worker_model_calls=6, time_limit_s=600),
-    "deep": Limits(questions=8, searches=16, pages=16, extra_rounds=2, worker_model_calls=8, time_limit_s=1200),
+    "quick": Limits(questions=3, searches=5, pages=8, extra_rounds=1, worker_model_calls=4, time_limit_s=300),
+    "standard": Limits(questions=5, searches=10, pages=15, extra_rounds=2, worker_model_calls=6, time_limit_s=600),
+    "deep": Limits(questions=8, searches=16, pages=24, extra_rounds=2, worker_model_calls=8, time_limit_s=1200),
 }
+# Pages were 5/10/16 in PRD v2.0. Reading uses our own fetcher (free); only searches spend Tavily
+# credits, so pages were raised (PRD §6, 🔄 2026-12-26) and searches kept.
 QUERIES_PER_QUESTION = 2      # starting queries the planner may suggest per question
+FOLLOWUP_SHARE = 0.3          # share of searches and pages kept back for coverage follow-up rounds
+MAX_PARALLEL_WORKERS = 3      # question agents running at once (Flash-Lite allows 15 requests a minute)

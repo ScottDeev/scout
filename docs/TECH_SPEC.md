@@ -144,7 +144,7 @@ class ResearchState(TypedDict):
 |---|---|---|---|
 | `plan` | planner (Flash) | Splits the objective into 3–8 questions, each with a reason, starting queries and the evidence expected. 🟡 Built as `app/agent/plan.py` (`make_plan`); see §4.3.1 | `Plan` (structured) |
 | `review_plan` | — | `interrupt()` if review is on. Validates edits against the depth limits. | Approved `Plan` |
-| `research` (subgraph) | worker (Flash-Lite) | `create_agent` with `web_search` and `read_page`. Ends with a structured `QuestionFindings`. | Sources, evidence |
+| `research` (subgraph) | worker (Flash-Lite) | `create_agent` with `web_search` and `read_page`. Ends with a structured `QuestionFindings`. 🟡 Built, see §4.4.1 | Sources, evidence |
 | `extract` (inside research) | worker | For each page read: claims plus **exact supporting quotes**. Runs with no tools. Page text is wrapped as untrusted data. | `EvidenceItem[]` |
 | `assess` | assessor (Flash-Lite) | Coverage per question, gaps, follow-up queries, conflicts across sources | `Assessment` |
 | `write` | writer (Flash) | Writes the Markdown report with `[E<id>]` evidence markers, **streamed** | Report draft |
@@ -169,6 +169,15 @@ class ResearchState(TypedDict):
   - a custom `EmitEvents` (`tool_call_started` / `tool_call_finished`).
 - **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
 - 🟡 **Built (2026-12-24):** `app/agent/worker.py` (`build_question_agent`, `QuestionFindings` of claim, source URL and exact quote, plus gaps) and `app/agent/tools.py` (`web_search` adds results to the allow-list; `read_page` wraps text as untrusted; `ResearchLog` keeps every page read for quote checks). Middleware: model calls ≤ 6, tool calls ≤ 8, tool errors returned to the model. Tested with a scripted chat model (`tests/fakes.py`). `scripts/spike_worker.py` ran it on Flash-Lite with both strategies on 2026-12-24: both returned valid, fully verified findings in 5 model calls. ✅ **ToolStrategy chosen** (portable to Mistral and own-key providers, retries on schema errors). See [EXPERIMENTS 002](EXPERIMENTS.md).
+
+#### 4.4.1 Parallel research, budget and evidence 🟡
+
+- **Built (2026-12-26), step 1.2.** The graph so far: `START → plan → research ×N (parallel, Send) → END` in `app/graph/build.py`. `plan` is skipped when the state already holds questions (an approved or edited plan).
+- **State vs context.** `ResearchState` (`app/graph/state.py`) holds only small, checkpointable data: questions (merged by id with a reducer), evidence ids, per-agent `WorkerRun` summaries, errors. `ResearchContext` (`app/graph/context.py`, passed as LangGraph `context=`) holds what must never be checkpointed: model clients (they may carry a user's key), providers, the shared allow-list and page log, the budget and the run store (in memory now, Postgres in Phase 3).
+- **Budget** (`app/agent/budget.py`). EXPERIMENTS 003 showed starting queries could use the whole search budget, so `FOLLOWUP_SHARE` (30%) of searches and pages is kept for follow-up rounds. In a round, each question may use at most `ceil(pool / questions)`, and all together at most the pool. Enforced in the tools: a refused call returns "budget used up, answer now". Re-reading a page and blocked URLs cost nothing. Up to `MAX_PARALLEL_WORKERS` (3) agents run at once; the shared rate limiter keeps Flash-Lite under 15 requests a minute.
+- **Evidence** (`app/agent/evidence.py`). Each finding keeps the model's words and gets a verdict from code: `verified` (exact or fuzzy match in a page read in this run), `quote_not_found`, or `page_not_read`. Ids are `q<n>-e<m>`, unique without coordination between branches. A question is `done` only with at least one verified item, otherwise `insufficient`.
+- **Failure isolation.** A failing agent marks its question `insufficient` and records the error; the other branches carry on.
+- **Check:** `evaluation/research_eval.py` reuses the saved plans (0 Flash calls) and scores verified rate, read recall and evidence recall on the recorded corpora. Run pending.
 
 ### 4.5 Quote Verification (code, not an LLM) 🟡
 

@@ -2,6 +2,7 @@
 import pytest
 from langchain_core.messages import AIMessage
 
+from app.agent.budget import first_round_searches
 from app.agent.plan import Plan, PlanError, PlannedQuestion, apply_limits, make_plan, planner_messages
 from app.core.config import DEPTH_LIMITS, QUERIES_PER_QUESTION
 from tests.fakes import ScriptedChatModel
@@ -62,9 +63,9 @@ def test_queries_are_deduplicated_capped_and_never_empty():
 
 def test_starting_queries_fit_the_search_budget_round_robin():
     plan = Plan(questions=[q(t, [f"{t} one", f"{t} two"]) for t in TOPICS[:3]])
-    questions, notes = apply_limits(plan, DEPTH_LIMITS["quick"])          # 3 questions, 5 searches
-    assert [len(x.queries) for x in questions] == [2, 2, 1]               # everyone gets a first query
-    assert sum(len(x.queries) for x in questions) == DEPTH_LIMITS["quick"].searches
+    questions, notes = apply_limits(plan, DEPTH_LIMITS["quick"])  # 3 questions, 5 searches, 1 kept back
+    assert [len(x.queries) for x in questions] == [2, 1, 1]               # everyone gets a first query
+    assert sum(len(x.queries) for x in questions) == first_round_searches(DEPTH_LIMITS["quick"]) == 4
     assert any("search budget" in n for n in notes)
 
 

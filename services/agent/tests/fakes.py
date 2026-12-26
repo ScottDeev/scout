@@ -23,3 +23,31 @@ class ScriptedChatModel(BaseChatModel):
         if not self.replies:
             raise AssertionError("the script ran out of replies")
         return ChatResult(generations=[ChatGeneration(message=self.replies.pop(0))])
+
+
+class RoutedChatModel(BaseChatModel):
+    """For parallel agents: each question id has its own script, picked from the task message.
+
+    Branches run concurrently, so one shared script would be consumed in an unpredictable order.
+    """
+    scripts: dict[str, list[AIMessage]]
+    calls: list[str] = []
+    fail: dict[str, str] = {}                           # question id -> error message to raise
+
+    @property
+    def _llm_type(self) -> str:
+        return "routed"
+
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> "RoutedChatModel":
+        return self
+
+    def _generate(self, messages: list[BaseMessage], stop=None, run_manager=None, **kwargs) -> ChatResult:
+        task = next(str(m.content) for m in messages if m.type == "human")
+        question_id = task.split("Research question ", 1)[1].split(":", 1)[0]
+        self.calls.append(question_id)
+        if question_id in self.fail:
+            raise RuntimeError(self.fail[question_id])
+        script = self.scripts[question_id]
+        if not script:
+            raise AssertionError(f"the script for {question_id} ran out of replies")
+        return ChatResult(generations=[ChatGeneration(message=script.pop(0))])

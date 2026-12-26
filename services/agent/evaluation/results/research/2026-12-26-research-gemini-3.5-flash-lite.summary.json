@@ -1,0 +1,17 @@
+{
+  "topics": 8,
+  "evidence_recall": 0.373,
+  "read_recall": 0.486,
+  "verified_rate": 0.694,
+  "evidence": 62,
+  "quote_not_found": 5,
+  "page_not_read": 14,
+  "questions_done": "19/32",
+  "mean_searches": 6.25,
+  "mean_pages": 4.375,
+  "budget_refusals": 17,
+  "model_calls": 121,
+  "input_tokens": 281325,
+  "output_tokens": 14299,
+  "branch_errors": 5
+}

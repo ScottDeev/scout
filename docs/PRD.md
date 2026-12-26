@@ -233,11 +233,13 @@ All limits live in config and are enforced in code.
 |---|---:|---:|---:|
 | Research questions | 3 | 5 | 8 |
 | Search queries (whole run) | 5 | 10 | 16 |
-| Pages read (whole run) | 5 | 10 | 16 |
+| Pages read (whole run) 🔄 | 8 | 15 | 24 |
 | Extra coverage rounds | 1 | 2 | 2 |
 | Model calls per question agent | 4 | 6 | 8 |
 | Time limit for the run | 5 min | 10 min | 20 min |
 | Page text kept | 12,000 characters per page | | |
+
+🔄 **2026-12-26:** pages raised from 5/10/16. Reading pages uses Scout's own fetcher, which is free; only searches spend Tavily credits, so searches are unchanged. About 30% of searches and pages is kept back for follow-up rounds, and each question gets a fair share of the rest (TECH_SPEC §4.4.1).
 
 Free-tier capacity (initial values, to be checked against each provider's console in Phase 1):
 
