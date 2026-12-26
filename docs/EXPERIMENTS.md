@@ -61,3 +61,31 @@ Each entry records one eval run: what was run, the numbers, and what they mean f
 **Decision:** use **ToolStrategy**. Both work on Gemini at the same cost, but ToolStrategy works on any model that supports tools (so on the Mistral fallback and own-key providers too), and it retries automatically when the answer fails schema validation by feeding the error back to the model.
 
 **Caveat:** one run per strategy. This shows the approach works; it doesn't measure reliability. The Phase 2 evals will.
+
+---
+
+## 003 · Plan step: do the planner's starting queries reach the evidence? · 2026-12-26
+
+**Question:** if the agent ran only the planner's starting queries, how much of the must-find evidence would show up, compared with B0's single search?
+
+**Setup:** `evaluation/plan_eval.py`, one `gemini-3.6-flash` planner call per real topic (10 calls, 0 retries). Each plan's queries, after code applied the depth limits, are replayed on the recorded corpus. Score: the share of must-find claims whose evidence page appears, readable, in some query's top 5, which is B0's retrieved recall. Results: `results/plans/2026-12-26-plan-gemini-3.6-flash.jsonl`.
+
+| Queries | Searches per topic | Retrieved recall (10 real topics) |
+|---|---:|---:|
+| One search with the objective (= B0) | 1 | 38.6% |
+| **Planner's starting queries** | **7.2** | **92.0%** |
+| Hand-written seed queries (ceiling: the corpus was recorded from them) | 6 | 97.5% |
+
+Per topic, the plan reached 100% on 6 topics; the lowest were efavirenz (71%) and TB screening (75%).
+
+**Observations:**
+- **Every plan included a limitations or criticism question**, as the prompt asks for contested topics. That's where conflicts tend to be found.
+- **Code changed little:** no duplicates or retries. On the 4 quick topics the model proposed 6 queries and the search budget trimmed it to 5, as designed.
+- **What the plans missed is telling.** TB: the WHO recommendation (tb-7) and the vendor-vs-WHO conflict about qXR (tb-8); the planner named only one AI product (CAD4TB). Efavirenz: the switch away from efavirenz to dolutegravir (efv-7), which the objective didn't mention. These are things a planner can't know to ask about before reading; the coverage loop (step 1.3) is meant to find them.
+- **Cost:** about 1.2k output tokens per plan (mostly model thinking); about 20–30 s per call, except the first at 141 s.
+
+**Caveats:**
+- **The corpus favours known queries.** It only contains pages the seed queries found, and the replay search is keyword overlap, not Tavily. This compares query sets on equal terms; it doesn't predict live web results.
+- **More searches, not just better ones:** the plan uses 7.2 searches against B0's 1. The fair comparison of whole systems at equal budget is Phase 2.
+
+**Design finding (for step 1.2):** the starting queries use up most of the search budget: 7.2 of 10 on standard, and **all 5 of 5 on quick**. That would leave the workers no searches of their own, and none for follow-up rounds. Before building the workers, split the budget: starting queries get at most about half, the rest is kept for workers and follow-ups.

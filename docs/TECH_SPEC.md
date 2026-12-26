@@ -151,12 +151,12 @@ class ResearchState(TypedDict):
 | `verify` | — (code) | Resolves markers to numbered citations and checks quotes. Computes the quality metrics. | `Report` + `Quality` |
 | `finalize` | — | Saves the results, sets the status, sends scores to Langfuse | — |
 
-#### 4.3.1 Plan step 🟡
+#### 4.3.1 Plan step ✅
 
 - **Built (2026-12-26):** `app/agent/plan.py`. One planner call with `with_structured_output(Plan, include_raw=True)`; the prompt is `PLANNER_SYSTEM_PROMPT`. The user's objective and instructions go in the human message, never the system prompt.
 - **The model proposes, code disposes.** `apply_limits` enforces the depth limits (`DEPTH_LIMITS` in `app/core/config.py`, from PRD §6): it drops empty, overlong (> 400 characters) and near-duplicate questions (rapidfuzz `token_set_ratio` ≥ 90), keeps at most the depth's question count and 2 queries per question, and trims starting queries round-robin to the run's search budget. Every change is listed in `notes`, and the model's plan is kept as written in `raw`.
 - **Retry:** an unusable answer (wrong format, or no usable questions) gets one retry with the problem described; then `PlanError`. One retry only, because Flash allows 20 calls a day.
-- **Check:** `evaluation/plan_eval.py` replays the plan's starting queries on the recorded corpus and scores retrieved recall the same way as B0. Reference points, computed in code: one search with the objective (38.6%, identical to B0 per topic) and the hand-written seed queries (97.5%; an upper reference, since the corpus was recorded from them). Planner run pending.
+- **Check:** `evaluation/plan_eval.py` replays the plan's starting queries on the recorded corpus and scores retrieved recall the same way as B0. Reference points, computed in code: one search with the objective (38.6%, identical to B0 per topic) and the hand-written seed queries (97.5%; an upper reference, since the corpus was recorded from them). Planner run (2026-12-26, 10 Flash calls, 0 retries): **92.0%**, with 7.2 searches per topic. ✅ See [EXPERIMENTS 003](EXPERIMENTS.md). Finding: starting queries use most of the search budget (all of it on quick), so step 1.2 splits the budget between starting queries and the workers.
 
 ### 4.4 Question Workers 🟡
 
