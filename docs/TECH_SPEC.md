@@ -170,7 +170,7 @@ class ResearchState(TypedDict):
 - **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
 - 🟡 **Built (2026-12-24):** `app/agent/worker.py` (`build_question_agent`, `QuestionFindings` of claim, source URL and exact quote, plus gaps) and `app/agent/tools.py` (`web_search` adds results to the allow-list; `read_page` wraps text as untrusted; `ResearchLog` keeps every page read for quote checks). Middleware: model calls ≤ 6, tool calls ≤ 8, tool errors returned to the model. Tested with a scripted chat model (`tests/fakes.py`). `scripts/spike_worker.py` ran it on Flash-Lite with both strategies on 2026-12-24: both returned valid, fully verified findings in 5 model calls. ✅ **ToolStrategy chosen** (portable to Mistral and own-key providers, retries on schema errors). See [EXPERIMENTS 002](EXPERIMENTS.md).
 
-#### 4.4.1 Parallel research, budget and evidence 🟡
+#### 4.4.1 Parallel research, budget and evidence ✅
 
 - **Built (2026-12-26), step 1.2.** The graph so far: `START → plan → research ×N (parallel, Send) → END` in `app/graph/build.py`. `plan` is skipped when the state already holds questions (an approved or edited plan).
 - **State vs context.** `ResearchState` (`app/graph/state.py`) holds only small, checkpointable data: questions (merged by id with a reducer), evidence ids, per-agent `WorkerRun` summaries, errors. `ResearchContext` (`app/graph/context.py`, passed as LangGraph `context=`) holds what must never be checkpointed: model clients (they may carry a user's key), providers, the shared allow-list and page log, the budget and the run store (in memory now, Postgres in Phase 3).
@@ -178,7 +178,7 @@ class ResearchState(TypedDict):
 - **Evidence** (`app/agent/evidence.py`). Each finding keeps the model's words and gets a verdict from code: `verified` (exact or fuzzy match in a page read in this run), `quote_not_found`, or `page_not_read`. Ids are `q<n>-e<m>`, unique without coordination between branches. A question is `done` only with at least one verified item, otherwise `insufficient`.
 - **Failure isolation.** A failing agent marks its question `insufficient` and records the error; the other branches carry on.
 - **Reliability (step 1.2b, after [EXPERIMENTS 004](EXPERIMENTS.md)):** `ModelRetryMiddleware` retries overloads (not 429s) 3 times; an agent stopped by its call limit gets one forced structured answer built from its tool results as plain text (`answer_now`); search snippets are labelled as previews; quotes cut with "..." are verified piece by piece, in order (`app/tools/quotes.py`). Provider-error classification lives in `app/llm/errors.py`.
-- **Check:** `evaluation/research_eval.py` reuses the saved plans (0 Flash calls). First run: evidence recall 37.3% on 8 topics, level with B0, with failures from overloads, a scoring crash and agent-stopping messages (EXPERIMENTS 004). Rerun with fixes pending.
+- **Check:** `evaluation/research_eval.py` reuses the saved plans (0 Flash calls). First run: evidence recall 37.3% on 8 topics, level with B0, with failures from overloads, a scoring crash and agent-stopping messages. Rerun with fixes: **43.8%** on all 10 topics (46.9% on the same 8), 87% of quotes verified. Bottleneck: agents read too few pages within their call limit (EXPERIMENTS 004).
 
 ### 4.5 Quote Verification (code, not an LLM) 🟡
 

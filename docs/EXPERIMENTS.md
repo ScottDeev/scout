@@ -92,7 +92,7 @@ Per topic, the plan reached 100% on 6 topics; the lowest were efavirenz (71%) an
 
 ---
 
-## 004 · Parallel research, first run: what broke · 2026-12-26
+## 004 · Parallel research: first run, fixes, rerun · 2026-12-26
 
 **Question:** with the saved plans, how much must-find evidence do the parallel question agents back with a verified quote?
 
@@ -128,4 +128,22 @@ That's level with B0's cited recall (36%), so no gain yet. The failures explain 
 
 **What held up:** the verifier. Every snippet quote, malformed answer and paraphrase was flagged, not counted. Failure isolation held too: no failed branch took a run down.
 
-**Next:** rerun with the fixes (`--new`), compared against this run and B0.
+**Rerun with the fixes (same day, `...-run2.jsonl`), all 10 topics:**
+
+| | Run 1 | Run 2 | B0 |
+|---|---:|---:|---:|
+| Evidence recall, same 8 topics | 37.3% | **46.9%** | |
+| Evidence recall, all 10 topics | n/a (2 crashed) | **43.8%** | 36% (cited recall) |
+| Quotes verified | 69% | **87%** | |
+| Items flagged "page not read" | 14 | 4 | |
+| Questions done | 19/32 | 31/38 | |
+| Forced answers | n/a | 10 | |
+| Model calls / input tokens | 121 / 281k | 176 / 386k | 15 / 83k (all 15 topics) |
+
+**What the rerun shows:**
+- **The fixes worked:** quoting snippets fell from 14 to 4, and 10 agents that would have lost everything answered through the forced call.
+- **Still failing:** 2 agents hit 503s through all 3 retries (Flash-Lite overloaded for minutes), and 1 hit a dropped connection (`ReadError`) that wasn't classed as transient. The second is fixed (dropped connections now retry). The first needs the Mistral fallback (step 1.5).
+- **Reading is the bottleneck.** Agents read 4.9 pages per topic against a first-round pool of 6–11, and read recall is 50%, while replaying the plans' queries reached 92% of evidence pages in the top 5 (003). The model-call limit, not the page budget, is what stops them: every read is a model call, so 6 calls fit about search, read, search, read, answer.
+- **Not yet an equal-budget comparison:** the agents use about 12 times B0's model calls. Phase 2 compares whole systems on the same terms.
+
+**Next:** in step 1.3, let agents read several results in one turn (parallel tool calls), then add the coverage loop, which spends the reserved budget on what's missing.
