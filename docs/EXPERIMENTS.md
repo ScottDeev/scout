@@ -147,3 +147,35 @@ That's level with B0's cited recall (36%), so no gain yet. The failures explain 
 - **Not yet an equal-budget comparison:** the agents use about 12 times B0's model calls. Phase 2 compares whole systems on the same terms.
 
 **Next:** in step 1.3, let agents read several results in one turn (parallel tool calls), then add the coverage loop, which spends the reserved budget on what's missing.
+
+---
+
+## 005 · Coverage loop, first 3 topics · 2026-12-26
+
+**Question:** do follow-up rounds, plus reading several pages per turn, find evidence the first round missed?
+
+**Setup:** `evaluation/research_eval.py --new --limit 3` with the coverage check on (`gemini-3.5-flash-lite` for agents and the check). Same saved plans, same corpus. 3 standard topics: counterfeit medicines, efavirenz, antibiotic resistance. Results: `results/research/2026-12-26-research-gemini-3.5-flash-lite-run3.jsonl`.
+
+| Topic | Evidence recall, 004 run 2 | With the loop | Model calls |
+|---|---:|---:|---:|
+| Counterfeit medicine detection | 25% | **88%** | 18 → 41 |
+| Efavirenz pharmacogenomics | 43% | **57%** | 24 → 41 |
+| Antibiotic resistance | 25% | **38%** | 13 → 30 |
+| **Mean** | 31% | **61%** | 55 → 112 |
+
+Follow-up agents (9 over 3 topics) added 13 verified items. One conflict was kept: three sources giving different prevalence figures for falsified medicines.
+
+**What went wrong:**
+- **My scoring bug:** "questions done" counted agent runs, so it printed 18/13. It now counts final question statuses.
+- **Follow-ups went to the wrong questions.** Every follow-up targeted questions that already had evidence (q1, q2). The questions with nothing (counterfeit q4, efavirenz q5, antibiotic q4) never got one: the model didn't propose them, or the budget cap kept the model's first suggestions.
+- **The same follow-up twice:** "WHO Nigeria substandard falsified medicines survey report" ran in rounds 1 and 2.
+- **Wasted calls on refused searches:** one agent got one search, then tried 5 more, all refused, and never read a page (8 calls, 0 evidence).
+- **Flash-Lite 503** again on 1 agent (fallback: step 1.5).
+
+**Fixes (step 1.3b), all in code:**
+- A question with no verified evidence counts as missing, whatever the model says. If the model proposes nothing for it, a follow-up is added from the plan's untried queries.
+- When the budget caps follow-ups, missing questions go first.
+- A follow-up that repeats an earlier one for the same question (fuzzy match ≥ 85) is replaced by an untried planned query, or dropped. The checker is also shown what was already tried.
+- A refused search now lists up to 3 unread results from the agent's own searches, so it reads instead of retrying.
+
+**Caveats:** 3 topics and one run each. The loop doubles the model calls. The full 10-topic run with these fixes is next.

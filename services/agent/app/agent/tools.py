@@ -21,6 +21,7 @@ from app.tools.urlguard import UrlGuard
 from app.tools.urls import canonicalize
 
 RESULTS_PER_SEARCH = 5
+UNREAD_TO_SUGGEST = 3          # a refused search points the agent at pages it found but hasn't read
 PAGE_CHARS_FOR_MODEL = 6_000          # what the model sees of a page; the log keeps the full text
 SEARCH_BUDGET_USED = ("No more searches for this question. Read the most promising pages from your results, "
                       "then answer.")
@@ -61,12 +62,18 @@ def format_page(page: PageResult) -> str:
 def research_tools(search: SearchProvider, reader: PageReader, guard: UrlGuard,
                    log: ResearchLog, budget: QuestionBudget | None = None) -> list[BaseTool]:
     """`log` and `guard` may be shared by all agents in a run; `budget` is this agent's share."""
+    found: list[SearchResult] = []                     # this agent's own results, for the refusal message
+
     async def web_search(query: str) -> str:
         if budget and not budget.take_search():
+            unread = [r.url for r in found if log.page(r.url) is None][:UNREAD_TO_SUGGEST]
+            if unread:
+                return f"{SEARCH_BUDGET_USED}\nUnread results from your searches: " + ", ".join(unread)
             return SEARCH_BUDGET_USED
         results = await search.search(query, max_results=RESULTS_PER_SEARCH)
         for result in results:
             guard.allow(result.url)
+        found.extend(results)
         log.searches.append((query, results))
         return format_results(results)
 

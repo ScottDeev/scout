@@ -38,6 +38,7 @@ class ResearchContext:
     reader: PageReader
     worker: BaseChatModel
     planner: BaseChatModel | None = None          # not needed when the run starts from an approved plan
+    assessor: BaseChatModel | None = None         # without one, the run does a single research round
     guard: UrlGuard = field(default_factory=UrlGuard)
     log: ResearchLog = field(default_factory=ResearchLog)
     store: RunStore = field(default_factory=RunStore)
@@ -55,7 +56,9 @@ class ResearchContext:
 
     def round_budget(self, depth: Depth, round_: int, questions: int) -> RoundBudget:
         if round_ not in self.rounds:
-            self.rounds[round_] = self.run_budget(depth).start_round(questions, first_round=round_ == 0)
+            rounds_left = DEPTH_LIMITS[depth].extra_rounds - round_ + 1
+            self.rounds[round_] = self.run_budget(depth).start_round(questions, first_round=round_ == 0,
+                                                                     rounds_left=rounds_left)
         return self.rounds[round_]
 
     @property

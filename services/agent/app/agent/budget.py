@@ -30,17 +30,20 @@ class RunBudget:
     searches_used: int = 0
     pages_used: int = 0
 
-    def round_pool(self, first_round: bool) -> tuple[int, int]:
-        """Searches and pages this round may spend. The first round leaves the reserve untouched."""
+    def round_pool(self, first_round: bool, rounds_left: int = 1) -> tuple[int, int]:
+        """Searches and pages this round may spend. The first round leaves the reserve untouched; a
+        follow-up round gets an even part of what is left, so a later round isn't left with nothing."""
         searches_left = self.limits.searches - self.searches_used
         pages_left = self.limits.pages - self.pages_used
         if first_round:
             searches_left -= reserve(self.limits.searches, self.limits.extra_rounds)
             pages_left -= reserve(self.limits.pages, self.limits.extra_rounds)
-        return max(searches_left, 0), max(pages_left, 0)
+            return max(searches_left, 0), max(pages_left, 0)
+        rounds_left = max(rounds_left, 1)
+        return (math.ceil(max(searches_left, 0) / rounds_left), math.ceil(max(pages_left, 0) / rounds_left))
 
-    def start_round(self, questions: int, first_round: bool) -> "RoundBudget":
-        searches, pages = self.round_pool(first_round)
+    def start_round(self, questions: int, first_round: bool, rounds_left: int = 1) -> "RoundBudget":
+        searches, pages = self.round_pool(first_round, rounds_left)
         return RoundBudget(run=self, searches=searches, pages=pages,
                            search_share=math.ceil(searches / max(questions, 1)),
                            page_share=math.ceil(pages / max(questions, 1)))

@@ -1,21 +1,23 @@
-"""Graph nodes for step 1.2: plan, then research every question in parallel (TECH_SPEC §4.1, §4.3).
+"""Graph nodes: plan, research every question in parallel, assess coverage, follow up (TECH_SPEC §4.1, §4.3).
 
 Code decides the flow; models decide only inside a node. A failing question agent marks its
 question "insufficient" and records the error: one bad branch never fails the run.
 """
+import math
 import time
 
 from langchain_core.messages import AIMessage
 from langgraph.runtime import Runtime
 from langgraph.types import Send
 
+from app.agent.assess import make_assessment
 from app.agent.evidence import check_findings
 from app.agent.plan import PlanError, make_plan
 from app.agent.tools import research_tools
 from app.agent.worker import QuestionFindings, answer_now, build_question_agent
 from app.core.config import DEPTH_LIMITS
 from app.graph.context import ResearchContext
-from app.graph.prompts import WORKER_TASK
+from app.graph.prompts import WORKER_FOLLOW_UP, WORKER_TASK
 from app.graph.state import QuestionTask, ResearchState, WorkerRun
 
 EXTRA_TOOL_CALLS = 2          # room for calls the budget refuses, so the agent hears "used up" and answers
@@ -41,10 +43,58 @@ def route_research(state: ResearchState) -> list[Send] | str:
     pending = [q for q in state.get("questions", []) if q.status == "pending"]
     if not pending:
         return "__end__"
-    return [Send("research", QuestionTask(question=q, round=state.get("round", 0),
-                                          questions_in_round=len(pending), objective=state["objective"],
-                                          depth=state["depth"]))
+    return [Send("research", QuestionTask(question=q, round=0, questions_in_round=len(pending),
+                                          objective=state["objective"], depth=state["depth"], follow_up=None,
+                                          known_claims=[], evidence_start=1))
             for q in pending]
+
+
+def route_follow_ups(state: ResearchState) -> list[Send] | str:
+    """Another round only if the coverage check asked for one and code allowed it (see `assess`)."""
+    follow_ups = state.get("follow_ups") or []
+    if not follow_ups:
+        return "__end__"
+    questions = {q.id: q for q in state["questions"]}
+    return [Send("research", QuestionTask(question=questions[f.question_id], round=state["round"],
+                                          questions_in_round=len(follow_ups), objective=state["objective"],
+                                          depth=state["depth"], follow_up=f, known_claims=f.known_claims,
+                                          evidence_start=f.evidence_start))
+            for f in follow_ups]
+
+
+async def assess(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    """Coverage check after every round. Code decides whether a follow-up round can happen:
+    rounds left under the depth limit, and searches left in the budget."""
+    ctx, depth, round_ = runtime.context, state["depth"], state.get("round", 0)
+    if ctx.assessor is None:
+        return {"follow_ups": []}
+    limits, budget = DEPTH_LIMITS[depth], ctx.run_budget(depth)
+    rounds_left = limits.extra_rounds - round_
+    searches_left = limits.searches - budget.searches_used
+    max_follow_ups = math.ceil(searches_left / rounds_left) if rounds_left > 0 and searches_left > 0 else 0
+    evidence = [ctx.store.evidence[i] for i in state.get("evidence_ids", [])]
+    gaps: dict[str, list[str]] = {}
+    for run in state.get("worker_runs", []):
+        gaps[run.question_id] = run.gaps                           # the latest round's gaps win
+    tried: dict[str, list[str]] = {}
+    for earlier in state.get("assessments", []):
+        for item in earlier.follow_ups:
+            tried.setdefault(item.question_id, []).append(item.query)
+    try:
+        result = await make_assessment(ctx.assessor, round_, state["objective"], state["questions"], evidence,
+                                       gaps, max_follow_ups, config=ctx.trace or None, tried=tried)
+    except Exception as error:  # noqa: BLE001 - a failed check ends research; it doesn't fail the run
+        return {"follow_ups": [], "errors": [f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"]}
+    follow_ups = []
+    for item in result.follow_ups:
+        mine = [e for e in evidence if e.question_id == item.question_id]
+        follow_ups.append(item.model_copy(update={
+            "known_claims": [e.claim for e in mine if e.verified], "evidence_start": len(mine) + 1}))
+    result = result.model_copy(update={"follow_ups": follow_ups})
+    update = {"follow_ups": follow_ups, "conflicts": result.conflicts, "assessments": [result]}
+    if follow_ups:
+        update["round"] = round_ + 1
+    return update
 
 
 async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dict:
@@ -60,6 +110,9 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
                                  expected_evidence=question.expected_evidence,
                                  queries="; ".join(question.queries), searches=shares.search_share,
                                  pages=shares.page_share, objective=task["objective"])
+    if follow_up := task.get("follow_up"):
+        known = "\n".join(f"- {claim}" for claim in task.get("known_claims", [])) or "- nothing verified yet"
+        message += WORKER_FOLLOW_UP.format(known=known, looking_for=follow_up.looking_for, query=follow_up.query)
     run = WorkerRun(question_id=question.id, round=round_, status="error")
     started = time.monotonic()
     evidence_ids: list[str] = []
@@ -73,7 +126,8 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
             if forced:
                 findings = await answer_now(ctx.worker, message, result["messages"], config=ctx.trace or None)
                 replies.append(AIMessage(content=""))  # count the extra call
-            evidence = check_findings(findings, question.id, round_, ctx.log) if findings else []
+            evidence = (check_findings(findings, question.id, round_, ctx.log, start=task.get("evidence_start", 1))
+                        if findings else [])
             evidence_ids = ctx.store.add_evidence(evidence)
             verified = sum(e.verified for e in evidence)
             run = run.model_copy(update=dict(
@@ -87,7 +141,7 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
     run = run.model_copy(update=dict(searches=budget.searches_used, pages=budget.pages_used,
                                      budget_refusals=len(budget.refused),
                                      seconds=round(time.monotonic() - started, 1)))
-    status = "done" if run.status == "done" else "insufficient"
+    status = "done" if run.status == "done" or question.status == "done" else "insufficient"   # never downgraded
     return {"questions": [question.model_copy(update={"status": status})],
             "evidence_ids": evidence_ids, "worker_runs": [run],
             "errors": [f"{question.id}: {run.error}"] if run.status == "error" else []}

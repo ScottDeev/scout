@@ -1,0 +1,21 @@
+{
+  "topics": 0,
+  "evidence_recall": 0.0,
+  "read_recall": 0.0,
+  "verified_rate": null,
+  "evidence": 0,
+  "quote_not_found": 0,
+  "page_not_read": 0,
+  "questions_done": "0/0",
+  "mean_searches": 0.0,
+  "mean_pages": 0.0,
+  "budget_refusals": 0,
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "forced_answers": 0,
+  "follow_up_agents": 0,
+  "follow_up_verified": 0,
+  "conflicts": 0,
+  "branch_errors": 0
+}

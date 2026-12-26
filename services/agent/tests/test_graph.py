@@ -120,3 +120,72 @@ async def test_an_agent_stopped_by_its_call_limit_is_made_to_answer():
     state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": questions}, context=ctx)
     run = state["worker_runs"][0]
     assert run.forced_answer and run.status == "done" and run.verified == 1
+
+
+def assessment_reply(*coverage: tuple[str, str], conflicts=(), call_id="a") -> AIMessage:
+    from app.agent.assess import Assessment, QuestionCoverage
+    items = [QuestionCoverage(question_id=q, coverage=c, follow_up_query=f"{q} follow-up search" if c != "sufficient"
+                              else "", looking_for="the missing part") for q, c in coverage]
+    return call("Assessment", Assessment(questions=items, conflicts=list(conflicts)).model_dump(), call_id)
+
+
+TWO = [ResearchQuestion(id=f"q{i}", question="q", why="w", queries=["x"], expected_evidence="e") for i in (1, 2)]
+
+
+async def test_a_follow_up_round_researches_only_what_the_check_found_missing():
+    bad_q2 = worker_script("Ebomi drug sales law", LAW, "a quote that is not on the page at all", "q2")
+    good_q2 = worker_script("Ebomi law prescription", LAW, LAW_QUOTE, "q2b")
+    worker = RoutedChatModel(scripts={"q1": scripts()["q1"], "q2": bad_q2 + good_q2})
+    assessor = ScriptedChatModel(replies=[assessment_reply(("q1", "sufficient"), ("q2", "missing")),
+                                          assessment_reply(("q1", "sufficient"), ("q2", "sufficient"), call_id="b")])
+    ctx = context(worker)
+    ctx.assessor = assessor
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO}, context=ctx)
+    assert {q.id: q.status for q in state["questions"]} == {"q1": "done", "q2": "done"}
+    assert [(r.question_id, r.round) for r in state["worker_runs"]][-1] == ("q2", 1)
+    assert "q2-e2" in state["evidence_ids"] and ctx.store.evidence["q2-e2"].verified   # numbering continues
+    assert len(state["assessments"]) == 2 and state["round"] == 1
+    follow_up_task = next(str(m.content) for m in assessor.calls[0] if m.type == "human")
+    assert "q2-e1" not in follow_up_task                                   # unverified items aren't shown
+
+
+async def test_the_loop_stops_at_the_depth_round_limit_even_if_the_check_keeps_asking():
+    keep_asking = [assessment_reply(("q1", "partial"), call_id=f"a{i}") for i in range(5)]
+    q1 = scripts()["q1"]
+    more = worker_script("Ebomi survey", WATCH, WATCH_QUOTE, "q1b")
+    ctx = context(RoutedChatModel(scripts={"q1": q1 + more + more}))
+    ctx.assessor = ScriptedChatModel(replies=keep_asking)
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
+    assert {r.round for r in state["worker_runs"]} == {0, 1}              # quick allows 1 extra round
+    assert len(state["assessments"]) == 2 and state["assessments"][-1].follow_ups == []
+
+
+async def test_a_fruitless_follow_up_never_downgrades_a_done_question():
+    nothing_new = worker_script("Ebomi survey again", WATCH, "a sentence that is not on the page", "q1b")
+    ctx = context(RoutedChatModel(scripts={"q1": scripts()["q1"] + nothing_new}))
+    ctx.assessor = ScriptedChatModel(replies=[assessment_reply(("q1", "partial")),
+                                              assessment_reply(("q1", "partial"), call_id="b")])
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
+    assert state["worker_runs"][-1].status == "insufficient"              # the follow-up found nothing
+    assert state["questions"][0].status == "done"                         # ...but q1 keeps its round-0 evidence
+
+
+async def test_a_failed_assessment_ends_research_without_failing_the_run():
+    ctx = context(RoutedChatModel(scripts={"q1": scripts()["q1"]}))
+    ctx.assessor = ScriptedChatModel(replies=[AIMessage(content="not an assessment")])
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
+    assert state["questions"][0].status == "done" and state["errors"][0].startswith("assess round 0")
+
+
+async def test_several_pages_can_be_read_in_one_model_turn():
+    both = AIMessage(content="", tool_calls=[
+        {"name": "read_page", "args": {"url": WATCH}, "id": "r1", "type": "tool_call"},
+        {"name": "read_page", "args": {"url": LAW}, "id": "r2", "type": "tool_call"}])
+    findings = {"findings": [{"claim": "c", "source_url": WATCH, "quote": WATCH_QUOTE},
+                             {"claim": "c", "source_url": LAW, "quote": LAW_QUOTE}], "gaps": []}
+    script = [call("web_search", {"query": "Ebomi antibiotics prescription law survey"}, "s"), both,
+              call("QuestionFindings", findings, "f")]
+    ctx = context(RoutedChatModel(scripts={"q1": script}))
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
+    run = state["worker_runs"][0]
+    assert run.model_calls == 3 and run.pages == 2 and run.verified == 2   # two reads, one model call

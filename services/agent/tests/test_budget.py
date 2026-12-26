@@ -52,7 +52,8 @@ async def test_tools_refuse_once_the_share_is_used_and_say_so():
     budget = RunBudget(limits(searches=1, pages=1, extra_rounds=0)).start_round(1, True).for_question()
     search, read = tools(budget)
     assert "Ebomi" in await search.ainvoke({"query": "Ebomi antibiotics"})
-    assert await search.ainvoke({"query": "anything else"}) == SEARCH_BUDGET_USED
+    refused = await search.ainvoke({"query": "anything else"})
+    assert refused.startswith(SEARCH_BUDGET_USED) and f"Unread results from your searches: {WATCH}" in refused
     assert "<page" in await read.ainvoke({"url": WATCH})
     assert "<page" in await read.ainvoke({"url": WATCH})              # re-reading is free
     other = "https://www.ebomi-state-laws.example/drug-sales-law-2019"

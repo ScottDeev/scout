@@ -8,6 +8,7 @@ from typing import Annotated, TypedDict
 
 from pydantic import BaseModel
 
+from app.agent.assess import AssessResult, Conflict, FollowUp
 from app.agent.plan import ResearchQuestion
 from app.core.config import Depth
 
@@ -49,6 +50,9 @@ class ResearchState(TypedDict, total=False):
     round: int
     evidence_ids: Annotated[list[str], operator.add]
     worker_runs: Annotated[list[WorkerRun], operator.add]
+    follow_ups: list[FollowUp]                                   # the next round's work; replaced each round
+    conflicts: list[Conflict]                                    # replaced: the latest check sees all evidence
+    assessments: Annotated[list[AssessResult], operator.add]     # one per round, for the activity view
     errors: Annotated[list[str], operator.add]
 
 
@@ -59,3 +63,6 @@ class QuestionTask(TypedDict):
     questions_in_round: int
     objective: str
     depth: Depth
+    follow_up: FollowUp | None            # set in follow-up rounds
+    known_claims: list[str]               # what this question already has, so the agent looks for new evidence
+    evidence_start: int                   # numbering continues across rounds: q2-e4, q2-e5...
