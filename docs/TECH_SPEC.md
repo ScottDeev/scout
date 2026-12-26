@@ -142,7 +142,7 @@ class ResearchState(TypedDict):
 
 | Node | Model role | What it does | Output |
 |---|---|---|---|
-| `plan` | planner (Flash) | Splits the objective into 3–8 questions, each with a reason, starting queries and the evidence expected | `Plan` (structured) |
+| `plan` | planner (Flash) | Splits the objective into 3–8 questions, each with a reason, starting queries and the evidence expected. 🟡 Built as `app/agent/plan.py` (`make_plan`); see §4.3.1 | `Plan` (structured) |
 | `review_plan` | — | `interrupt()` if review is on. Validates edits against the depth limits. | Approved `Plan` |
 | `research` (subgraph) | worker (Flash-Lite) | `create_agent` with `web_search` and `read_page`. Ends with a structured `QuestionFindings`. | Sources, evidence |
 | `extract` (inside research) | worker | For each page read: claims plus **exact supporting quotes**. Runs with no tools. Page text is wrapped as untrusted data. | `EvidenceItem[]` |
@@ -150,6 +150,13 @@ class ResearchState(TypedDict):
 | `write` | writer (Flash) | Writes the Markdown report with `[E<id>]` evidence markers, **streamed** | Report draft |
 | `verify` | — (code) | Resolves markers to numbered citations and checks quotes. Computes the quality metrics. | `Report` + `Quality` |
 | `finalize` | — | Saves the results, sets the status, sends scores to Langfuse | — |
+
+#### 4.3.1 Plan step 🟡
+
+- **Built (2026-12-26):** `app/agent/plan.py`. One planner call with `with_structured_output(Plan, include_raw=True)`; the prompt is `PLANNER_SYSTEM_PROMPT`. The user's objective and instructions go in the human message, never the system prompt.
+- **The model proposes, code disposes.** `apply_limits` enforces the depth limits (`DEPTH_LIMITS` in `app/core/config.py`, from PRD §6): it drops empty, overlong (> 400 characters) and near-duplicate questions (rapidfuzz `token_set_ratio` ≥ 90), keeps at most the depth's question count and 2 queries per question, and trims starting queries round-robin to the run's search budget. Every change is listed in `notes`, and the model's plan is kept as written in `raw`.
+- **Retry:** an unusable answer (wrong format, or no usable questions) gets one retry with the problem described; then `PlanError`. One retry only, because Flash allows 20 calls a day.
+- **Check:** `evaluation/plan_eval.py` replays the plan's starting queries on the recorded corpus and scores retrieved recall the same way as B0. Reference points, computed in code: one search with the objective (38.6%, identical to B0 per topic) and the hand-written seed queries (97.5%; an upper reference, since the corpus was recorded from them). Planner run pending.
 
 ### 4.4 Question Workers 🟡
 

@@ -128,12 +128,12 @@ Inputs: the objective (10–500 characters), the depth, optional instructions, a
 - The run is created at once, with status `queued`, and the API returns its id (HTTP 202).
 - The user lands on the activity page, which shows the queue position or a "waking the server" state.
 
-### 4.3 Research Plan and Review ⏳
+### 4.3 Research Plan and Review 🟡
 
 The plan has 3–8 questions, depending on depth. Each question has its reason, a few starting search queries, and the kind of evidence expected.
 
 **Acceptance criteria:**
-- The plan is a validated, structured output, and it's saved.
+- The plan is a validated, structured output, and it's saved. *(🟡 Plan generation and limits built; saving comes with Postgres in Phase 3.)*
 - Each question has its own status: pending, researching, done, or insufficient evidence.
 - With review on, the run pauses at `awaiting_review`. The user can edit, add or remove questions within the depth limit, then approve, and the run resumes from its checkpoint.
 

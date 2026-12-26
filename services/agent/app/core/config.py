@@ -1,8 +1,9 @@
 """Settings, read from the environment and services/agent/.env."""
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import BaseModel, ConfigDict, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_DIR = Path(__file__).resolve().parents[2]          # services/agent/
@@ -36,3 +37,26 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+# Research limits by depth (PRD §6). Enforced in code: prompts only describe them.
+Depth = Literal["quick", "standard", "deep"]
+
+
+class Limits(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    questions: int            # research questions in the plan
+    searches: int             # web searches, whole run
+    pages: int                # pages read, whole run
+    extra_rounds: int         # follow-up rounds after the coverage check
+    worker_model_calls: int   # per question agent
+    time_limit_s: int         # whole run
+
+
+DEPTH_LIMITS: dict[Depth, Limits] = {
+    "quick": Limits(questions=3, searches=5, pages=5, extra_rounds=1, worker_model_calls=4, time_limit_s=300),
+    "standard": Limits(questions=5, searches=10, pages=10, extra_rounds=2, worker_model_calls=6, time_limit_s=600),
+    "deep": Limits(questions=8, searches=16, pages=16, extra_rounds=2, worker_model_calls=8, time_limit_s=1200),
+}
+QUERIES_PER_QUESTION = 2      # starting queries the planner may suggest per question
