@@ -151,7 +151,7 @@ class ResearchState(TypedDict):
 | `verify` | — (code) | Resolves markers to numbered citations and checks quotes. Computes the quality metrics. | `Report` + `Quality` |
 | `finalize` | — | Saves the results, sets the status, sends scores to Langfuse | — |
 
-### 4.4 Question Workers ⏳
+### 4.4 Question Workers 🟡
 
 - Built with `create_agent(model, tools, system_prompt, response_format=QuestionFindings, middleware=[...])`.
 - **Middleware** *(names checked against `langchain` 1.7.1, 2026-12-21)*:
@@ -161,6 +161,7 @@ class ResearchState(TypedDict):
   - `ToolErrorMiddleware` (a tool error becomes a message the model can recover from, as in the Sidekick in A4). This is built into `langchain` 1.7, so no custom code is needed. 🔄
   - a custom `EmitEvents` (`tool_call_started` / `tool_call_finished`).
 - **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
+- 🟡 **Built (2026-12-24):** `app/agent/worker.py` (`build_question_agent`, `QuestionFindings` of claim, source URL and exact quote, plus gaps) and `app/agent/tools.py` (`web_search` adds results to the allow-list; `read_page` wraps text as untrusted; `ResearchLog` keeps every page read for quote checks). Middleware: model calls ≤ 6, tool calls ≤ 8, tool errors returned to the model. Tested with a scripted chat model (`tests/fakes.py`). `scripts/spike_worker.py` ran it on Flash-Lite with both strategies on 2026-12-24: both returned valid, fully verified findings in 5 model calls. ✅ **ToolStrategy chosen** (portable to Mistral and own-key providers, retries on schema errors). See [EXPERIMENTS 002](EXPERIMENTS.md).
 
 ### 4.5 Quote Verification (code, not an LLM) 🟡
 
@@ -201,7 +202,7 @@ Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions
 - **Mistral's 20k tokens a minute** allows only about one 15k-token call a minute. That's fine for the fallback and the judge, which aren't bulk paths, but prompts sent to Mistral must stay small.
 - `policy.min_interval(model, tokens)` gives the safe gap between calls (the tighter of the request and token limits, plus 25%). The eval runner already uses it.
 
-- A per-model **token bucket** in the process, holding requests per minute below the provider's limit.
+- A per-model **token bucket** in the process, holding requests per minute below the provider's limit. ✅ LangChain's `InMemoryRateLimiter`, one per model, sized from `FREE_LIMITS` (`app/llm/models.py`).
 - A shared **daily counter per model in Postgres**, so capacity survives restarts. The global run cap uses it.
 - On a rate-limit error (HTTP 429): retry with backoff (bounded), then fall back to the next provider. A fallback emits `model_fallback` and shows in the trace panel.
 
@@ -464,7 +465,7 @@ Each phase ends with something that runs and has been measured.
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
-| **1. Agent core (terminal)** | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). |
+| **1. Agent core (terminal)** 🟡 | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
 | **3. API, persistence, runner** | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |

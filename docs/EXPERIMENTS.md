@@ -32,3 +32,32 @@ Each entry records one eval run: what was run, the numbers, and what they mean f
 3. **Recall here is a lower bound.** It counts only the pages chosen as evidence for each claim. A report can make a claim correctly from another page. The calibrated judge (Phase 2) measures coverage properly.
 
 **Next:** keep these numbers as the bar for B1 and S in Phase 2, on the same writer model.
+
+---
+
+## 002 · Worker spike: tool calling plus structured output on Flash-Lite · 2026-12-24
+
+**Question:** can one LangChain `create_agent` worker on `gemini-3.5-flash-lite` both call tools in a loop and return a structured `QuestionFindings`? LangChain's source warns some models can't combine the two.
+
+**Setup:** one question ("How accurate is HemoTypeSC compared with laboratory methods, according to studies in Nigeria?") on the recorded `ng-sickle-cell-poc-tests` corpus, run once with each structured-output strategy. Limits: 6 model calls, 8 tool calls. Results: `results/spikes/2026-12-24-worker-spike.json`.
+
+| | ProviderStrategy (Gemini JSON mode) | ToolStrategy (answer as a tool call) |
+|---|---|---|
+| Valid structured answer | yes | yes |
+| Model calls | 5 | 5 |
+| Tool calls (search, read) | 2 + 2 | 2 + 2, then the answer |
+| Pages read | 2 (both relevant PMC studies) | 2 (the same) |
+| Quotes verified in pages read | 2 of 2 (both exact) | 2 of 2 (1 exact, 1 close match) |
+| Topic must-find claims reached | 3 of 8 | 3 of 8 |
+| Tokens in / out | 14.1k / 0.5k | 14.9k / 0.5k |
+| Time | 27.7 s | 27.2 s |
+
+**Observations:**
+- **The loop is genuinely agentic.** The second query searched for "Nnodu", an author name that appeared in a snippet from the first search, which led to the large multi-centre study.
+- **The close match was legitimate.** The model ended a quote with "..." where it cut it short; everything else matched exactly (score 98.8). The fuzzy threshold did its job.
+- **The tool run noticed the disagreement** between 93.4% (multi-centre field study) and 100% (smaller study) and listed it under gaps. That's the soft conflict scd-5 in the topic's claims.
+- **3 of 8** is expected: the question covers accuracy only, while the topic's claims also cover cost, rollout and screening programmes.
+
+**Decision:** use **ToolStrategy**. Both work on Gemini at the same cost, but ToolStrategy works on any model that supports tools (so on the Mistral fallback and own-key providers too), and it retries automatically when the answer fails schema validation by feeding the error back to the model.
+
+**Caveat:** one run per strategy. This shows the approach works; it doesn't measure reliability. The Phase 2 evals will.

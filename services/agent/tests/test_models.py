@@ -29,3 +29,10 @@ def test_a_missing_key_fails_with_a_clear_message():
 def test_a_model_override_replaces_the_role_default():
     model = chat_model("writer", settings(gemini_api_key=SecretStr("k")), model="google_genai:gemini-3.5-flash")
     assert model.model.endswith("gemini-3.5-flash")
+
+
+def test_each_model_gets_one_shared_rate_limiter_from_its_limits():
+    model = chat_model("worker", settings(gemini_api_key=SecretStr("k")))
+    assert model.rate_limiter is not None
+    assert model.rate_limiter is chat_model("worker", settings(gemini_api_key=SecretStr("k"))).rate_limiter
+    assert round(model.rate_limiter.requests_per_second, 3) == round(15 / 60 / 1.25, 3)

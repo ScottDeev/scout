@@ -1,0 +1,144 @@
+{
+  "question": "How accurate is the HemoTypeSC point-of-care test for sickle cell disease compared with laboratory methods, according to studies in Nigeria?",
+  "topic_id": "ng-sickle-cell-poc-tests",
+  "runs": [
+    {
+      "strategy": "provider",
+      "model": "google_genai:gemini-3.5-flash-lite",
+      "status": "ok",
+      "seconds": 27.7,
+      "model_calls": 5,
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "args": {
+            "query": "HemoTypeSC sickle cell Nigeria accuracy laboratory methods studies"
+          }
+        },
+        {
+          "name": "read_page",
+          "args": {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8138286"
+          }
+        },
+        {
+          "name": "web_search",
+          "args": {
+            "query": "\"Nnodu\" HemoTypeSC accuracy sensitivity specificity HPLC Nigeria"
+          }
+        },
+        {
+          "name": "read_page",
+          "args": {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692636"
+          }
+        }
+      ],
+      "pages_read": 2,
+      "findings": 2,
+      "quotes_verified": 2,
+      "must_find_hit": 3,
+      "must_find_total": 8,
+      "input_tokens": 14108,
+      "output_tokens": 546,
+      "gaps": [
+        "Exact numerical performance figures beyond sensitivity, specificity, and overall accuracy vary slightly depending on the specific study cohort, sample collection method (e.g., fresh blood vs. dried blood spots), and reference laboratory methods used in Nigerian settings."
+      ],
+      "checks": [
+        {
+          "claim": "In a multi-centre field assessment across Nigerian primary healthcare centres comparing HemoTypeSC with high-performance liquid chromatography (HPLC), the point-of-care test demonstrated a sensitivity of 93.4% and a specificity of 99.9% for sickle cell anaemia, with an overall accuracy of 99.1%.",
+          "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692636",
+          "read_by_agent": true,
+          "quote_verified": true,
+          "match": "exact"
+        },
+        {
+          "claim": "A study in Southwest Nigeria found that HemoTypeSC had 100% sensitivity, specificity, and positive and negative predictive values for identifying SS, SC, AS, AC, and AA genotypes when compared with high-performance liquid chromatography (HPLC) and DNA polymerase chain reaction (PCR) as the reference standard.",
+          "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8138286",
+          "read_by_agent": true,
+          "quote_verified": true,
+          "match": "exact"
+        }
+      ]
+    },
+    {
+      "strategy": "tool",
+      "model": "google_genai:gemini-3.5-flash-lite",
+      "status": "ok",
+      "seconds": 27.2,
+      "model_calls": 5,
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "args": {
+            "query": "HemoTypeSC sickle cell Nigeria laboratory accuracy study"
+          }
+        },
+        {
+          "name": "read_page",
+          "args": {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8138286"
+          }
+        },
+        {
+          "name": "web_search",
+          "args": {
+            "query": "\"Nnodu\" HemoTypeSC accuracy Nigeria HPLC sensitivity specificity"
+          }
+        },
+        {
+          "name": "read_page",
+          "args": {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692636"
+          }
+        },
+        {
+          "name": "QuestionFindings",
+          "args": {
+            "findings": [
+              {
+                "quote": "We found that, in optimal field conditions, the sensitivity and specificity of the test for SCA were 93.4% and 99.9%, respectively. All 14 carriers of haemoglobin C were successfully identified. Our study reveals an overall accuracy of 99.1%...",
+                "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692636",
+                "claim": "A multi-centre Nigerian field study found that HemoTypeSC had a sensitivity of 93.4% and a specificity of 99.9% for sickle cell anaemia (HbSS) compared to high-performance liquid chromatography (HPLC) with molecular confirmation for discordant samples."
+              },
+              {
+                "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8138286",
+                "claim": "Another study conducted in Southwestern Nigeria found that HemoTypeSC had 100% sensitivity, 100% specificity, and 100% positive/negative predictive values for diagnosing various hemoglobin genotypes (SS, SC, AS, AC, AA) when compared against DNA polymerase chain reaction (PCR) and HPLC reference standards.",
+                "quote": "The sensitivity and specificity for SS, SC, AS, AC, and AA genotypes by HemotypeSC and HPLC when compared with PCR, were each 100%. Similarly, their positive and negative predictive values were each 100%."
+              }
+            ],
+            "gaps": [
+              "Exact reasons for the minor discrepancy between the 93.4% sensitivity reported in the multi-centre field study and the 100% accuracy reported in the Southwestern Nigeria study are not fully detailed here, other than the multi-centre study noting potential limitations in HPLC reliability in resource-poor settings and the use of molecular diagnosis for discordant samples."
+            ]
+          }
+        }
+      ],
+      "pages_read": 2,
+      "findings": 2,
+      "quotes_verified": 2,
+      "must_find_hit": 3,
+      "must_find_total": 8,
+      "input_tokens": 14919,
+      "output_tokens": 536,
+      "gaps": [
+        "Exact reasons for the minor discrepancy between the 93.4% sensitivity reported in the multi-centre field study and the 100% accuracy reported in the Southwestern Nigeria study are not fully detailed here, other than the multi-centre study noting potential limitations in HPLC reliability in resource-poor settings and the use of molecular diagnosis for discordant samples."
+      ],
+      "checks": [
+        {
+          "claim": "A multi-centre Nigerian field study found that HemoTypeSC had a sensitivity of 93.4% and a specificity of 99.9% for sickle cell anaemia (HbSS) compared to high-performance liquid chromatography (HPLC) with molecular confirmation for discordant samples.",
+          "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692636",
+          "read_by_agent": true,
+          "quote_verified": true,
+          "match": "fuzzy"
+        },
+        {
+          "claim": "Another study conducted in Southwestern Nigeria found that HemoTypeSC had 100% sensitivity, 100% specificity, and 100% positive/negative predictive values for diagnosing various hemoglobin genotypes (SS, SC, AS, AC, AA) when compared against DNA polymerase chain reaction (PCR) and HPLC reference standards.",
+          "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8138286",
+          "read_by_agent": true,
+          "quote_verified": true,
+          "match": "exact"
+        }
+      ]
+    }
+  ]
+}
