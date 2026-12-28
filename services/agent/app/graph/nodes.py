@@ -19,6 +19,7 @@ from app.core.config import DEPTH_LIMITS
 from app.graph.context import ResearchContext
 from app.graph.prompts import WORKER_FOLLOW_UP, WORKER_TASK
 from app.graph.state import QuestionTask, ResearchState, WorkerRun
+from app.llm.errors import call_with_retries
 
 EXTRA_TOOL_CALLS = 2          # room for calls the budget refuses, so the agent hears "used up" and answers
 
@@ -30,8 +31,10 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     if ctx.planner is None:
         return {"errors": ["no planner model and no plan given"], "round": 0}
     try:
-        result = await make_plan(ctx.planner, state["objective"], state["depth"], state.get("instructions"),
-                                 config=ctx.trace or None)
+        result = await call_with_retries(
+            lambda: make_plan(ctx.planner, state["objective"], state["depth"], state.get("instructions"),
+                              config=ctx.trace or None),
+            delay=ctx.retry_delay)
     except PlanError as error:
         return {"errors": [f"plan: {error}"], "round": 0}
     ctx.store.plan = result
@@ -81,8 +84,10 @@ async def assess(state: ResearchState, runtime: Runtime[ResearchContext]) -> dic
         for item in earlier.follow_ups:
             tried.setdefault(item.question_id, []).append(item.query)
     try:
-        result = await make_assessment(ctx.assessor, round_, state["objective"], state["questions"], evidence,
-                                       gaps, max_follow_ups, config=ctx.trace or None, tried=tried)
+        result = await call_with_retries(
+            lambda: make_assessment(ctx.assessor, round_, state["objective"], state["questions"], evidence,
+                                    gaps, max_follow_ups, config=ctx.trace or None, tried=tried),
+            delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - a failed check ends research; it doesn't fail the run
         return {"follow_ups": [], "errors": [f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"]}
     follow_ups = []

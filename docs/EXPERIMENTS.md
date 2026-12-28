@@ -179,3 +179,27 @@ Follow-up agents (9 over 3 topics) added 13 verified items. One conflict was kep
 - A refused search now lists up to 3 unread results from the agent's own searches, so it reads instead of retrying.
 
 **Caveats:** 3 topics and one run each. The loop doubles the model calls. The full 10-topic run with these fixes is next.
+
+---
+
+## 006 · Coverage loop, all 10 topics · 2026-12-28
+
+**Setup:** `research_eval --new` with the step 1.3b rules (no-evidence means missing, missing first, no repeated follow-ups, refused searches list unread pages). Same saved plans and corpus as 004. Results: `results/research/2026-12-28-research-gemini-3.5-flash-lite.jsonl`.
+
+| | B0 | 004 run 2 (one round) | **006 (with the loop)** |
+|---|---:|---:|---:|
+| Evidence recall, 10 real topics | 36% (cited) | 43.8% | **58.6%** |
+| Read recall | | 50.0% | 65.5% |
+| Quotes verified | 100% | 87% | 90% |
+| Questions done | | 31/38 | 35/38 |
+| Model calls (10 topics) | 10 | 176 | 260 |
+
+9 of 10 topics improved or held. Counterfeit medicines went from 25% to 75%, and LLMs in local languages from 12% to 50%. Follow-up agents (15) added 21 verified items.
+
+**The one drop, and the loop's weak point:** AI health regulation fell from 57% to 29%. All 9 branch errors were Flash-Lite 503s, and **7 of them hit the coverage check**, which had no retry (only the agents had `ModelRetryMiddleware`). Each failed check ended that topic's research early: 4 topics never got a follow-up round. So 58.6% understates the loop.
+
+**Fix (step 1.3c):** `call_with_retries` (`app/llm/errors.py`) retries transient errors for single model calls outside agents, the planner and the coverage check (10 s, 30 s, 90 s; never a 429).
+
+**Caveats:** single run; the agent uses 26 times B0's model calls; Flash-Lite overloads affect results run to run. Phase 2 compares at equal budget with a judge.
+
+**Housekeeping:** `results/research/2026-12-26-...-run4.summary.json` is an empty summary from an aborted start (0 topics) and can be deleted.

@@ -189,3 +189,22 @@ async def test_several_pages_can_be_read_in_one_model_turn():
     state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
     run = state["worker_runs"][0]
     assert run.model_calls == 3 and run.pages == 2 and run.verified == 2   # two reads, one model call
+
+
+async def test_an_overloaded_coverage_check_is_retried_and_the_loop_continues():
+    class FlakyAssessor(ScriptedChatModel):
+        failures: int = 1
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            if self.failures:
+                self.failures -= 1
+                raise RuntimeError("503 UNAVAILABLE")
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+    bad_q2 = worker_script("Ebomi drug sales law", LAW, "a quote that is not on the page at all", "q2")
+    good_q2 = worker_script("Ebomi law prescription", LAW, LAW_QUOTE, "q2b")
+    ctx = context(RoutedChatModel(scripts={"q1": scripts()["q1"], "q2": bad_q2 + good_q2}))
+    ctx.assessor = FlakyAssessor(replies=[assessment_reply(("q1", "sufficient"), ("q2", "missing")),
+                                          assessment_reply(("q1", "sufficient"), ("q2", "sufficient"), call_id="b")])
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO}, context=ctx)
+    assert state["errors"] == [] and state["round"] == 1 and state["questions"][1].status == "done"

@@ -180,7 +180,7 @@ class ResearchState(TypedDict):
 - **Reliability (step 1.2b, after [EXPERIMENTS 004](EXPERIMENTS.md)):** `ModelRetryMiddleware` retries overloads (not 429s) 3 times; an agent stopped by its call limit gets one forced structured answer built from its tool results as plain text (`answer_now`); search snippets are labelled as previews; quotes cut with "..." are verified piece by piece, in order (`app/tools/quotes.py`). Provider-error classification lives in `app/llm/errors.py`.
 - **Check:** `evaluation/research_eval.py` reuses the saved plans (0 Flash calls). First run: evidence recall 37.3% on 8 topics, level with B0, with failures from overloads, a scoring crash and agent-stopping messages. Rerun with fixes: **43.8%** on all 10 topics (46.9% on the same 8), 87% of quotes verified. Bottleneck: agents read too few pages within their call limit (EXPERIMENTS 004).
 
-#### 4.4.2 Coverage check and follow-up rounds 🟡
+#### 4.4.2 Coverage check and follow-up rounds ✅
 
 - **Built (2026-12-26), step 1.3.** `research → assess → (follow-ups? → research → assess …) → END`. `assess` (`app/agent/assess.py`) runs after every round: one Flash-Lite call sees each question with its verified evidence (claim and domain only) and the agents' reported gaps, and returns coverage (sufficient, partial, missing), one follow-up query per question that isn't sufficient, and conflicts by evidence id.
 - **The model judges, code decides.** Code keeps a follow-up only for a known, not-sufficient question with a query, one per question, capped at `ceil(searches left / rounds left)`. Another round happens only while `round < extra_rounds` and searches remain. A conflict is kept only if it names two verified items from different sources. Every change is noted; the raw assessment is kept.
@@ -188,7 +188,7 @@ class ResearchState(TypedDict):
 - **Failures:** a failed assessment records an error and ends research; the run carries on to the writer (1.4).
 - **More reading per call:** the worker prompt now invites several `read_page` calls in one turn; LangChain runs them together, so two pages cost one model call (EXPERIMENTS 004 found reads, not budget, were the limit).
 - **Rules added after the first 3 topics (step 1.3b, [EXPERIMENTS 005](EXPERIMENTS.md)):** a question with no verified evidence is treated as missing whatever the model says, and gets a follow-up from the plan's untried queries if the model proposed none; missing questions are first when the budget caps follow-ups; a follow-up repeating an earlier one (rapidfuzz ≥ 85) is replaced or dropped, and the checker sees what was tried; a refused search lists the agent's unread results.
-- **Check:** `evaluation/research_eval.py` runs the loop (`--no-follow-ups` for one round). First 3 topics: evidence recall 31% → 61%, at twice the model calls. Full run with the 1.3b rules pending.
+- **Check:** `evaluation/research_eval.py` runs the loop (`--no-follow-ups` for one round). First 3 topics: evidence recall 31% → 61%, at twice the model calls. Full 10-topic run with the 1.3b rules: **58.6%** (one round: 43.8%; B0: 36%), 90% of quotes verified ([EXPERIMENTS 006](EXPERIMENTS.md)). 7 of 9 errors were 503s on the coverage check, so the planner and the check now retry transient errors too (`call_with_retries`).
 
 ### 4.5 Quote Verification (code, not an LLM) 🟡
 
