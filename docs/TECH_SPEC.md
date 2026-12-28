@@ -147,8 +147,8 @@ class ResearchState(TypedDict):
 | `research` (subgraph) | worker (Flash-Lite) | `create_agent` with `web_search` and `read_page`. Ends with a structured `QuestionFindings`. 🟡 Built, see §4.4.1 | Sources, evidence |
 | `extract` (inside research) | worker | For each page read: claims plus **exact supporting quotes**. Runs with no tools. Page text is wrapped as untrusted data. | `EvidenceItem[]` |
 | `assess` | assessor (Flash-Lite) | Coverage per question, gaps, follow-up queries, conflicts across sources. 🟡 Built, see §4.4.2 | `Assessment` |
-| `write` | writer (Flash) | Writes the Markdown report citing evidence ids such as `[q2-e3]`, **streamed**. 🟡 Built, see §4.6 | Report draft |
-| `verify` | — (code) | Resolves ids to numbered citations, flags what doesn't resolve, adds the notice, objective, method and references. Computes the quality numbers. 🟡 Built, see §4.6 | `Report` + `Quality` |
+| `write` | writer (Flash) | Writes the Markdown report citing evidence ids such as `[q2-e3]`, **streamed**. ✅ Built, see §4.6 | Report draft |
+| `verify` | — (code) | Resolves ids to numbered citations, flags what doesn't resolve, adds the notice, objective, method and references. Computes the quality numbers. ✅ Built, see §4.6 | `Report` + `Quality` |
 | `finalize` | — | Saves the results, sets the status, sends scores to Langfuse | — |
 
 #### 4.3.1 Plan step ✅
@@ -197,7 +197,7 @@ class ResearchState(TypedDict):
 - ✅ Built in `app/tools/quotes.py` (2026-12-22): normalizes whitespace, curly quotes, dashes and soft hyphens; exact match first, then `partial_ratio ≥ 92` for quotes of 25+ characters (shorter ones must match exactly). Used by the eval metrics and the topic validator. The threshold is still to be tuned on the B0 results.
 - The evidence row stores `quote_verified` and the character offset. Only verified evidence can be cited as a finding. Unverified items are listed under "limitations".
 
-### 4.6 Report and Citation Check 🟡
+### 4.6 Report and Citation Check ✅
 
 - **Built (2026-12-28), step 1.4.** The graph now ends `assess → write → verify → END` (`app/graph/build.py`). A failed plan still ends at once: there is nothing to report.
 - **`write`** (`app/agent/report.py`, `write_draft`): one streamed Flash call (`astream`, so LangGraph's `messages` stream mode can show the report as it's written; wired in step 1.5). The writer sees the objective (in the human message), each question with its status, the conflicts the coverage check found, and **only verified evidence: id, claim, quote and domain, never page text**, wrapped as untrusted data. It cites ids like `[q2-e3]`; it is told never to write numbered citations, URLs or a references list.
@@ -211,7 +211,7 @@ class ResearchState(TypedDict):
   - code adds the notice (PRD §4.7), the objective, and a method section with the run's numbers and a per-question coverage table, so "not enough evidence" is stated by code, not left to the writer;
   - `Quality`: citation validity, key findings cited, evidence given vs cited, sources cited, missing sections, every issue. The draft is kept exactly as written next to the rendered report.
 - **State vs store:** the draft and the report go in the run store; state holds only `report_quality`.
-- **Check:** `evaluation/report_eval.py` reuses the saved research (0 Flash-Lite calls, 0 Tavily credits): one Flash call per topic. Scores in code: citation validity, key findings cited, evidence used, and `cited_recall` with the same definition as B0's (36%); the research's evidence recall (58.6%) is its ceiling. Each report is also saved as Markdown. `--rebuild` re-runs the citation check on saved drafts with no model call, and a resumed results file always reuses the research file its records name. Results pending.
+- **Check:** `evaluation/report_eval.py` reuses the saved research (0 Flash-Lite calls, 0 Tavily credits): one Flash call per topic. Scores in code: citation validity, key findings cited, evidence used, and `cited_recall` with the same definition as B0's (36%); the research's evidence recall (58.6%) is its ceiling. Each report is also saved as Markdown. `--rebuild` re-runs the citation check on saved drafts with no model call, and a resumed results file always reuses the research file its records name. **Result (2026-12-28):** cited recall **58.6%** vs B0's 36.1%, equal to the research's evidence recall on every topic (the writer cites every verified item); 479 of 479 citations valid; 98.3% of key findings cited; 10 Flash calls. See [EXPERIMENTS 007](EXPERIMENTS.md).
 
 ---
 

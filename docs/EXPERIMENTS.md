@@ -203,3 +203,24 @@ Follow-up agents (9 over 3 topics) added 13 verified items. One conflict was kep
 **Caveats:** single run; the agent uses 26 times B0's model calls; Flash-Lite overloads affect results run to run. Phase 2 compares at equal budget with a judge.
 
 **Housekeeping:** `results/research/2026-12-26-...-run4.summary.json` is an empty summary from an aborted start (0 topics) and can be deleted.
+
+## 007 · Report writer and citation check, all 10 topics · 2026-12-28
+
+**Setup:** `report_eval` on the saved research from 006 (no research repeated: 0 Flash-Lite calls, 0 Tavily credits). One `gemini-3.6-flash` call per topic writes the report from verified evidence only, citing evidence ids; code resolves and checks every citation. The sickle-cell report was written first, then rebuilt for free (`--rebuild`) after the duplicate-reference fix. Results: `results/reports/2026-12-28-report-gemini-3.6-flash.jsonl`, plus each report as Markdown.
+
+| | B0 | **Scout (006 research + 007 report)** |
+|---|---:|---:|
+| Cited recall, 10 real topics | 36.1% | **58.6%** |
+| Citations resolving to verified evidence | 100% (quotes) | **100%** (479 of 479) |
+| Key findings with a citation | | 98.3% (1 uncited of 59) |
+| Verified evidence the report cites | | 100% |
+| Flash calls (10 topics) | 10 | 10, no retries needed for format |
+
+- **The writer loses nothing.** On every topic, cited recall equals the research's evidence recall: the report cites every verified item. So the remaining gap to 100% is entirely in research (finding and verifying pages), not in writing.
+- **9 of 10 topics beat or match B0.** The exception is AI health regulation (29% vs 57%), the topic whose research was cut short by 503s in 006.
+- **Rules followed:** no unknown or unverified ids, no invented `[n]`, no missing sections, no references list written by the model.
+- **The one flagged key finding is a false positive of the rule:** "There is no verified evidence regarding safety risks…" (LLMs in local languages). A statement of absence has nothing to cite. Kept flagged; the reader sees it marked, which is honest.
+- **Cost:** about 1.8k input and 5.6k output tokens per report (most output is the model's thinking; reports average 1,005 words). Two topics took 233 s and 571 s because of overload retries.
+- **Fix found on the first report:** two questions had verified the same sentence, so it appeared twice in References. References are now keyed by page and quote (TECH_SPEC §4.6).
+
+**Caveats:** cited recall checks that the report cites a page behind each must-find claim, not that each sentence is supported by its quote. Example from the sickle-cell report: "cost-effective" rests on a quote that says "reduced cost". Claim support is the judge's job in Phase 2. Single run; Scout uses about 28 model calls per topic against B0's one.
