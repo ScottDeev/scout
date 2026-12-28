@@ -7,8 +7,9 @@
 It prints each step as it happens, streams the report as it's written, and saves the run to
 runs/<time>-<slug>/: report.md, events.jsonl and summary.json (git-ignored).
 
-Free mode: Gemini Flash plans and writes, Flash-Lite researches and checks coverage, and Mistral Small
-takes over any call Gemini can't serve (rate limited, or still overloaded after retries).
+Free mode: Gemini Flash plans and writes, Flash-Lite researches and checks coverage. When Gemini can't
+serve a call (rate limited, or still overloaded after retries), Groq's gpt-oss-120b takes the planner,
+coverage check and writer, and Gemini 3.1 Flash-Lite the research agents.
 """
 import argparse
 import asyncio
@@ -26,7 +27,7 @@ from app.core.config import DEPTH_LIMITS, Depth, Settings, get_settings
 from app.events import EventLog, RunEvent
 from app.graph.context import ResearchContext
 from app.graph.run import run_research
-from app.llm.models import MissingKey, chat_model
+from app.llm.models import MissingKey, chat_model, fallback_model
 from app.observability.tracing import flush, tracing_config
 from app.tools.fallback import FallbackReader, TavilyExtractReader
 from app.tools.literature import NcbiReader, RoutingReader
@@ -78,7 +79,7 @@ class Printer:
         elif kind == "conflict_found":
             self.line(f"conflict {' vs '.join(p['evidence_ids'])}: {p['summary']}")
         elif kind == "model_fallback":
-            self.line(f"  ↪ Gemini unavailable: this call goes to {p['model']}")
+            self.line(f"  ↪ Gemini unavailable: this call goes to the fallback, {p['model']}")
         elif kind == "report_started":
             self.line("writing the report" + (f" (attempt {p['attempt']})" if p["attempt"] > 1 else "") + "\n")
         elif kind == "report_delta":
@@ -151,23 +152,24 @@ async def execute(objective: str, depth: Depth, ctx: ResearchContext, out_dir: P
     return summary
 
 
-def models(settings: Settings) -> dict:
-    found = {role: chat_model(role, settings) for role in ("planner", "worker", "assessor", "writer")}
-    try:
-        found["fallback"] = chat_model("fallback", settings)
-    except MissingKey:
-        print("No Mistral key: running without a fallback model.")
-        found["fallback"] = None
-    return found
+ROLES = ("planner", "worker", "assessor", "writer")
+
+
+def models(settings: Settings) -> tuple[dict, dict]:
+    primary = {role: chat_model(role, settings) for role in ROLES}
+    fallbacks = {role: model for role in ROLES if (model := fallback_model(role, settings)) is not None}
+    if missing := [role for role in ROLES if role not in fallbacks]:
+        print(f"No fallback for {', '.join(missing)} (key missing): those calls fail if Gemini can't serve them.")
+    return primary, fallbacks
 
 
 def build_context(args, settings: Settings,
                   events: EventLog) -> tuple[ResearchContext, list, TavilyExtractReader | None]:
     """The live web (Tavily, our readers) or a recorded topic (no credits). Returns closers for clients."""
-    m = models(settings)
+    m, fallbacks = models(settings)
     trace = tracing_config("scout-cli", session_id=f"cli-{datetime.now(UTC):%Y%m%d-%H%M%S}", tags=["cli"])
     common = dict(worker=m["worker"], planner=m["planner"], assessor=m["assessor"], writer=m["writer"],
-                  fallback=m["fallback"], events=events, trace=trace)
+                  fallbacks=fallbacks, events=events, trace=trace)
     if args.topic:
         from app.tools.fixtures import FixtureReader, FixtureSearch, TopicCorpus  # replay only
         from evaluation.topics import corpus_kind, load_topics

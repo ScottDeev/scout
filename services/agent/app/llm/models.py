@@ -6,7 +6,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.rate_limiters import InMemoryRateLimiter
 
 from app.core.config import Settings, get_settings
-from app.llm.policy import FREE_LIMITS, FREE_MODELS, SAFETY_MARGIN, Role
+from app.llm.policy import FALLBACK_MODELS, FREE_LIMITS, FREE_MODELS, SAFETY_MARGIN, Role
 
 TIMEOUT_SECONDS = 300         # B0 answers took 27-65 s; the largest prompt passed 120 s
 MAX_RETRIES = 1               # rate limits are handled by our callers, not by silent library retries
@@ -41,6 +41,8 @@ def chat_model(role: Role, settings: Settings | None = None, model: str | None =
         key, key_arg = settings.gemini_api_key, "google_api_key"
     elif provider == "mistralai":
         key, key_arg = settings.mistral_api_key, "mistral_api_key"
+    elif provider == "groq":
+        key, key_arg = settings.groq_api_key, "api_key"
     else:
         raise ValueError(f"no key mapping for provider {provider}")
     if key is None:
@@ -51,3 +53,13 @@ def chat_model(role: Role, settings: Settings | None = None, model: str | None =
 
 def model_id(role: Role) -> str:
     return FREE_MODELS[role]
+
+
+def fallback_model(role: Role, settings: Settings | None = None) -> BaseChatModel | None:
+    """The role's fallback, or None if the role has none (the judge) or its key is missing."""
+    if role not in FALLBACK_MODELS:
+        return None
+    try:
+        return chat_model(role, settings, model=FALLBACK_MODELS[role])
+    except MissingKey:
+        return None

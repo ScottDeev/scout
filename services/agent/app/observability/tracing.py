@@ -18,7 +18,7 @@ REDACTED = "[redacted]"
 
 
 def secret_values(settings: Settings) -> list[str]:
-    secrets = [settings.gemini_api_key, settings.mistral_api_key, settings.tavily_api_key,
+    secrets = [settings.gemini_api_key, settings.mistral_api_key, settings.groq_api_key, settings.tavily_api_key,
                settings.langfuse_secret_key]
     return [s.get_secret_value() for s in secrets if s is not None and len(s.get_secret_value()) >= 8]
 

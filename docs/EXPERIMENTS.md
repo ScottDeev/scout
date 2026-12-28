@@ -224,3 +224,29 @@ Follow-up agents (9 over 3 topics) added 13 verified items. One conflict was kep
 - **Fix found on the first report:** two questions had verified the same sentence, so it appeared twice in References. References are now keyed by page and quote (TECH_SPEC §4.6).
 
 **Caveats:** cited recall checks that the report cites a page behind each must-find claim, not that each sentence is supported by its quote. Example from the sickle-cell report: "cost-effective" rests on a quote that says "reduced cost". Claim support is the judge's job in Phase 2. Single run; Scout uses about 28 model calls per topic against B0's one.
+
+## 008 · End to end from the terminal: 2 replays and 1 live run · 2026-12-28
+
+**Setup:** `uv run -m app.cli` (step 1.5), the full graph with the fallback on: plan, parallel research, coverage loop, report, citation check. Two recorded topics replayed (standard depth, no Tavily), one new question on the live web (quick depth). Runs in `services/agent/runs/` (git-ignored).
+
+| Run | Questions done | Quotes verified | Rounds | Model calls | Tavily | Time | Peak memory |
+|---|---:|---:|---:|---|---:|---:|---:|
+| Replay: AI TB screening | 4/4 | 15/16 | 3 | Flash 2, Flash-Lite 38 | 0 | 328 s | 163 MB |
+| Replay: antimalarial resistance | 4/4 | 13/14 | 3 | Flash 5, Flash-Lite 49, Mistral 3 | 0 | 1,178 s | 166 MB |
+| **Live:** "How reliable are AI chest X-ray tools for TB screening in Nigeria?" | 3/3 | 6/8 | 2 | Flash 2, Flash-Lite 24 | 6 | 433 s | 169 MB |
+
+All three reports: every citation valid, no report issues.
+
+- **Phase 1 exit criteria met:** 3 runs end to end on free tiers; peak memory under 170 MB, well below the 400 MB target (Render's free tier has 512 MB).
+- **The live run** used 6 Tavily credits (5 searches, 1 page through Tavily Extract) of the 13 allowed. Its report cites the Nigerian TB programme's guidance and accuracy figures from several studies, every number with a verified quote.
+- **The antimalarial run hit a network outage on this machine** ("nodename nor servname provided": DNS failures, for Gemini and Mistral alike), plus Flash-Lite 503s: 29 failed calls in all. The retries and the breaker did their job: the run still completed, 4/4 questions done.
+- **Finding: the Mistral fallback can't answer on this account.** When the breaker opened, Mistral replied **402 "You need a subscription to access this API"** (`billing_no_api_budget_configured`). Listing models works (Phase 0's key check only listed them), but generating doesn't. So one question and the last coverage check failed instead of falling back. The fallback logic itself is tested with scripted models; the account needs its free plan activated. The Phase 2 judge (`mistral-medium-2604`) depends on the same account.
+- **Next check (1 call):** `uv run -m scripts.trace_smoke --role fallback`.
+
+### 008 addendum · Replacing the Mistral fallback (2026-12-28)
+
+- Mistral's free API is gone (402, code 2314: no API budget). Cerebras needs a card. Fallbacks are now per role.
+- One real generation call per fallback: Groq `gpt-oss-120b` (writer and judge) answered; `gemini-2.5-flash-lite` returned 404 "no longer available to new users", so the agents' fallback became `gemini-3.1-flash-lite`, which answered.
+- Full-size writer check on Groq (sickle cell, same research as 007): 35/35 citations valid, all key findings cited, cited recall 75% (same as Gemini Flash), 1,042 words, 1,790 input / 1,913 output tokens, one call. Groq can stand in for the writer without losing citation quality.
+- Lesson: listing models is not a key check. Every provider is now checked with one generation call.
+

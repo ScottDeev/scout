@@ -1,4 +1,4 @@
-"""Gemini → Mistral fallback, with a circuit breaker (TECH_SPEC §5.2).
+"""Fallback models, with a circuit breaker (TECH_SPEC §5.2). Which model backs up which role: policy.py.
 
 When a model is rate limited, or still overloaded after its retries, the call goes to the fallback model.
 The breaker then stays open for that model for `COOLDOWN` seconds: every call in the run goes straight to

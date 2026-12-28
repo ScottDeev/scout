@@ -25,7 +25,7 @@ Nothing is built yet, so every requirement starts as ⏳. The roadmap phases are
 | Area | v1.0 | v2.0 | Why |
 |---|---|---|---|
 | **Users** | No sign-in | Sign-in with Clerk. Visitors who aren't signed in see the gallery, the evals and "How it works". | Quotas need an identity. Recruiters shouldn't have to sign up to see the agent work. |
-| **Models** | Gemini only | Free tiers behind a router (Gemini Flash and Flash-Lite, with Mistral as fallback), or **the user's own key**, which is never stored | $0 budget. Free tiers run out, so falling back to another provider is required. |
+| **Models** | Gemini only | Free tiers behind a router (Gemini Flash and Flash-Lite, with Groq and a second Gemini model as fallbacks; 🔄 Mistral dropped 2026-12-28, its free API is gone), or **the user's own key**, which is never stored | $0 budget. Free tiers run out, so falling back to another provider is required. |
 | **Data and jobs** | Firestore, a simple worker | **Postgres (Neon)** for app data, **LangGraph checkpoints** and **the job queue** | Firebase isn't the norm for AI work. Checkpoints let runs resume after a crash. |
 | **Live updates** | Polling every 5 seconds | **Server-sent events** (SSE), with replay from stored events | The UI exists to show the agent working, and polling looks jerky. |
 | **Hosting** | Vercel + Render (API and a separate worker) | Vercel + **one free Render web service** (API and runner in one process) | Free Render instances can't run workers. One process also keeps a user's key in memory only. |
@@ -67,7 +67,7 @@ Scout exists to show AI engineering skill. Each skill below must be **visible in
 | Tool calling and agent loops with limits | Each lane's tool-call timeline, the budget gauges | ⏳ Phase 1 |
 | Structured outputs and validation | Plan, evidence and report models. Verified-quote badges. | ⏳ Phase 1 |
 | Human-in-the-loop | Plan review before research starts | ⏳ Phase 3 |
-| Multi-provider model routing with fallback | Model badges and the "fell back to Mistral" marker in the trace panel | ⏳ Phase 1 |
+| Multi-provider model routing with fallback | Model badges and a "fell back" marker in the trace panel | ⏳ Phase 1 |
 | Evaluation (deterministic and LLM-judged, against baselines) | The `/evals` page, the quality panel on each report | ⏳ Phase 2 |
 | Observability and tracing | The trace panel (calls, tokens, latency, cost), public Langfuse traces for gallery runs | ⏳ Phase 1 |
 | Durable background work | Runs survive server restarts and resume from the last checkpoint | ⏳ Phase 3 |
@@ -105,7 +105,7 @@ Scout exists to show AI engineering skill. Each skill below must be **visible in
 
 ### 3.3 Signed-in Users, Own Key ⏳
 
-- The user pastes an API key for a supported provider (Gemini, OpenAI, Anthropic or Mistral) and picks the models.
+- The user pastes an API key for a supported provider (Gemini, OpenAI, Anthropic or Groq) and picks the models.
 - All depths, including **Deep**. The key isn't counted against the free quotas.
 - **The key is never stored** (§8.2). It lives in browser memory only, is sent with the request that needs it, and is dropped when the run ends.
 - Optional: their own Tavily key, so Deep runs don't use Scout's shared search credits.
@@ -249,7 +249,8 @@ Free-tier capacity (initial values, to be checked against each provider's consol
 |---|---|---|
 | Gemini Flash (planner, report writer) | About 20 requests a day (third-party reports) | About 2 Flash calls per run |
 | Gemini Flash-Lite (workers, assessor) | About 500 requests a day (third-party reports) | Global cap: 8 runs a day |
-| Mistral free plan (fallback, eval judge) | About 1 request a second | Used on rate-limit errors and for judging |
+| Groq free plan (fallback for small calls, eval judge) | 10 a minute, 100 a day, 8k tokens a minute | Used when Gemini can't serve a call, and for judging |
+| Gemini 3.1 Flash-Lite (fallback for agents) | 20 a day | Used when Flash-Lite can't serve an agent |
 | Tavily | 1,000 credits a month | A monthly credit counter. New runs are blocked when it runs out (own Tavily key still works). |
 
 ---

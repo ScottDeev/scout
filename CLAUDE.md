@@ -7,7 +7,7 @@
 - **Decisions:** `docs/decisions/` (ADRs 001–007 are listed in TECH_SPEC §18). Experiments and results go in `docs/EXPERIMENTS.md`.
 - **Success metric:** the eval suite in `services/agent/evaluation/` (TECH_SPEC §12). A change that affects agent output is judged by a run, not by eye.
 - **Constraints:**
-  - **$0 a month, with no card on file.** Free tiers only: Vercel, Render, Neon, Clerk, Langfuse, Tavily, and the Gemini and Mistral free plans.
+  - **$0 a month, with no card on file.** Free tiers only: Vercel, Render, Neon, Clerk, Langfuse, Tavily, and the Gemini and Groq free plans.
   - **Users' keys are never stored or logged.**
 
 ## Collaboration mode

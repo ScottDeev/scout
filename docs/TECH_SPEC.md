@@ -28,7 +28,7 @@ Some versions and limits below come from third-party sources. Each is marked **(
  │     │                                                                                                  │
  │     ▼                                                                                                  │
  │  LangGraph research graph ── AsyncPostgresSaver (thread_id = run_id)                                   │
- │     ├─ model layer: free-tier router (Gemini Flash / Flash-Lite → Mistral) or the user's key (memory)   │
+ │     ├─ model layer: free-tier router (Gemini Flash / Flash-Lite → Groq / Gemini 2.5) or the user's key │
  │     ├─ tools: web_search (Tavily) · read_page (httpx + trafilatura, SSRF-guarded)                      │
  │     └─ events ─▶ in-process event bus ─▶ SSE subscribers                                               │
  │                └─▶ run_events table (for replay and reconnect)                                         │
@@ -49,7 +49,7 @@ Two things shape this design. The **budget** rules out paid workers and Redis. K
 | Auth | **Clerk** | 50K retained users | The frontend uses Clerk's Next.js SDK. FastAPI checks the JWT against Clerk's published keys. |
 | API + runner | **FastAPI** on Python 3.12, **uv** | Render free web service: 512 MB, 750 h a month, sleeps after 15 min without incoming requests, may restart at any time | One uvicorn worker. Docker image. |
 | Agent | **LangGraph** (outer graph) + **LangChain `create_agent`** (question workers) | — | [ADR 004](#18-decisions-and-risks) |
-| Models | LangChain chat models via `init_chat_model` (`google_genai`, `mistralai`, `openai`, `anthropic`) | Free tiers (PRD §6) | [ADR 005](#18-decisions-and-risks) |
+| Models | LangChain chat models via `init_chat_model` (`google_genai`, `groq`, `openai`, `anthropic`) | Free tiers (PRD §6) | [ADR 005](#18-decisions-and-risks) |
 | Database | **Neon Postgres** with SQLAlchemy 2 (async, psycopg 3) and Alembic | 100 compute-hours a month, 1 GB | Sleeps when idle. Don't keep idle connections open. |
 | Checkpoints | `langgraph-checkpoint-postgres` (`AsyncPostgresSaver`) | — | Same database |
 | Search | **Tavily** (basic search) | 1,000 credits a month | Our own credit counter (§6.3) |
@@ -223,34 +223,37 @@ class ResearchState(TypedDict):
 |---|---|---|
 | planner, writer | `google_genai:gemini-3.6-flash` 🔄 (was 3.8; see below) | The provider's strong model |
 | worker, assessor | `google_genai:gemini-3.5-flash-lite` ✅ | The provider's cheap model |
-| fallback | `mistralai:mistral-small-2603` ✅ | — |
-| eval judge | `mistralai:mistral-medium-2604` ✅, a **different provider** from the model being judged | — |
+| fallback (planner, writer, assessor) | `groq:openai/gpt-oss-120b` 🔄 | — |
+| fallback (worker agents) | `google_genai:gemini-3.1-flash-lite` ✅ | — |
+| eval judge | `groq:openai/gpt-oss-120b` 🔄, a **different provider and model family** from the models being judged | — |
 
+- 🔄 **2026-12-28: Mistral dropped.** Its free API is gone: generation returned 402 (code 2314), and its docs say Free mode includes only Vibe, with API use needing prepaid pay-as-you-go. Cerebras was considered and rejected (its free trial needs a payment method). Groq's free tier needs no card, but allows 8K tokens a minute, too little for agent prompts (8–10k tokens with pages), so the fallback is **per role**: small calls go to Groq (another provider, which also covers a Google outage); agents go to another Gemini model, which has its own quota and capacity (one model overloaded while another answered is what we saw on 2026-12-22). The judge moves to Groq.
 - 🔄 **2026-12-22:** planner and writer moved from `gemini-3.8-flash` to `gemini-3.6-flash`. On the free tier, 3.8 returned 503 "high demand" for over an hour (Google sheds load at peak times), 3.5 needed three retries, and 3.6 answered first time. Baseline and Scout's writer stay on the same model so the comparison stays fair.
 
 Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions, checked against the keys' model lists on 2026-12-21, and the daily free limits per model are still to be read from the consoles.
 
 ### 5.2 Rate Limits and Fallback
 
-**Free limits** ✅ (read from the consoles on 2026-12-23; constants in `app/llm/policy.py`). Mistral's console lists `-latest` names; `scripts/mistral_aliases.py` confirmed the pinned `mistral-medium-2604` and `mistral-small-2603` are the current `-latest` models.
+**Free limits** ✅ (read from AI Studio on 2026-12-23 and 2026-12-28, and the Groq console on 2026-12-28; constants in `app/llm/policy.py`).
 
 | Model | Requests/min | Requests/day | Tokens/min |
 |---|---|---|---|
 | `gemini-3.6-flash` (planner, writer) | 5 | **20** | 250k |
 | `gemini-3.5-flash-lite` (worker, assessor) | 15 | 500 | 250k |
-| `mistral-small-2603` (fallback) | 60 (1 per second) | none | **20k** |
-| `mistral-medium-2604` (judge) | 60 (1 per second) | none | **20k** |
+| `gemini-3.1-flash-lite` (agents' fallback) | 10 ❓ | **20** ❓ | 250k ❓ (assumed until read from AI Studio; 2.5 Flash-Lite was the first pick but returns 404 for new users) |
+| `groq: openai/gpt-oss-120b` (small calls' fallback, judge) | 10 | **100** | **8k** |
 
 - **Flash's 20 a day is the binding limit.** About 2 Flash calls per run (plan and report) means the global cap of 8 runs a day uses 16, leaving about 4 for evals. A full 15-topic eval of S needs about 30 Flash calls, so evals run on days with spare capacity, or span several days (the runner resumes).
-- **Mistral's 20k tokens a minute** allows only about one 15k-token call a minute. That's fine for the fallback and the judge, which aren't bulk paths, but prompts sent to Mistral must stay small.
+- **Groq's 8k tokens a minute and 100 a day** fit small calls only: a plan, a coverage check, a report (about 2k tokens in), or a judge call. Judge calls will batch several claims each, to stay under 100 a day.
+- **Gemini 3.1 Flash-Lite's 20 a day** covers a short outage of the agents' model, not a whole day of runs.
 - `policy.min_interval(model, tokens)` gives the safe gap between calls (the tighter of the request and token limits, plus 25%). The eval runner already uses it.
 
 - A per-model **token bucket** in the process, holding requests per minute below the provider's limit. ✅ LangChain's `InMemoryRateLimiter`, one per model, sized from `FREE_LIMITS` (`app/llm/models.py`).
 - A shared **daily counter per model in Postgres**, so capacity survives restarts. The global run cap uses it.
 - On a rate-limit error (HTTP 429): retry with backoff (bounded), then fall back to the next provider. A fallback emits `model_fallback` and shows in the trace panel.
-- 🟡 **Built (2026-12-28), step 1.5:** `app/llm/fallback.py`. A call falls back to `mistral-small-2603` when Gemini is **rate limited** (at once, no retry) or **still overloaded after its retries**. A per-model **circuit breaker** (`Breakers`, shared by the run) then sends every call for that model straight to the fallback for 120 s, after which Gemini is tried again. Single calls (planner, coverage check, writer, forced answer) use `call_with_fallback`; question agents use `FallbackMiddleware`, listed before `ModelRetryMiddleware` so the retries happen inside it. 🔄 LangChain's `ModelFallbackMiddleware` was dropped: it tries the primary first on every call of the agent loop, so a 6-call agent would wait through 6 rounds of retries during an outage (found by a test). Evals run without the fallback, so a system's scores never mix models.
-- ⚠️ **Not yet working on the real account (EXPERIMENTS 008):** Mistral answered 402 `billing_no_api_budget_configured` ("You need a subscription"). Listing models works; generating needs the free plan activated in the Mistral console. Check with `uv run -m scripts.trace_smoke --role fallback` (1 call).
-- **Known limit:** Mistral's 20k tokens a minute. One agent call fits (about 8–10k tokens with pages), but three agents falling back at once can exceed it; a Mistral 429 then fails that question (isolated, as any branch error). A token-aware limiter is a Phase 7 item.
+- 🟡 **Built (2026-12-28), step 1.5:** `app/llm/fallback.py`. A call falls back to its role's fallback (§5.1) when Gemini is **rate limited** (at once, no retry) or **still overloaded after its retries**. A per-model **circuit breaker** (`Breakers`, shared by the run) then sends every call for that model straight to the fallback for 120 s, after which Gemini is tried again. Single calls (planner, coverage check, writer, forced answer) use `call_with_fallback`; question agents use `FallbackMiddleware`, listed before `ModelRetryMiddleware` so the retries happen inside it. 🔄 LangChain's `ModelFallbackMiddleware` was dropped: it tries the primary first on every call of the agent loop, so a 6-call agent would wait through 6 rounds of retries during an outage (found by a test). Evals run without the fallback, so a system's scores never mix models.
+- **Found in EXPERIMENTS 008:** the first fallback, Mistral, answered 402 on the real account (its free API is gone), so per-role fallbacks replaced it (§5.1). Each fallback is checked with **one real generation call** (`uv run -m scripts.trace_smoke --role <role> --fallback`), not a model listing: listing passed for Mistral while generating failed.
+- **Known limits:** a whole-Google outage is covered only for the small calls (Groq), not for the agents; Groq's 8k tokens a minute can reject a large report if the writer falls back. A failed fallback fails that call only, as any branch error.
 
 ### 5.3 Usage and Cost
 
@@ -436,7 +439,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 | Tokens, estimated cost, time, model calls, fallbacks | Code |
 
 - 🟡 **Code metrics built** (`evaluation/metrics.py`): citation validity, quote verification, findings with a verified citation, `retrieved_recall` (did the top 5 include a page behind each must_find claim?), `cited_recall` (did the report cite one with a verified quote? a code-only stand-in for coverage until the judge exists) and canary leaks. `evaluation/run_eval.py` resumes, waits 30 s between calls, stops cleanly on a rate limit, and has a free `--dry-run`. Results go to `evaluation/results/<date>-b0.jsonl` plus a `.summary.json`.
-- **Judge:** Mistral with a Pydantic rubric. **Calibrate it first** on about 20 hand-labelled pairs and report the agreement rate, as on Studora.
+- **Judge:** Groq `gpt-oss-120b` (🔄 was Mistral) with a Pydantic rubric, several claims per call (100 calls a day). **Calibrate it first** on about 20 hand-labelled pairs and report the agreement rate, as on Studora.
 - **Free-tier pace:** the eval runner can resume (one results line per topic), and it throttles itself to stay under the limits. A full run may take a couple of days.
 - **Output:** `evaluation/results/<date>-<system>.json`, plus notes in `docs/EXPERIMENTS.md`. The `/evals` page reads the committed results when the site is built. Scores are also sent to a Langfuse dataset run.
 
@@ -497,7 +500,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 | Piece | Where | Config |
 |---|---|---|
 | Web | Vercel Hobby (`apps/web`) | `NEXT_PUBLIC_API_URL`, Clerk keys |
-| API + runner | Render free web service, Docker (`services/agent`) | 1 uvicorn worker. Health check at `/api/health`. Env: `DATABASE_URL`, `CLERK_*`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `TAVILY_API_KEY`, `LANGFUSE_*`, the limits. |
+| API + runner | Render free web service, Docker (`services/agent`) | 1 uvicorn worker. Health check at `/api/health`. Env: `DATABASE_URL`, `CLERK_*`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `TAVILY_API_KEY`, `LANGFUSE_*`, the limits. |
 | Database | Neon free plan | Pooled URL for the app. Migrations at startup under an advisory lock. |
 | CI | GitHub Actions | `uv run pytest`, `pnpm typecheck lint test build` |
 
@@ -513,7 +516,7 @@ Each phase ends with something that runs and has been measured.
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
-| **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: the Mistral account must answer (402 today). |
+| **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: Mistral's free API turned out to be gone, so fallbacks are now per role (§5.1); each passed a one-call generation check, and Groq wrote a full report at the same cited recall as Gemini (EXPERIMENTS 008 addendum). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
 | **3. API, persistence, runner** | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |
@@ -548,4 +551,4 @@ Each phase ends with something that runs and has been measured.
 | Free tiers use prompts to improve their models | User privacy | A notice in the UI. The own-key option. |
 | Tavily's 1,000 credits a month | No searches late in the month | A credit counter, the user's own Tavily key, fixtures for evals |
 | Copyright of recorded pages | A public repo shouldn't publish them | Real fixtures stay local. Synthetic fixtures are committed. |
-| Free-tier Gemini overload | `gemini-3.8-flash` returned 503 for over an hour on 2026-12-22, and the daily limit split a 15-call eval over two days. A demo that relies only on Gemini can fail. | Mistral fallback in Phase 1 (`ModelFallbackMiddleware`), retries with backoff, and evals that resume. Consider Mistral as the main free model if overloads continue. |
+| Free-tier Gemini overload | `gemini-3.8-flash` returned 503 for over an hour on 2026-12-22, and the daily limit split a 15-call eval over two days. A demo that relies only on Gemini can fail. | Per-role fallbacks with a circuit breaker (§5.2), retries with backoff, and evals that resume. |

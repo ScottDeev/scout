@@ -46,7 +46,7 @@ class ResearchContext:
     planner: BaseChatModel | None = None          # not needed when the run starts from an approved plan
     assessor: BaseChatModel | None = None         # without one, the run does a single research round
     writer: BaseChatModel | None = None           # without one, the run ends after research (no report)
-    fallback: BaseChatModel | None = None         # takes over any call Gemini can't serve (TECH_SPEC §5.2)
+    fallbacks: dict[str, BaseChatModel] = field(default_factory=dict)   # by role (TECH_SPEC §5.2)
     events: EventLog = field(default_factory=EventLog)
     breakers: Breakers = field(default_factory=Breakers)  # remembers an outage for the rest of the run
     guard: UrlGuard = field(default_factory=UrlGuard)
@@ -63,8 +63,8 @@ class ResearchContext:
     def config(self) -> dict[str, Any]:
         """The config every model call gets: tracing (if on) plus the callback that emits model_call events."""
         if self._model_events is None:
-            fallback = model_name(self.fallback) if self.fallback is not None else None
-            self._model_events = ModelEvents(self.events, {fallback} if fallback else set())
+            names = {model_name(model) for model in self.fallbacks.values()} - {None}
+            self._model_events = ModelEvents(self.events, names)
         return {**self.trace, "callbacks": [*self.trace.get("callbacks", []), self._model_events]}
 
     def run_budget(self, depth: Depth) -> RunBudget:

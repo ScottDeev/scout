@@ -36,7 +36,7 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
         result = await call_with_fallback(
             lambda model: make_plan(model, state["objective"], state["depth"], state.get("instructions"),
                                     config=ctx.config()),
-            ctx.planner, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
+            ctx.planner, ctx.fallbacks.get("planner"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except PlanError as error:
         ctx.events.emit("error", where="plan", message=str(error)[:300])
         return {"errors": [f"plan: {error}"], "round": 0}
@@ -95,7 +95,7 @@ async def assess(state: ResearchState, runtime: Runtime[ResearchContext]) -> dic
         result = await call_with_fallback(
             lambda model: make_assessment(model, round_, state["objective"], state["questions"], evidence,
                                           gaps, max_follow_ups, config=ctx.config(), tried=tried),
-            ctx.assessor, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
+            ctx.assessor, ctx.fallbacks.get("assessor"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - a failed check ends research; it doesn't fail the run
         message = f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"
         ctx.events.emit("error", where="assess", message=message)
@@ -129,7 +129,7 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
                                                                          round=round_, **payload))
     agent = build_question_agent(ctx.worker, tools, max_model_calls=limits.worker_model_calls,
                                  max_tool_calls=shares.search_share + shares.page_share + EXTRA_TOOL_CALLS,
-                                 retry_delay=ctx.retry_delay, fallback=ctx.fallback,
+                                 retry_delay=ctx.retry_delay, fallback=ctx.fallbacks.get("worker"),
                                  breakers=ctx.breakers)
     message = WORKER_TASK.format(id=question.id, question=question.question, why=question.why,
                                  expected_evidence=question.expected_evidence,
@@ -151,7 +151,7 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
             if forced:
                 findings = await call_with_fallback(
                     lambda model: answer_now(model, message, result["messages"], config=ctx.config()),
-                    ctx.worker, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
+                    ctx.worker, ctx.fallbacks.get("worker"), breakers=ctx.breakers, delay=ctx.retry_delay)
                 replies.append(AIMessage(content=""))  # count the extra call
             evidence = (check_findings(findings, question.id, round_, ctx.log, start=task.get("evidence_start", 1))
                         if findings else [])
@@ -200,7 +200,7 @@ async def write(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict
             lambda model: write_draft(model, facts, config=ctx.config(),
                                       on_start=lambda attempt: ctx.events.emit("report_started", attempt=attempt),
                                       on_text=lambda text: ctx.events.emit("report_delta", text=text)),
-            ctx.writer, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
+            ctx.writer, ctx.fallbacks.get("writer"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - research results are kept even if the report fails
         message = f"write: {type(error).__name__}: {str(error)[:200]}"
         ctx.events.emit("error", where="write", message=message)

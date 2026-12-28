@@ -18,7 +18,8 @@ class Settings(BaseSettings):
 
     # Provider keys. SecretStr keeps them out of reprs and logs.
     gemini_api_key: SecretStr | None = None
-    mistral_api_key: SecretStr | None = None
+    mistral_api_key: SecretStr | None = None      # no longer used: Mistral's free API is gone
+    groq_api_key: SecretStr | None = None
     tavily_api_key: SecretStr | None = None
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None

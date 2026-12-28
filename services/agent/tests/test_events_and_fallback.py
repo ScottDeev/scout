@@ -1,4 +1,4 @@
-"""Run events and the Gemini → Mistral fallback, with scripted models: no network, no quota."""
+"""Run events and the fallback models, with scripted models: no network, no quota."""
 from app.events import EventLog
 from app.graph.build import build_graph
 from app.graph.run import run_research
@@ -44,27 +44,28 @@ async def test_a_whole_run_emits_events_from_plan_to_quality_with_small_payloads
 
 async def test_a_question_agent_falls_back_after_its_retries_when_gemini_stays_overloaded():
     primary = RoutedChatModel(scripts={"q1": []}, fail={"q1": "503 UNAVAILABLE"})
-    backup = RoutedChatModel(scripts={"q1": scripts()["q1"]}, model="mistral-small")
+    backup = RoutedChatModel(scripts={"q1": scripts()["q1"]}, model="backup-model")
     ctx = context(primary)
-    ctx.fallback = backup
+    ctx.fallbacks = {"worker": backup}
     state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
     assert state["questions"][0].status == "done" and state["errors"] == []
     assert primary.calls.count("q1") == 4             # first try and 3 retries, then the breaker skips it
-    assert ctx.events.of("model_fallback") and ctx.events.of("model_fallback")[0].payload["model"] == "mistral-small"
+    assert ctx.events.of("model_fallback") and ctx.events.of("model_fallback")[0].payload["model"] == "backup-model"
     assert sum(e.payload["fallback"] for e in ctx.events.of("model_call")) == 3
 
 
 async def test_a_rate_limited_agent_switches_at_once_without_retrying():
     primary = RoutedChatModel(scripts={"q1": []}, fail={"q1": "429 RESOURCE_EXHAUSTED"})
     ctx = context(primary)
-    ctx.fallback = RoutedChatModel(scripts={"q1": scripts()["q1"]}, model="mistral-small")
+    ctx.fallbacks = {"worker": RoutedChatModel(scripts={"q1": scripts()["q1"]}, model="backup-model")}
     state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
     assert state["questions"][0].status == "done" and primary.calls.count("q1") == 1
 
 
 async def test_the_planner_and_writer_fall_back_too():
     ctx = context(RoutedChatModel(scripts=scripts()), planner=Failing(replies=[], error="429 quota exceeded"))
-    ctx.fallback = ScriptedChatModel(replies=[plan_reply(), report_reply("q1-e1", "q2-e1")], model="mistral-small")
+    backup = ScriptedChatModel(replies=[plan_reply(), report_reply("q1-e1", "q2-e1")], model="gpt-oss")
+    ctx.fallbacks = {"planner": backup, "writer": backup}
     ctx.writer = Failing(replies=[], error="429 quota exceeded")
     await run_research("Antibiotic sales in Ebomi", "quick", ctx, run_id="t")
     assert ctx.store.report is not None and "[1][2]" in ctx.store.report.markdown
