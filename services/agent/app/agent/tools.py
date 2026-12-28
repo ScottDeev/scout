@@ -9,7 +9,9 @@ Safety lives here, in code:
 - read_page wraps page text in a marker saying it is untrusted data, not instructions.
 - ResearchLog keeps every page read, so quotes can later be checked against the real text.
 """
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from langchain_core.tools import BaseTool, StructuredTool
 
@@ -60,12 +62,17 @@ def format_page(page: PageResult) -> str:
 
 
 def research_tools(search: SearchProvider, reader: PageReader, guard: UrlGuard,
-                   log: ResearchLog, budget: QuestionBudget | None = None) -> list[BaseTool]:
-    """`log` and `guard` may be shared by all agents in a run; `budget` is this agent's share."""
+                   log: ResearchLog, budget: QuestionBudget | None = None,
+                   emit: Callable[..., Any] | None = None) -> list[BaseTool]:
+    """`log` and `guard` may be shared by all agents in a run; `budget` is this agent's share.
+    `emit(type, **payload)` reports each call as a run event (the question id is added by the caller)."""
     found: list[SearchResult] = []                     # this agent's own results, for the refusal message
+    note = emit or (lambda *args, **kwargs: None)
 
     async def web_search(query: str) -> str:
+        note("tool_call_started", tool="web_search", query=query)
         if budget and not budget.take_search():
+            note("tool_call_finished", tool="web_search", query=query, outcome="refused: search budget used")
             unread = [r.url for r in found if log.page(r.url) is None][:UNREAD_TO_SUGGEST]
             if unread:
                 return f"{SEARCH_BUDGET_USED}\nUnread results from your searches: " + ", ".join(unread)
@@ -75,18 +82,29 @@ def research_tools(search: SearchProvider, reader: PageReader, guard: UrlGuard,
             guard.allow(result.url)
         found.extend(results)
         log.searches.append((query, results))
+        note("tool_call_finished", tool="web_search", query=query, outcome=f"{len(results)} results",
+             results=[{"title": r.title[:160], "url": r.url, "domain": r.domain} for r in results])
         return format_results(results)
 
     async def read_page(url: str) -> str:
+        note("tool_call_started", tool="read_page", url=url)
         if (known := log.page(url)) is not None:
+            note("tool_call_finished", tool="read_page", url=url, outcome="already read")
             return format_page(known)                  # already read in this run: free
         if not guard.is_allowed(url):                  # refused before spending budget
+            note("tool_call_finished", tool="read_page", url=url, outcome="blocked")
             return f"Could not read {url}: blocked (not returned by a search in this run)."
         if budget and not budget.take_page():
+            note("tool_call_finished", tool="read_page", url=url, outcome="refused: page budget used")
             return PAGE_BUDGET_USED
         page = await reader.read(url)
         if page.status == "ok":
             log.pages[canonicalize(url)] = page
+            note("source_added", url=url, title=(page.title or url)[:160], via=page.fetched_via,
+                 chars=page.char_count)
+        else:
+            note("source_failed", url=url, status=page.status, reason=page.reason)
+        note("tool_call_finished", tool="read_page", url=url, outcome=page.status)
         return format_page(page)
 
     return [

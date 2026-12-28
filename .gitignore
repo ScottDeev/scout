@@ -18,5 +18,8 @@ out/
 # Recorded real web pages (copyright: keep local, see TECH_SPEC §12.1)
 services/agent/evaluation/fixtures/real/
 
+# Terminal runs (reports and events from live web pages; keep local)
+services/agent/runs/
+
 # OS
 .DS_Store

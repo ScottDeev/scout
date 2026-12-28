@@ -16,6 +16,9 @@ from app.agent.report import Draft, Report
 from app.agent.tools import ResearchLog
 from app.agent.worker import RETRY_DELAY
 from app.core.config import DEPTH_LIMITS, MAX_PARALLEL_WORKERS, Depth
+from app.events import EventLog
+from app.llm.fallback import Breakers
+from app.llm.usage import ModelEvents, model_name
 from app.tools.reader import PageReader
 from app.tools.search import SearchProvider
 from app.tools.urlguard import UrlGuard
@@ -43,6 +46,9 @@ class ResearchContext:
     planner: BaseChatModel | None = None          # not needed when the run starts from an approved plan
     assessor: BaseChatModel | None = None         # without one, the run does a single research round
     writer: BaseChatModel | None = None           # without one, the run ends after research (no report)
+    fallback: BaseChatModel | None = None         # takes over any call Gemini can't serve (TECH_SPEC §5.2)
+    events: EventLog = field(default_factory=EventLog)
+    breakers: Breakers = field(default_factory=Breakers)  # remembers an outage for the rest of the run
     guard: UrlGuard = field(default_factory=UrlGuard)
     log: ResearchLog = field(default_factory=ResearchLog)
     store: RunStore = field(default_factory=RunStore)
@@ -52,6 +58,14 @@ class ResearchContext:
     budget: RunBudget | None = None
     rounds: dict[int, RoundBudget] = field(default_factory=dict)
     _slots: asyncio.Semaphore | None = None
+    _model_events: ModelEvents | None = None
+
+    def config(self) -> dict[str, Any]:
+        """The config every model call gets: tracing (if on) plus the callback that emits model_call events."""
+        if self._model_events is None:
+            fallback = model_name(self.fallback) if self.fallback is not None else None
+            self._model_events = ModelEvents(self.events, {fallback} if fallback else set())
+        return {**self.trace, "callbacks": [*self.trace.get("callbacks", []), self._model_events]}
 
     def run_budget(self, depth: Depth) -> RunBudget:
         if self.budget is None:

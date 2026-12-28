@@ -164,7 +164,7 @@ class ResearchState(TypedDict):
 - **Middleware** *(names checked against `langchain` 1.7.1, 2026-12-21)*:
   - `ModelCallLimitMiddleware` (the depth limit);
   - `ToolCallLimitMiddleware` (searches and reads);
-  - `ModelFallbackMiddleware` (Gemini → Mistral on errors);
+  - ~~`ModelFallbackMiddleware`~~ 🔄 our `FallbackMiddleware` with a circuit breaker (§5.2);
   - `ToolErrorMiddleware` (a tool error becomes a message the model can recover from, as in the Sidekick in A4). This is built into `langchain` 1.7, so no custom code is needed. 🔄
   - a custom `EmitEvents` (`tool_call_started` / `tool_call_finished`).
 - **Spike in Phase 1:** confirm that `create_agent` with Gemini supports tool calling together with `response_format`. If not, write the subgraph by hand (model ⇄ tools, then one structured-output call). The A1 loop is the fallback design.
@@ -248,6 +248,9 @@ Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions
 - A per-model **token bucket** in the process, holding requests per minute below the provider's limit. ✅ LangChain's `InMemoryRateLimiter`, one per model, sized from `FREE_LIMITS` (`app/llm/models.py`).
 - A shared **daily counter per model in Postgres**, so capacity survives restarts. The global run cap uses it.
 - On a rate-limit error (HTTP 429): retry with backoff (bounded), then fall back to the next provider. A fallback emits `model_fallback` and shows in the trace panel.
+- 🟡 **Built (2026-12-28), step 1.5:** `app/llm/fallback.py`. A call falls back to `mistral-small-2603` when Gemini is **rate limited** (at once, no retry) or **still overloaded after its retries**. A per-model **circuit breaker** (`Breakers`, shared by the run) then sends every call for that model straight to the fallback for 120 s, after which Gemini is tried again. Single calls (planner, coverage check, writer, forced answer) use `call_with_fallback`; question agents use `FallbackMiddleware`, listed before `ModelRetryMiddleware` so the retries happen inside it. 🔄 LangChain's `ModelFallbackMiddleware` was dropped: it tries the primary first on every call of the agent loop, so a 6-call agent would wait through 6 rounds of retries during an outage (found by a test). Evals run without the fallback, so a system's scores never mix models.
+- ⚠️ **Not yet working on the real account (EXPERIMENTS 008):** Mistral answered 402 `billing_no_api_budget_configured` ("You need a subscription"). Listing models works; generating needs the free plan activated in the Mistral console. Check with `uv run -m scripts.trace_smoke --role fallback` (1 call).
+- **Known limit:** Mistral's 20k tokens a minute. One agent call fits (about 8–10k tokens with pages), but three agents falling back at once can exceed it; a Mistral 429 then fails that question (isolated, as any branch error). A token-aware limiter is a Phase 7 item.
 
 ### 5.3 Usage and Cost
 
@@ -333,6 +336,8 @@ Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions
 ## 9. Events and Streaming ⏳
 
 ### 9.1 Event Model
+
+🟡 **Built in memory (2026-12-28), step 1.5:** `app/events.py` (`EventLog`, `RunEvent`); Postgres and SSE come in Phase 3. Emitted today: `run_status`, `node_started`/`node_finished` (a wrapper in `app/graph/build.py`), `plan_ready`, `round_started`, `tool_call_started`/`tool_call_finished`, `source_added`/`source_failed` (from the tools), `evidence_added` (with its verdict), `assessment`, `conflict_found`, `model_call` and `model_fallback` (from a LangChain callback, `app/llm/usage.py`, so every call is seen, inside agents or not), `report_started`/`report_delta`/`report_ready`, `quality`, `error`. A test checks no payload carries page text. Not yet: `plan_review_requested`, `budget`, `warning`.
 
 Every event has `seq`, `type`, `ts` and a `payload`. Types:
 
@@ -508,7 +513,7 @@ Each phase ends with something that runs and has been measured.
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
-| **1. Agent core (terminal)** 🟡 | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). |
+| **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: the Mistral account must answer (402 today). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
 | **3. API, persistence, runner** | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |

@@ -6,20 +6,38 @@
 The loop is bounded in code: the depth's round limit and the search budget. `write` is the one model
 call that drafts the report; `verify` is code that checks every citation.
 """
+import functools
+import time
+
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 
 from app.graph.context import ResearchContext
 from app.graph.nodes import assess, plan, research, route_follow_ups, route_research, verify, write
 from app.graph.state import ResearchState
 
 
+def with_events(name: str, node):
+    """Emit node_started and node_finished around a node. A research branch also names its question."""
+    @functools.wraps(node)
+    async def wrapped(state, runtime: Runtime[ResearchContext]):
+        labels = {"question_id": state["question"].id, "round": state["round"]} if "question" in state else {}
+        runtime.context.events.emit("node_started", node=name, **labels)
+        started = time.monotonic()
+        update = await node(state, runtime)
+        runtime.context.events.emit("node_finished", node=name, seconds=round(time.monotonic() - started, 2),
+                                    **labels)
+        return update
+    return wrapped
+
+
 def build_graph():
     graph = StateGraph(ResearchState, context_schema=ResearchContext)
-    graph.add_node("plan", plan)
-    graph.add_node("research", research)
-    graph.add_node("assess", assess)
-    graph.add_node("write", write)
-    graph.add_node("verify", verify)
+    graph.add_node("plan", with_events("plan", plan))
+    graph.add_node("research", with_events("research", research))
+    graph.add_node("assess", with_events("assess", assess))
+    graph.add_node("write", with_events("write", write))
+    graph.add_node("verify", with_events("verify", verify))
     graph.add_edge(START, "plan")
     graph.add_conditional_edges("plan", route_research, ["research", "write", END])
     graph.add_edge("research", "assess")

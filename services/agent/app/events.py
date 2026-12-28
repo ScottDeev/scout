@@ -1,0 +1,43 @@
+"""Run events (TECH_SPEC §9.1): what happened in a run, in order, small enough to stream and replay.
+
+Every event has `seq`, `type`, `ts` and a small `payload`. Never page text or the full report: those are
+fetched by id. In Phase 3 the log is saved to Postgres and pushed to the browser over SSE; the live view
+and replay then share one reducer, `(state, event) -> state`.
+"""
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+EventType = Literal[
+    "run_status", "node_started", "node_finished", "plan_ready", "round_started",
+    "tool_call_started", "tool_call_finished", "source_added", "source_failed", "evidence_added",
+    "assessment", "conflict_found", "model_call", "model_fallback",
+    "report_started", "report_delta", "report_ready", "quality", "error",
+]
+
+
+class RunEvent(BaseModel):
+    seq: int
+    type: EventType
+    ts: datetime
+    payload: dict[str, Any]
+
+
+class EventLog:
+    """In memory for Phase 1. `listener` sees each event as it happens (the terminal command prints them)."""
+
+    def __init__(self, listener: Callable[[RunEvent], None] | None = None):
+        self.events: list[RunEvent] = []
+        self._listener = listener
+
+    def emit(self, type_: EventType, **payload: Any) -> RunEvent:
+        event = RunEvent(seq=len(self.events) + 1, type=type_, ts=datetime.now(UTC), payload=payload)
+        self.events.append(event)
+        if self._listener is not None:
+            self._listener(event)
+        return event
+
+    def of(self, type_: EventType) -> list[RunEvent]:
+        return [e for e in self.events if e.type == type_]

@@ -13,6 +13,7 @@ The writer streams (`astream`), so LangGraph's "messages" stream mode can show t
 """
 import re
 from collections import Counter
+from collections.abc import Callable
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -135,10 +136,13 @@ def writer_messages(facts: RunFacts) -> list[tuple[str, str]]:
     return [("system", WRITER_SYSTEM_PROMPT), ("human", human)]
 
 
-async def stream_text(model: BaseChatModel, messages: list, config: dict | None) -> tuple[str, dict]:
+async def stream_text(model: BaseChatModel, messages: list, config: dict | None,
+                      on_text: Callable[[str], None] | None = None) -> tuple[str, dict]:
     full = None
     async for chunk in model.astream(messages, config=config):
         full = chunk if full is None else full + chunk
+        if on_text is not None and (text := chunk.text):
+            on_text(text)
     if full is None:
         return "", {}
     return full.text, dict(full.usage_metadata or {})
@@ -154,15 +158,20 @@ def draft_problem(text: str, verified: dict[str, Evidence]) -> str | None:
 
 
 async def write_draft(model: BaseChatModel, facts: RunFacts, config: dict | None = None,
-                      max_attempts: int = MAX_ATTEMPTS) -> Draft:
-    """One streamed writer call; one retry if the draft cites nothing usable. No evidence: no call at all."""
+                      max_attempts: int = MAX_ATTEMPTS, on_start: Callable[[int], None] | None = None,
+                      on_text: Callable[[str], None] | None = None) -> Draft:
+    """One streamed writer call; one retry if the draft cites nothing usable. No evidence: no call at all.
+
+    `on_start(attempt)` marks a fresh draft (a viewer clears what it has shown); `on_text` gets each chunk."""
     verified = facts.verified
     if not verified:
         return Draft(text=no_evidence_draft(facts), written_by="code")
     system, (role, human) = writer_messages(facts)
     draft = Draft(text="", written_by="model")
     for attempt in range(1, max_attempts + 1):
-        text, usage = await stream_text(model, [system, (role, human)], config)
+        if on_start is not None:
+            on_start(attempt)
+        text, usage = await stream_text(model, [system, (role, human)], config, on_text)
         draft = draft.model_copy(update={
             "text": text, "attempts": attempt,
             "input_tokens": draft.input_tokens + usage.get("input_tokens", 0),

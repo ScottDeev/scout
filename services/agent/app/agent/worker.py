@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from app.graph.prompts import ANSWER_NOW, WORKER_SYSTEM_PROMPT
 from app.llm.errors import is_transient
+from app.llm.fallback import Breakers, FallbackMiddleware
 
 Strategy = Literal["provider", "tool"]
 
@@ -48,7 +49,10 @@ def tool_error_message(error: Exception, request) -> str:
 
 def build_question_agent(model: BaseChatModel, tools: list[BaseTool], strategy: Strategy = "tool",
                          max_model_calls: int = MAX_MODEL_CALLS, max_tool_calls: int = MAX_TOOL_CALLS,
-                         retry_delay: float = RETRY_DELAY):
+                         retry_delay: float = RETRY_DELAY, fallback: BaseChatModel | None = None,
+                         breakers: Breakers | None = None):
+    """`fallback` takes over calls the primary can't serve; `breakers` (shared by the run) remembers an
+    outage so later calls skip straight to the fallback (app/llm/fallback.py)."""
     response_format = (ProviderStrategy(QuestionFindings) if strategy == "provider"
                        else ToolStrategy(QuestionFindings))
     return create_agent(
@@ -57,6 +61,7 @@ def build_question_agent(model: BaseChatModel, tools: list[BaseTool], strategy: 
         response_format=response_format,
         middleware=[
             ModelCallLimitMiddleware(run_limit=max_model_calls, exit_behavior="end"),
+            *([FallbackMiddleware(fallback, breakers or Breakers())] if fallback is not None else []),
             ModelRetryMiddleware(max_retries=RETRIES, retry_on=is_transient, on_failure="error",
                                  initial_delay=retry_delay, backoff_factor=3.0, max_delay=90.0),
             ToolCallLimitMiddleware(run_limit=max_tool_calls),

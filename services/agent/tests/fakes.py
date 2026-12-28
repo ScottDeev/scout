@@ -9,6 +9,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 
 class ScriptedChatModel(BaseChatModel):
     replies: list[AIMessage]
+    model: str = "scripted"                             # the name callbacks see (ls_model_name)
     calls: list[list[BaseMessage]] = []
 
     @property
@@ -31,6 +32,7 @@ class RoutedChatModel(BaseChatModel):
     Branches run concurrently, so one shared script would be consumed in an unpredictable order.
     """
     scripts: dict[str, list[AIMessage]]
+    model: str = "routed"
     calls: list[str] = []
     fail: dict[str, str] = {}                           # question id -> error message to raise
     fail_times: int | None = None                       # fail only this many times per question (None: always)

@@ -21,7 +21,7 @@ from app.core.config import DEPTH_LIMITS
 from app.graph.context import ResearchContext
 from app.graph.prompts import WORKER_FOLLOW_UP, WORKER_TASK
 from app.graph.state import QuestionTask, ResearchState, WorkerRun
-from app.llm.errors import call_with_retries
+from app.llm.fallback import call_with_fallback
 
 EXTRA_TOOL_CALLS = 2          # room for calls the budget refuses, so the agent hears "used up" and answers
 
@@ -33,13 +33,16 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     if ctx.planner is None:
         return {"errors": ["no planner model and no plan given"], "round": 0}
     try:
-        result = await call_with_retries(
-            lambda: make_plan(ctx.planner, state["objective"], state["depth"], state.get("instructions"),
-                              config=ctx.trace or None),
-            delay=ctx.retry_delay)
+        result = await call_with_fallback(
+            lambda model: make_plan(model, state["objective"], state["depth"], state.get("instructions"),
+                                    config=ctx.config()),
+            ctx.planner, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
     except PlanError as error:
+        ctx.events.emit("error", where="plan", message=str(error)[:300])
         return {"errors": [f"plan: {error}"], "round": 0}
     ctx.store.plan = result
+    ctx.events.emit("plan_ready", questions=[{"id": q.id, "question": q.question} for q in result.questions],
+                    notes=result.notes)
     return {"questions": result.questions, "plan_notes": result.notes, "round": 0}
 
 
@@ -89,21 +92,30 @@ async def assess(state: ResearchState, runtime: Runtime[ResearchContext]) -> dic
         for item in earlier.follow_ups:
             tried.setdefault(item.question_id, []).append(item.query)
     try:
-        result = await call_with_retries(
-            lambda: make_assessment(ctx.assessor, round_, state["objective"], state["questions"], evidence,
-                                    gaps, max_follow_ups, config=ctx.trace or None, tried=tried),
-            delay=ctx.retry_delay)
+        result = await call_with_fallback(
+            lambda model: make_assessment(model, round_, state["objective"], state["questions"], evidence,
+                                          gaps, max_follow_ups, config=ctx.config(), tried=tried),
+            ctx.assessor, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - a failed check ends research; it doesn't fail the run
-        return {"follow_ups": [], "errors": [f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"]}
+        message = f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"
+        ctx.events.emit("error", where="assess", message=message)
+        return {"follow_ups": [], "errors": [message]}
     follow_ups = []
     for item in result.follow_ups:
         mine = [e for e in evidence if e.question_id == item.question_id]
         follow_ups.append(item.model_copy(update={
             "known_claims": [e.claim for e in mine if e.verified], "evidence_start": len(mine) + 1}))
     result = result.model_copy(update={"follow_ups": follow_ups})
+    ctx.events.emit("assessment", round=round_,
+                    coverage={item.question_id: item.coverage for item in result.raw.questions},
+                    follow_ups=[{"question_id": f.question_id, "query": f.query} for f in follow_ups],
+                    notes=result.notes)
+    for conflict in result.conflicts:
+        ctx.events.emit("conflict_found", evidence_ids=conflict.evidence_ids, summary=conflict.summary)
     update = {"follow_ups": follow_ups, "conflicts": result.conflicts, "assessments": [result]}
     if follow_ups:
         update["round"] = round_ + 1
+        ctx.events.emit("round_started", round=round_ + 1, questions=[f.question_id for f in follow_ups])
     return update
 
 
@@ -112,10 +124,13 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
     limits = DEPTH_LIMITS[task["depth"]]
     shares = ctx.round_budget(task["depth"], round_, task["questions_in_round"])
     budget = shares.for_question()
-    tools = research_tools(ctx.search, ctx.reader, ctx.guard, ctx.log, budget)
+    tools = research_tools(ctx.search, ctx.reader, ctx.guard, ctx.log, budget,
+                           emit=lambda type_, **payload: ctx.events.emit(type_, question_id=question.id,
+                                                                         round=round_, **payload))
     agent = build_question_agent(ctx.worker, tools, max_model_calls=limits.worker_model_calls,
                                  max_tool_calls=shares.search_share + shares.page_share + EXTRA_TOOL_CALLS,
-                                 retry_delay=ctx.retry_delay)
+                                 retry_delay=ctx.retry_delay, fallback=ctx.fallback,
+                                 breakers=ctx.breakers)
     message = WORKER_TASK.format(id=question.id, question=question.question, why=question.why,
                                  expected_evidence=question.expected_evidence,
                                  queries="; ".join(question.queries), searches=shares.search_share,
@@ -128,17 +143,23 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
     evidence_ids: list[str] = []
     async with ctx.slots:
         try:
-            result = await agent.ainvoke({"messages": [("human", message)]}, config=ctx.trace or None)
+            result = await agent.ainvoke({"messages": [("human", message)]}, config=ctx.config())
             replies = [m for m in result["messages"] if isinstance(m, AIMessage)]
             usage = [m.usage_metadata or {} for m in replies]
             findings: QuestionFindings | None = result.get("structured_response")
             forced = findings is None                  # stopped by the call limit before answering
             if forced:
-                findings = await answer_now(ctx.worker, message, result["messages"], config=ctx.trace or None)
+                findings = await call_with_fallback(
+                    lambda model: answer_now(model, message, result["messages"], config=ctx.config()),
+                    ctx.worker, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
                 replies.append(AIMessage(content=""))  # count the extra call
             evidence = (check_findings(findings, question.id, round_, ctx.log, start=task.get("evidence_start", 1))
                         if findings else [])
             evidence_ids = ctx.store.add_evidence(evidence)
+            for item in evidence:
+                ctx.events.emit("evidence_added", id=item.id, question_id=item.question_id, round=item.round,
+                                claim=item.claim, quote=item.quote, source_url=item.source_url,
+                                verdict=item.verdict)
             verified = sum(e.verified for e in evidence)
             run = run.model_copy(update=dict(
                 status="done" if verified else "insufficient", model_calls=len(replies),
@@ -152,6 +173,8 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
                                      budget_refusals=len(budget.refused),
                                      seconds=round(time.monotonic() - started, 1)))
     status = "done" if run.status == "done" or question.status == "done" else "insufficient"   # never downgraded
+    if run.status == "error":
+        ctx.events.emit("error", where="research", question_id=question.id, message=run.error)
     return {"questions": [question.model_copy(update={"status": status})],
             "evidence_ids": evidence_ids, "worker_runs": [run],
             "errors": [f"{question.id}: {run.error}"] if run.status == "error" else []}
@@ -173,10 +196,15 @@ async def write(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict
         return {}
     facts = run_facts(state, ctx)
     try:
-        ctx.store.draft = await call_with_retries(
-            lambda: write_draft(ctx.writer, facts, config=ctx.trace or None), delay=ctx.retry_delay)
+        ctx.store.draft = await call_with_fallback(
+            lambda model: write_draft(model, facts, config=ctx.config(),
+                                      on_start=lambda attempt: ctx.events.emit("report_started", attempt=attempt),
+                                      on_text=lambda text: ctx.events.emit("report_delta", text=text)),
+            ctx.writer, ctx.fallback, breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - research results are kept even if the report fails
-        return {"errors": [f"write: {type(error).__name__}: {str(error)[:200]}"]}
+        message = f"write: {type(error).__name__}: {str(error)[:200]}"
+        ctx.events.emit("error", where="write", message=message)
+        return {"errors": [message]}
     return {}
 
 
@@ -185,5 +213,8 @@ async def verify(state: ResearchState, runtime: Runtime[ResearchContext]) -> dic
     ctx = runtime.context
     if ctx.store.draft is None:
         return {}
-    ctx.store.report = build_report(ctx.store.draft, run_facts(state, ctx))
-    return {"report_quality": ctx.store.report.quality}
+    report = ctx.store.report = build_report(ctx.store.draft, run_facts(state, ctx))
+    ctx.events.emit("report_ready", written_by=report.draft.written_by, citations=len(report.citations),
+                    words=len(report.draft.text.split()))
+    ctx.events.emit("quality", **report.quality.model_dump())
+    return {"report_quality": report.quality}
