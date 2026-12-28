@@ -1,4 +1,5 @@
-"""Graph nodes: plan, research every question in parallel, assess coverage, follow up (TECH_SPEC §4.1, §4.3).
+"""Graph nodes: plan, research every question in parallel, assess coverage, follow up, write, verify
+(TECH_SPEC §4.1, §4.3).
 
 Code decides the flow; models decide only inside a node. A failing question agent marks its
 question "insufficient" and records the error: one bad branch never fails the run.
@@ -13,6 +14,7 @@ from langgraph.types import Send
 from app.agent.assess import make_assessment
 from app.agent.evidence import check_findings
 from app.agent.plan import PlanError, make_plan
+from app.agent.report import RunFacts, build_report, write_draft
 from app.agent.tools import research_tools
 from app.agent.worker import QuestionFindings, answer_now, build_question_agent
 from app.core.config import DEPTH_LIMITS
@@ -43,9 +45,12 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
 
 def route_research(state: ResearchState) -> list[Send] | str:
     """Fan out: one research branch per pending question, all in parallel."""
-    pending = [q for q in state.get("questions", []) if q.status == "pending"]
-    if not pending:
+    questions = state.get("questions", [])
+    if not questions:                                   # the plan failed: nothing to research or report
         return "__end__"
+    pending = [q for q in questions if q.status == "pending"]
+    if not pending:
+        return "write"
     return [Send("research", QuestionTask(question=q, round=0, questions_in_round=len(pending),
                                           objective=state["objective"], depth=state["depth"], follow_up=None,
                                           known_claims=[], evidence_start=1))
@@ -56,7 +61,7 @@ def route_follow_ups(state: ResearchState) -> list[Send] | str:
     """Another round only if the coverage check asked for one and code allowed it (see `assess`)."""
     follow_ups = state.get("follow_ups") or []
     if not follow_ups:
-        return "__end__"
+        return "write"
     questions = {q.id: q for q in state["questions"]}
     return [Send("research", QuestionTask(question=questions[f.question_id], round=state["round"],
                                           questions_in_round=len(follow_ups), objective=state["objective"],
@@ -150,3 +155,35 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
     return {"questions": [question.model_copy(update={"status": status})],
             "evidence_ids": evidence_ids, "worker_runs": [run],
             "errors": [f"{question.id}: {run.error}"] if run.status == "error" else []}
+
+
+def run_facts(state: ResearchState, ctx: ResearchContext) -> RunFacts:
+    runs = state.get("worker_runs", [])
+    return RunFacts(objective=state["objective"], questions=state.get("questions", []),
+                    evidence=[ctx.store.evidence[i] for i in state.get("evidence_ids", [])],
+                    conflicts=state.get("conflicts") or [], rounds=max((r.round for r in runs), default=0) + 1,
+                    searches=ctx.budget.searches_used if ctx.budget else 0,
+                    pages=ctx.budget.pages_used if ctx.budget else 0)
+
+
+async def write(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    """The writer drafts from verified evidence only. A failure is recorded; the run still ends cleanly."""
+    ctx = runtime.context
+    if ctx.writer is None:
+        return {}
+    facts = run_facts(state, ctx)
+    try:
+        ctx.store.draft = await call_with_retries(
+            lambda: write_draft(ctx.writer, facts, config=ctx.trace or None), delay=ctx.retry_delay)
+    except Exception as error:  # noqa: BLE001 - research results are kept even if the report fails
+        return {"errors": [f"write: {type(error).__name__}: {str(error)[:200]}"]}
+    return {}
+
+
+async def verify(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    """Code checks every citation and assembles the report. No model call."""
+    ctx = runtime.context
+    if ctx.store.draft is None:
+        return {}
+    ctx.store.report = build_report(ctx.store.draft, run_facts(state, ctx))
+    return {"report_quality": ctx.store.report.quality}

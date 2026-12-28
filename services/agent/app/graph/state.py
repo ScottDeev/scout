@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from app.agent.assess import AssessResult, Conflict, FollowUp
 from app.agent.plan import ResearchQuestion
+from app.agent.report import Quality
 from app.core.config import Depth
 
 
@@ -53,6 +54,7 @@ class ResearchState(TypedDict, total=False):
     follow_ups: list[FollowUp]                                   # the next round's work; replaced each round
     conflicts: list[Conflict]                                    # replaced: the latest check sees all evidence
     assessments: Annotated[list[AssessResult], operator.add]     # one per round, for the activity view
+    report_quality: Quality                                      # the report itself is in the run store
     errors: Annotated[list[str], operator.add]
 
 

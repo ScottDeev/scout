@@ -163,7 +163,9 @@ One agent per question, all running in parallel, with two read-only tools:
 - An evaluator decides, per question, whether the evidence is enough, and lists the gaps and follow-up queries.
 - It can trigger at most **N extra rounds** (§6). The limit is enforced in code, so the agent can never loop for ever.
 
-### 4.7 Report ⏳
+### 4.7 Report 🟡
+
+*Writer and citation check built in step 1.4 (TECH_SPEC §4.6). Streaming to the UI, hover and copy come in Phases 3–4.*
 
 Sections: executive summary, objective, method, key findings, detailed analysis, conflicting evidence and limitations, conclusions, references.
 

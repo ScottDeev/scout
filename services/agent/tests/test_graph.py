@@ -208,3 +208,39 @@ async def test_an_overloaded_coverage_check_is_retried_and_the_loop_continues():
                                           assessment_reply(("q1", "sufficient"), ("q2", "sufficient"), call_id="b")])
     state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO}, context=ctx)
     assert state["errors"] == [] and state["round"] == 1 and state["questions"][1].status == "done"
+
+
+def report_reply(*ids: str) -> AIMessage:
+    cites = ", ".join(ids)
+    return AIMessage(content=f"## Executive summary\nAnswer [{cites}].\n\n## Key findings\n- A finding [{cites}].\n\n"
+                             "## Detailed analysis\n### q1\nText.\n\n## Conflicting evidence and limitations\nNone.\n\n"
+                             f"## Conclusions\nDone [{ids[0]}].")
+
+
+async def test_the_run_ends_with_a_verified_report_written_from_verified_evidence_only():
+    ctx = context(RoutedChatModel(scripts=scripts()), planner=ScriptedChatModel(replies=[plan_reply()]))
+    ctx.writer = ScriptedChatModel(replies=[report_reply("q1-e1", "q2-e1")])
+    state = await build_graph().ainvoke({"objective": "Antibiotic sales in Ebomi", "depth": "quick"},
+                                        context=ctx)
+    report = ctx.store.report
+    assert report is not None and "Answer [1][2]." in report.markdown
+    assert [c.source_url for c in report.citations] == [WATCH, LAW]
+    assert state["report_quality"].citation_valid_rate == 1.0 and state["errors"] == []
+    writer_input = next(str(m.content) for m in ctx.writer.calls[0] if m.type == "human")
+    assert WATCH_QUOTE in writer_input and "Ebomi Health Watch" not in writer_input   # quotes, not page text
+
+
+async def test_a_failed_writer_is_recorded_and_the_research_is_kept():
+    ctx = context(RoutedChatModel(scripts={"q1": scripts()["q1"]}))
+    ctx.writer = ScriptedChatModel(replies=[])                            # runs out: an error on every attempt
+    state = await build_graph().ainvoke({"objective": "o", "depth": "quick", "questions": TWO[:1]}, context=ctx)
+    assert state["questions"][0].status == "done" and ctx.store.report is None
+    assert state["errors"][-1].startswith("write: AssertionError")
+
+
+async def test_a_failed_plan_writes_no_report():
+    ctx = context(RoutedChatModel(scripts={}),
+                  planner=ScriptedChatModel(replies=[AIMessage(content="no"), AIMessage(content="still no")]))
+    ctx.writer = ScriptedChatModel(replies=[])
+    await build_graph().ainvoke({"objective": "o", "depth": "quick"}, context=ctx)
+    assert ctx.store.draft is None and ctx.writer.calls == []

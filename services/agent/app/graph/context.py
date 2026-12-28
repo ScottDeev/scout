@@ -12,6 +12,7 @@ from langchain_core.language_models import BaseChatModel
 from app.agent.budget import RoundBudget, RunBudget
 from app.agent.evidence import Evidence
 from app.agent.plan import PlanResult
+from app.agent.report import Draft, Report
 from app.agent.tools import ResearchLog
 from app.agent.worker import RETRY_DELAY
 from app.core.config import DEPTH_LIMITS, MAX_PARALLEL_WORKERS, Depth
@@ -25,6 +26,8 @@ class RunStore:
     """In memory for Phase 1; Postgres tables in Phase 3, behind the same methods."""
     evidence: dict[str, Evidence] = field(default_factory=dict)
     plan: PlanResult | None = None
+    draft: Draft | None = None
+    report: Report | None = None
 
     def add_evidence(self, items: list[Evidence]) -> list[str]:
         for item in items:
@@ -39,6 +42,7 @@ class ResearchContext:
     worker: BaseChatModel
     planner: BaseChatModel | None = None          # not needed when the run starts from an approved plan
     assessor: BaseChatModel | None = None         # without one, the run does a single research round
+    writer: BaseChatModel | None = None           # without one, the run ends after research (no report)
     guard: UrlGuard = field(default_factory=UrlGuard)
     log: ResearchLog = field(default_factory=ResearchLog)
     store: RunStore = field(default_factory=RunStore)
