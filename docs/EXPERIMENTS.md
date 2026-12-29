@@ -275,3 +275,27 @@ All three reports: every citation valid, no report issues.
 
 **Caveat:** the rubric examples come from round 1's disagreements. Testing on fresh pairs is what keeps that from being tuned to the test.
 
+## 010 · Judge calibration, round 2: close, not yet (2026-12-29)
+
+**Setup:** 20 new pairs (none from round 1, seed 8), labelled blind with the sharpened rubric (prompt `3f3c9871`), then judged by Groq `gpt-oss-120b` in 4 calls.
+
+**Result:** agreement **0.75** (was 0.60), supported-vs-not **0.75**, kappa **0.574** (was 0.16). Just under the bar (0.8 and 0.6), so not accepted.
+
+**The 5 disagreements:**
+
+| Pair | Sentence adds | Human | Judge | My reading |
+|---|---|---|---|---|
+| p07 | "supports reducing the dose", a recommendation the trial quotes don't make | partial | supported | human right |
+| p17 | CYP2B6 variants "strongly determine" exposure; quotes show significant associations | unsupported | supported | partial: both off |
+| p19 | performance "varies significantly" across POC tests; quotes list each test's limits | unsupported | supported | unclear (supported or partial) |
+| p13 | ACTs effective "across Nigeria"; quotes are single studies | supported | partial | judge right (the rubric names "across Nigeria") |
+| p12 | One Health framework "overseen by the NCDC"; quote says the NCDC introduced the plan | supported | partial | unclear |
+
+**What changed between rounds:** the rubric's list of additions moved both graders together. The 3-way agreement on "partial" rose from 2 to 7 pairs.
+
+**What's left:** the judge's remaining misses run in the **lenient** direction (p07, p17, p19). That is the risky direction for us, because a lenient judge inflates Scout's faithfulness score. Two kinds of addition aren't in the rubric yet: **conclusions or recommendations** drawn beyond the quotes, and **stronger wording** than the evidence ("strongly determine").
+
+**Change for round 3:** both are added to the rubric and the worksheet (prompt `585ebe50`). Round 3 uses 20 more new pairs.
+
+**Stopping rule, set before round 3:** if round 3 passes, the judge is accepted. If not, the judge is still used, but every judge score is reported with its measured agreement over all 60 labelled pairs, and judge scores are never presented on their own.
+

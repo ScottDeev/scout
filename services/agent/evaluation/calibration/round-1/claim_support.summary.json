@@ -1,0 +1,77 @@
+{
+  "pairs": 20,
+  "compared": 20,
+  "agreement": 0.6,
+  "agreement_supported_vs_not": 0.65,
+  "kappa": 0.162,
+  "accepted": false,
+  "accept_rule": "agreement >= 0.8 and kappa >= 0.6",
+  "human": {
+    "supported": 15,
+    "partial": 4,
+    "unsupported": 1
+  },
+  "judge": {
+    "supported": 12,
+    "partial": 7,
+    "unsupported": 1
+  },
+  "confusion": {
+    "partial->partial": 2,
+    "partial->supported": 2,
+    "supported->partial": 4,
+    "supported->supported": 10,
+    "supported->unsupported": 1,
+    "unsupported->partial": 1
+  },
+  "disagreements": [
+    {
+      "pair": "p03",
+      "human": "unsupported",
+      "judge": "partial",
+      "judge_reason": "the WHO World Malaria Report 2025 is not cited in the quotes"
+    },
+    {
+      "pair": "p08",
+      "human": "partial",
+      "judge": "supported",
+      "judge_reason": "Quote matches the statement of generally poor knowledge and program-specific gaps."
+    },
+    {
+      "pair": "p10",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "Quotes support trade\u2011off, slow NTBLCP adoption, and security challenges, but do not state that lack of electricity hinders scale\u2011up."
+    },
+    {
+      "pair": "p11",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "Adds an evaluative claim about readers' moderate confidence not present in the quotes."
+    },
+    {
+      "pair": "p12",
+      "human": "partial",
+      "judge": "supported",
+      "judge_reason": ""
+    },
+    {
+      "pair": "p15",
+      "human": "supported",
+      "judge": "unsupported",
+      "judge_reason": "Quotes do not all report identical medicine safety hazards or similar enforcement deficiencies as claimed."
+    },
+    {
+      "pair": "p16",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "adds claim that IrokoBench is peer\u2011reviewed, which the quote does not state"
+    },
+    {
+      "pair": "p17",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "adds that the association reflects improved performance, which the quote does not explicitly say"
+    }
+  ]
+}

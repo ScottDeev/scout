@@ -136,6 +136,10 @@ Things a sentence often adds, each of which makes it partial (not supported):
   when only a 2024 WHO guide is quoted);
 - a qualifier or label the quotes don't give: "peer-reviewed", "cost-effective", "proven", "improved";
 - a wider scope: "all sources", "across Nigeria", "consistently", when the quotes are narrower;
+- a stronger claim than the quotes make: "strongly determine", "significantly", "proves", when the quotes
+  only report an association or a single result;
+- a conclusion or recommendation the quotes don't make (for example "the evidence supports reducing the
+  dose" when the quotes only report trial results);
 - a cause or consequence the quotes don't state.
 
 Rules:

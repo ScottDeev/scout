@@ -128,3 +128,4 @@ def test_new_round_archives_and_never_reuses_pairs(tmp_path, monkeypatch):
 def test_rubric_names_the_additions_round_one_missed():
     from app.graph.prompts import JUDGE_SYSTEM_PROMPT
     assert "Benin City" in JUDGE_SYSTEM_PROMPT and "peer-reviewed" in JUDGE_SYSTEM_PROMPT
+    assert "strongly determine" in JUDGE_SYSTEM_PROMPT and "recommendation" in JUDGE_SYSTEM_PROMPT   # round 2

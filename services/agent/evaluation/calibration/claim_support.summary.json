@@ -1,77 +1,63 @@
 {
   "pairs": 20,
   "compared": 20,
-  "agreement": 0.6,
-  "agreement_supported_vs_not": 0.65,
-  "kappa": 0.162,
+  "agreement": 0.75,
+  "agreement_supported_vs_not": 0.75,
+  "kappa": 0.574,
   "accepted": false,
   "accept_rule": "agreement >= 0.8 and kappa >= 0.6",
   "human": {
-    "supported": 15,
-    "partial": 4,
-    "unsupported": 1
+    "partial": 8,
+    "supported": 9,
+    "unsupported": 3
   },
   "judge": {
-    "supported": 12,
-    "partial": 7,
+    "partial": 9,
+    "supported": 10,
     "unsupported": 1
   },
   "confusion": {
-    "partial->partial": 2,
-    "partial->supported": 2,
-    "supported->partial": 4,
-    "supported->supported": 10,
-    "supported->unsupported": 1,
-    "unsupported->partial": 1
+    "partial->partial": 7,
+    "partial->supported": 1,
+    "supported->partial": 2,
+    "supported->supported": 7,
+    "unsupported->supported": 2,
+    "unsupported->unsupported": 1
   },
   "disagreements": [
     {
-      "pair": "p03",
-      "human": "unsupported",
-      "judge": "partial",
-      "judge_reason": "the WHO World Malaria Report 2025 is not cited in the quotes"
-    },
-    {
-      "pair": "p08",
+      "pair": "p07",
       "human": "partial",
       "judge": "supported",
-      "judge_reason": "Quote matches the statement of generally poor knowledge and program-specific gaps."
-    },
-    {
-      "pair": "p10",
-      "human": "supported",
-      "judge": "partial",
-      "judge_reason": "Quotes support trade\u2011off, slow NTBLCP adoption, and security challenges, but do not state that lack of electricity hinders scale\u2011up."
-    },
-    {
-      "pair": "p11",
-      "human": "supported",
-      "judge": "partial",
-      "judge_reason": "Adds an evaluative claim about readers' moderate confidence not present in the quotes."
+      "judge_reason": "The quotes show non\u2011inferior virological efficacy and significantly fewer side effects and discontinuations for the 400\u202fmg dose."
     },
     {
       "pair": "p12",
-      "human": "partial",
-      "judge": "supported",
-      "judge_reason": ""
-    },
-    {
-      "pair": "p15",
-      "human": "supported",
-      "judge": "unsupported",
-      "judge_reason": "Quotes do not all report identical medicine safety hazards or similar enforcement deficiencies as claimed."
-    },
-    {
-      "pair": "p16",
       "human": "supported",
       "judge": "partial",
-      "judge_reason": "adds claim that IrokoBench is peer\u2011reviewed, which the quote does not state"
+      "judge_reason": "The quotes do not state that the One Health framework is overseen by the NCDC."
+    },
+    {
+      "pair": "p13",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "The claim that efficacy is across Nigeria is not supported by the quoted study."
     },
     {
       "pair": "p17",
-      "human": "supported",
-      "judge": "partial",
-      "judge_reason": "adds that the association reflects improved performance, which the quote does not explicitly say"
+      "human": "unsupported",
+      "judge": "supported",
+      "judge_reason": "The quotes show significant associations and large fold differences in EFV concentrations linked to CYP2B6 variants, supporting the claim."
+    },
+    {
+      "pair": "p19",
+      "human": "unsupported",
+      "judge": "supported",
+      "judge_reason": "The quote details differing performance and practical limitations among several POC technologies, matching the sentence."
     }
+  ],
+  "round": 2,
+  "prompt_version": [
+    "3f3c9871"
   ]
 }

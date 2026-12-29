@@ -102,6 +102,8 @@ def worksheet(pairs: list[ClaimPair], source: str) -> str:
              "- a place, date, organisation, programme or acronym no quote mentions (e.g. \"in Benin City\");",
              "- a label the quotes don't give: \"peer-reviewed\", \"cost-effective\", \"improved\";",
              "- a wider scope: \"all sources\", \"across Nigeria\", \"consistently\";",
+             "- a stronger claim: \"strongly determine\", \"significantly\", when the quotes show an association;",
+             "- a conclusion or recommendation the quotes don't make (\"supports reducing the dose\");",
              "- a cause or consequence the quotes don't state.",
              "Rewording is fine. If you know a detail is true but no quote says it, it is still partial.", "",
              "`note:` is optional: a few words on why, useful when you disagree with the judge later.", ""]
