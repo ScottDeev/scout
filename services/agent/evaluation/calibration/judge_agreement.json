@@ -1,0 +1,37 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "agreement": 0.6,
+      "kappa": 0.162
+    },
+    {
+      "round": 2,
+      "agreement": 0.75,
+      "kappa": 0.574
+    },
+    {
+      "round": 3,
+      "agreement": 0.75,
+      "kappa": 0.512
+    }
+  ],
+  "compared": 60,
+  "agreement": 0.7,
+  "agreement_supported_vs_not": 0.717,
+  "kappa": 0.436,
+  "judge_too_lenient": 8,
+  "judge_too_strict": 9,
+  "supported_rate_human": 0.583,
+  "supported_rate_judge": 0.567,
+  "confusion": {
+    "partial->partial": 15,
+    "partial->supported": 6,
+    "supported->partial": 7,
+    "supported->supported": 26,
+    "supported->unsupported": 2,
+    "unsupported->partial": 1,
+    "unsupported->supported": 2,
+    "unsupported->unsupported": 1
+  }
+}

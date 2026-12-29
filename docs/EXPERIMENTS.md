@@ -299,3 +299,31 @@ All three reports: every citation valid, no report issues.
 
 **Stopping rule, set before round 3:** if round 3 passes, the judge is accepted. If not, the judge is still used, but every judge score is reported with its measured agreement over all 60 labelled pairs, and judge scores are never presented on their own.
 
+## 011 · Judge calibration, round 3, and the stopping rule (2026-12-29)
+
+**Round 3:** 20 new pairs (seed 9), rubric `585ebe50`. Agreement **0.75**, kappa **0.512**. Not accepted, so the stopping rule from 010 applies: the judge is used, and every judge score is reported next to its pooled agreement.
+
+**The 5 disagreements:**
+- **Judge too lenient on one added word (2):** "digital" reporting platforms (p08) and "multi-sectoral" laboratories (p12); neither word is in the quotes.
+- **Judge right, human missed (1):** "AUC 0.810" is in the sentence but not the quote (p10).
+- **A cause the quote doesn't state (1):** "these limitations **have led to** concerns" (p15). Human said supported, judge said unsupported; by the rubric it's partial, so both were off.
+- **A sentence about missing evidence (1):** "the evidence does not describe the cost of CYP2B6 genotyping" (p17). A quote can't prove an absence, so this kind of sentence doesn't fit claim-support grading. Noted; not changed yet.
+
+**Pooled over all 60 pairs (three rubric versions; `calibrate pooled`):**
+
+| | Value |
+|---|---:|
+| Agreement (3-way) | **0.70** |
+| Agreement (supported vs not) | 0.717 |
+| Kappa | 0.436 |
+| Judge more lenient than the human | 8 pairs |
+| Judge stricter than the human | 9 pairs |
+| Share labelled "supported": human / judge | **58.3% / 56.7%** |
+
+**What this means:**
+- **Per sentence, the judge is only fair.** It disagrees with a person on about 3 sentences in 10, so a single judge verdict isn't trustworthy on its own.
+- **In aggregate, it's close to unbiased.** Its errors go both ways in almost equal numbers (8 lenient, 9 strict), and its overall "supported" share is within 2 points of the human's. So a report-level or system-level **rate** from the judge is usable, which is how Phase 2 uses it: comparing Scout and B0, not grading single sentences.
+- Every judge score from now on is shown with this agreement (0.70, kappa 0.44, n = 60).
+
+**Limits:** one labeller; 60 pairs; pooled across rubric versions (the conservative choice, since round 1 scored worst). Absence statements should be excluded from claim-support grading in a later change.
+

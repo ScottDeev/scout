@@ -6,6 +6,7 @@
     uv run -m evaluation.calibrate judge               # 4 Groq calls; refuses until every pair is labelled
     uv run -m evaluation.calibrate score               # free: agreement, kappa, disagreements
     uv run -m evaluation.calibrate sample --new-round  # archive this round, sample 20 pairs never used before
+    uv run -m evaluation.calibrate pooled              # free: agreement over every round, and which way the judge errs
 
 Labels are written before the judge runs, so the person labelling never sees its verdicts.
 """
@@ -33,6 +34,7 @@ PAIRS = CAL_DIR / "claim_support.jsonl"
 SHEET = CAL_DIR / "claim_support.md"
 JUDGED = CAL_DIR / "claim_support.judge.jsonl"
 SUMMARY = CAL_DIR / "claim_support.summary.json"
+POOLED_SUMMARY = CAL_DIR / "judge_agreement.json"
 SHORTHAND = {"s": "supported", "p": "partial", "u": "unsupported", "yes": "supported", "partly": "partial",
              "no": "unsupported"}
 HEADER = re.compile(r"^## (p\d+) ·", re.M)
@@ -164,18 +166,61 @@ def score(pairs: list[ClaimPair], labels: dict[str, str | None], judged: dict[st
     }
 
 
-def load_pairs() -> list[ClaimPair]:
-    return [ClaimPair.model_validate_json(line) for line in PAIRS.read_text().splitlines() if line.strip()]
+def load_pairs(path: Path | None = None) -> list[ClaimPair]:
+    path = path or PAIRS
+    return [ClaimPair.model_validate_json(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def load_judged() -> dict[str, JudgedPair]:
-    if not JUDGED.exists():
+def load_judged(path: Path | None = None) -> dict[str, JudgedPair]:
+    path = path or JUDGED
+    if not path.exists():
         return {}
     out: dict[str, JudgedPair] = {}
-    for line in JUDGED.read_text().splitlines():
+    for line in path.read_text().splitlines():
         record = json.loads(line)
         out.update({v["pair_id"]: JudgedPair.model_validate(v) for v in record["verdicts"]})
     return out
+
+
+def pooled() -> dict:
+    """Agreement over every labelled round (archived ones plus the current one), as the judge's error bar.
+
+    Rounds used different rubric versions, so this mixes them: the conservative choice, since early rounds
+    scored worse. `lenient` counts pairs a person did not call supported but the judge did: the direction
+    that would make Scout's reports look more faithful than they are.
+    """
+    folders = [*rounds_done(), CAL_DIR]
+    pairs: list[ClaimPair] = []
+    labels: dict[str, str | None] = {}
+    judged: dict[str, JudgedPair] = {}
+    per_round = []
+    for n, folder in enumerate(folders, 1):
+        if not (folder / PAIRS.name).exists() or not (folder / JUDGED.name).exists():
+            continue
+        round_pairs = load_pairs(folder / PAIRS.name)
+        round_labels = read_labels((folder / SHEET.name).read_text())
+        round_judged = load_judged(folder / JUDGED.name)
+        result = score(round_pairs, round_labels, round_judged)
+        per_round.append({"round": n, "agreement": result["agreement"], "kappa": result["kappa"]})
+        for i, pair in enumerate(round_pairs, 1):
+            key = f"r{n}-p{i:02d}"
+            pairs.append(pair.model_copy(update={"id": key}))
+            labels[f"p{len(pairs):02d}"] = round_labels.get(f"p{i:02d}")
+            if pair.id in round_judged:
+                judged[key] = round_judged[pair.id].model_copy(update={"pair_id": key})
+    result = score(pairs, labels, judged)
+    rows = [(labels[f"p{i:02d}"], judged[p.id].verdict) for i, p in enumerate(pairs, 1)
+            if labels.get(f"p{i:02d}") and p.id in judged]
+    lenient = sum(h != "supported" and j == "supported" for h, j in rows)
+    strict = sum(h == "supported" and j != "supported" for h, j in rows)
+    human_rate = sum(h == "supported" for h, _ in rows) / len(rows) if rows else None
+    judge_rate = sum(j == "supported" for _, j in rows) / len(rows) if rows else None
+    return {"rounds": per_round, "compared": result["compared"], "agreement": result["agreement"],
+            "agreement_supported_vs_not": result["agreement_supported_vs_not"], "kappa": result["kappa"],
+            "judge_too_lenient": lenient, "judge_too_strict": strict,
+            "supported_rate_human": round(human_rate, 3) if rows else None,
+            "supported_rate_judge": round(judge_rate, 3) if rows else None,
+            "confusion": result["confusion"]}
 
 
 async def run_judge(pairs: list[ClaimPair], batch: int, model) -> None:
@@ -207,7 +252,14 @@ def main(argv: list[str]) -> int:
     j.add_argument("--batch", type=int, default=5)
     j.add_argument("--dry-run", action="store_true")
     sub.add_parser("score")
+    sub.add_parser("pooled")
     args = parser.parse_args(argv)
+
+    if args.command == "pooled":
+        result = pooled()
+        POOLED_SUMMARY.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
+        return 0
 
     if args.command == "sample":
         if args.new_round and PAIRS.exists():

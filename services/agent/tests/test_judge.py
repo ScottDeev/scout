@@ -1,5 +1,6 @@
 """Claim pairs, the judge call and the calibration maths. No network: a scripted model plays the judge."""
 import asyncio
+import json
 
 from langchain_core.messages import AIMessage
 
@@ -129,3 +130,27 @@ def test_rubric_names_the_additions_round_one_missed():
     from app.graph.prompts import JUDGE_SYSTEM_PROMPT
     assert "Benin City" in JUDGE_SYSTEM_PROMPT and "peer-reviewed" in JUDGE_SYSTEM_PROMPT
     assert "strongly determine" in JUDGE_SYSTEM_PROMPT and "recommendation" in JUDGE_SYSTEM_PROMPT   # round 2
+
+
+def test_pooled_counts_every_round_and_the_direction_of_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr(calibrate, "CAL_DIR", tmp_path)
+    for name in ("PAIRS", "SHEET", "JUDGED", "SUMMARY"):
+        monkeypatch.setattr(calibrate, name, tmp_path / getattr(calibrate, name).name)
+
+    def write_round(folder, human, judge):
+        folder.mkdir(exist_ok=True)
+        pairs = [pair(i, folder.name) for i in range(len(human))]
+        (folder / "claim_support.jsonl").write_text("".join(p.model_dump_json() + "\n" for p in pairs))
+        sheet = worksheet(pairs, "r")
+        for label in human:
+            sheet = sheet.replace("label: \n", f"label: {label}\n", 1)
+        (folder / "claim_support.md").write_text(sheet)
+        verdicts = [{"pair_id": p.id, "verdict": v, "reason": ""} for p, v in zip(pairs, judge, strict=True)]
+        (folder / "claim_support.judge.jsonl").write_text(json.dumps({"verdicts": verdicts}) + "\n")
+
+    write_round(tmp_path / "round-1", ["supported", "partial"], ["supported", "supported"])   # one lenient
+    write_round(tmp_path, ["supported", "partial"], ["partial", "partial"])                   # one strict
+    result = calibrate.pooled()
+    assert result["compared"] == 4 and result["agreement"] == 0.5
+    assert result["judge_too_lenient"] == 1 and result["judge_too_strict"] == 1
+    assert [r["round"] for r in result["rounds"]] == [1, 2]

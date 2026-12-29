@@ -3,61 +3,59 @@
   "compared": 20,
   "agreement": 0.75,
   "agreement_supported_vs_not": 0.75,
-  "kappa": 0.574,
+  "kappa": 0.512,
   "accepted": false,
   "accept_rule": "agreement >= 0.8 and kappa >= 0.6",
   "human": {
-    "partial": 8,
-    "supported": 9,
-    "unsupported": 3
+    "supported": 11,
+    "partial": 9
   },
   "judge": {
-    "partial": 9,
-    "supported": 10,
+    "supported": 12,
+    "partial": 7,
     "unsupported": 1
   },
   "confusion": {
-    "partial->partial": 7,
-    "partial->supported": 1,
-    "supported->partial": 2,
-    "supported->supported": 7,
-    "unsupported->supported": 2,
-    "unsupported->unsupported": 1
+    "partial->partial": 6,
+    "partial->supported": 3,
+    "supported->partial": 1,
+    "supported->supported": 9,
+    "supported->unsupported": 1
   },
   "disagreements": [
     {
-      "pair": "p07",
+      "pair": "p08",
       "human": "partial",
       "judge": "supported",
-      "judge_reason": "The quotes show non\u2011inferior virological efficacy and significantly fewer side effects and discontinuations for the 400\u202fmg dose."
+      "judge_reason": "quote matches the described encouraging public response and increased reporting"
+    },
+    {
+      "pair": "p10",
+      "human": "supported",
+      "judge": "partial",
+      "judge_reason": "includes AUC value not provided in the quote"
     },
     {
       "pair": "p12",
-      "human": "supported",
-      "judge": "partial",
-      "judge_reason": "The quotes do not state that the One Health framework is overseen by the NCDC."
+      "human": "partial",
+      "judge": "supported",
+      "judge_reason": ""
     },
     {
-      "pair": "p13",
+      "pair": "p15",
       "human": "supported",
-      "judge": "partial",
-      "judge_reason": "The claim that efficacy is across Nigeria is not supported by the quoted study."
+      "judge": "unsupported",
+      "judge_reason": "attributes public health concerns to regulatory limitations and enforcement bottlenecks, which the quote does not state"
     },
     {
       "pair": "p17",
-      "human": "unsupported",
+      "human": "partial",
       "judge": "supported",
-      "judge_reason": "The quotes show significant associations and large fold differences in EFV concentrations linked to CYP2B6 variants, supporting the claim."
-    },
-    {
-      "pair": "p19",
-      "human": "unsupported",
-      "judge": "supported",
-      "judge_reason": "The quote details differing performance and practical limitations among several POC technologies, matching the sentence."
+      "judge_reason": "The provided quote contains no information on logistical cost or technical capacity for CYP2B6 genotyping, matching the claim of absence."
     }
   ],
-  "round": 2,
+  "round": 3,
   "prompt_version": [
-    "3f3c9871"
+    "585ebe50"
   ]
 }
