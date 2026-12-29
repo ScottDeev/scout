@@ -250,3 +250,28 @@ All three reports: every citation valid, no report issues.
 - Full-size writer check on Groq (sickle cell, same research as 007): 35/35 citations valid, all key findings cited, cited recall 75% (same as Gemini Flash), 1,042 words, 1,790 input / 1,913 output tokens, one call. Groq can stand in for the writer without losing citation quality.
 - Lesson: listing models is not a key check. Every provider is now checked with one generation call.
 
+## 009 · Judge calibration, round 1: failed (2026-12-29)
+
+**Setup:** 20 cited sentences from the 10 Gemini reports (2 per topic, seed 7), each with the exact quotes it cites. Labelled by hand first (blind), then by Groq `gpt-oss-120b`, 5 pairs per call, 4 calls. Accept if agreement ≥ 0.8 and Cohen's kappa ≥ 0.6.
+
+**Result:** agreement **0.60**, supported-vs-not **0.65**, kappa **0.16**. Not accepted.
+
+| | supported | partial | unsupported |
+|---|---:|---:|---:|
+| Human | 15 | 4 | 1 |
+| Judge | 12 | 7 | 1 |
+
+**Reading the 8 disagreements.** They split into two kinds, plus a problem with the rubric itself:
+- **The judge was stricter on additions (5–6 pairs):** "peer-reviewed" when the quote doesn't say it (p16), "improved" performance from a correlation (p17), "lack of electricity hinders scale-up" when the quote only says the kit runs without electricity (p10), "all sources … identical hazards" (p15), the WHO *World Malaria Report 2025* when only a 2024 WHO guide is quoted (p03: human said unsupported, judge partial), and a meta sentence about the reader's confidence (p11). Under the written rubric, most of these are partial.
+- **The judge missed place names (2 pairs):** "South-West Nigeria" (p08) and "Benin City" (p12) appear in the sentences but in no quote. The human caught both.
+- **The rubric was unclear for people too:** two human notes contradict their own labels: p04 ("I don't know where the model got MAS from", labelled supported) and p05 ("the text were heavily changed", labelled supported). Both describe additions the rubric calls partial.
+
+**Conclusion:** the gap is mostly a fuzzy line between supported and partial, applied differently by each grader, not a judge that can't read. Kappa is low partly because "supported" dominates (15 of 20), so chance agreement is high.
+
+**Changes for round 2:**
+- The judge's rubric now lists what counts as an addition (place, date, organisation or source names; labels like "peer-reviewed"; wider scope like "all sources"; unstated causes), with two examples from this round. The rubric's version (a hash) is saved with every verdict.
+- The worksheet gives the human the same list.
+- Round 2 uses **20 new pairs** (no overlap with round 1, seed 8), labelled blind again. Round 1 is archived unchanged in `evaluation/calibration/round-1/`, and its numbers stay the official record of the first attempt.
+
+**Caveat:** the rubric examples come from round 1's disagreements. Testing on fresh pairs is what keeps that from being tuned to the test.
+
