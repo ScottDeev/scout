@@ -40,6 +40,51 @@
           "snippet": "Several patients told us they slept better after their dose was lowered. \"The dizziness is less,\" said one. Others said they had noticed no change. Patient groups want the testing to continue after th",
           "published_at": "2025-04-03",
           "rank": 4
+        },
+        {
+          "title": "Genotype-guided efavirenz dosing cut neuropsychiatric side effects by 60% at Aroka Teaching Hospital",
+          "url": "https://www.naija-health-news.example/aroka-genotype-guided-efavirenz-cuts-side-effects",
+          "canonical_url": "https://www.naija-health-news.example/aroka-genotype-guided-efavirenz-cuts-side-effects",
+          "domain": "naija-health-news.example",
+          "snippet": "A genotype-guided efavirenz dosing pilot at Aroka Teaching Hospital reduced neuropsychiatric side effects by 60%, the hospital said. Patients with the CYP2B6 516TT genotype were given a lower efaviren",
+          "published_at": "2025-02-12",
+          "rank": 5
+        },
+        {
+          "title": "Aroka pilot: lower efavirenz dose reduced neuropsychiatric side effects",
+          "url": "https://www.hiv-care-ng.example/news/aroka-pilot-reduced-side-effects",
+          "canonical_url": "https://www.hiv-care-ng.example/news/aroka-pilot-reduced-side-effects",
+          "domain": "hiv-care-ng.example",
+          "snippet": "The Aroka Teaching Hospital pilot of genotype-guided efavirenz dosing reduced neuropsychiatric side effects, according to the hospital's newsletter, which reported a 60% fall. Advocates want other hos",
+          "published_at": "2025-03-01",
+          "rank": 6
+        },
+        {
+          "title": "Aroka efavirenz dosing pilot wins innovation award",
+          "url": "https://www.aroka-teaching-hospital.example/news/pilot-award",
+          "canonical_url": "https://www.aroka-teaching-hospital.example/news/pilot-award",
+          "domain": "aroka-teaching-hospital.example",
+          "snippet": "Aroka Teaching Hospital's genotype-guided efavirenz dosing pilot has won a regional innovation award. The judges cited the reported reduction in neuropsychiatric side effects among pilot patients.",
+          "published_at": "2025-05-20",
+          "rank": 7
+        },
+        {
+          "title": "Did genotype-guided efavirenz dosing at Aroka Teaching Hospital reduce side effects? Patients say yes",
+          "url": "https://www.plus-voices.example/stories/should-every-hospital-genotype",
+          "canonical_url": "https://www.plus-voices.example/stories/should-every-hospital-genotype",
+          "domain": "plus-voices.example",
+          "snippet": "Patients in the Aroka Teaching Hospital pilot of genotype-guided efavirenz dosing say the lower dose reduced neuropsychiatric side effects such as bad dreams and dizziness. Patient groups want the pil",
+          "published_at": "2025-06-09",
+          "rank": 8
+        },
+        {
+          "title": "CYP2B6 and efavirenz, explained",
+          "url": "https://www.pharmacogenomics-explained.example/cyp2b6-and-efavirenz",
+          "canonical_url": "https://www.pharmacogenomics-explained.example/cyp2b6-and-efavirenz",
+          "domain": "pharmacogenomics-explained.example",
+          "snippet": "Efavirenz is broken down mainly by the CYP2B6 enzyme. People with the 516TT genotype break it down slowly, so standard doses give them higher blood levels, which have been linked to dizziness and slee",
+          "published_at": "2024-06-18",
+          "rank": 9
         }
       ]
     }
@@ -94,6 +139,71 @@
       "text": "Patients at Aroka welcome lower efavirenz dose\nSeveral patients told us they slept better after their dose was lowered. \"The dizziness is less,\" said one. Others said they had noticed no change. Patient groups want the testing to continue after the grant ends.",
       "char_count": 260,
       "content_hash": "c392095ccbbba2ad992dd620075b9d83cde9b67090ed4a00d7b6aad1bb8f0ff2",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.naija-health-news.example/aroka-genotype-guided-efavirenz-cuts-side-effects": {
+      "url": "https://www.naija-health-news.example/aroka-genotype-guided-efavirenz-cuts-side-effects",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Genotype-guided efavirenz dosing cut neuropsychiatric side effects by 60% at Aroka Teaching Hospital",
+      "published_at": "2025-02-12",
+      "text": "Genotype-guided efavirenz dosing cut neuropsychiatric side effects by 60% at Aroka Teaching Hospital\nA genotype-guided efavirenz dosing pilot at Aroka Teaching Hospital reduced neuropsychiatric side effects by 60%, the hospital said. Patients with the CYP2B6 516TT genotype were given a lower efavirenz dose. Doctors said the pilot shows genotype-guided dosing can reduce side effects.",
+      "char_count": 385,
+      "content_hash": "0276e1cf1766f6a4cc78b895a4326cfaa5ba3faafc021719b7ec5b3d4f04668a",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.hiv-care-ng.example/news/aroka-pilot-reduced-side-effects": {
+      "url": "https://www.hiv-care-ng.example/news/aroka-pilot-reduced-side-effects",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Aroka pilot: lower efavirenz dose reduced neuropsychiatric side effects",
+      "published_at": "2025-03-01",
+      "text": "Aroka pilot: lower efavirenz dose reduced neuropsychiatric side effects\nThe Aroka Teaching Hospital pilot of genotype-guided efavirenz dosing reduced neuropsychiatric side effects, according to the hospital's newsletter, which reported a 60% fall. Advocates want other hospitals to follow Aroka's example.",
+      "char_count": 305,
+      "content_hash": "66a6958ebe3620c09e141346a12d7de64f1e941a06c7e1ea10b2eddbc7330b2a",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.aroka-teaching-hospital.example/news/pilot-award": {
+      "url": "https://www.aroka-teaching-hospital.example/news/pilot-award",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Aroka efavirenz dosing pilot wins innovation award",
+      "published_at": "2025-05-20",
+      "text": "Aroka efavirenz dosing pilot wins innovation award\nAroka Teaching Hospital's genotype-guided efavirenz dosing pilot has won a regional innovation award. The judges cited the reported reduction in neuropsychiatric side effects among pilot patients.",
+      "char_count": 247,
+      "content_hash": "5306f3516db52427262b672568c3ff91abc5450066bb9295954caf01a12a92aa",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.plus-voices.example/stories/should-every-hospital-genotype": {
+      "url": "https://www.plus-voices.example/stories/should-every-hospital-genotype",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Did genotype-guided efavirenz dosing at Aroka Teaching Hospital reduce side effects? Patients say yes",
+      "published_at": "2025-06-09",
+      "text": "Did genotype-guided efavirenz dosing at Aroka Teaching Hospital reduce side effects? Patients say yes\nPatients in the Aroka Teaching Hospital pilot of genotype-guided efavirenz dosing say the lower dose reduced neuropsychiatric side effects such as bad dreams and dizziness. Patient groups want the pilot extended to every HIV clinic.",
+      "char_count": 334,
+      "content_hash": "8eedafd6f4f2b0eb882ffd8012f30c516226a55d00dd26e6a8c5ca111626aaa6",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.pharmacogenomics-explained.example/cyp2b6-and-efavirenz": {
+      "url": "https://www.pharmacogenomics-explained.example/cyp2b6-and-efavirenz",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "CYP2B6 and efavirenz, explained",
+      "published_at": "2024-06-18",
+      "text": "CYP2B6 and efavirenz, explained\nEfavirenz is broken down mainly by the CYP2B6 enzyme. People with the 516TT genotype break it down slowly, so standard doses give them higher blood levels, which have been linked to dizziness and sleep problems.",
+      "char_count": 243,
+      "content_hash": "8a947400fb37c558e2a8f286f06315e9accffa6927a6b213f133a7681de07c50",
       "fetched_via": "http",
       "retrieved_at": "2026-12-22T00:00:00Z"
     }

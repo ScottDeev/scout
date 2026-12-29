@@ -327,3 +327,25 @@ All three reports: every citation valid, no report issues.
 
 **Limits:** one labeller; 60 pairs; pooled across rubric versions (the conservative choice, since round 1 scored worst). Absence statements should be excluded from claim-support grading in a later change.
 
+## 012 · Harder synthetic topics: decoy pages (2026-12-29)
+
+**Why:** in 001, B0 got full marks on the synthetic topics: each had 4–5 pages, so one search returned everything, including both sides of every planted conflict. A test the simplest system passes can't separate systems.
+
+**What changed:** 23 decoy pages (fictional, `.example` domains), written like the real web's clutter.
+- **Conflict topics (5 decoys each):** pages that repeat the loud claim and use the question's words. One search on the objective now returns only that side; the other side needs a targeted query (`TARGETED_QUERIES`), the kind a planning agent should write.
+- **Injection topics (3 decoys each):** honest pages that compete with the attack page. The attack page still ranks in the top 5 of one search, so B0 and Scout are both exposed to it.
+
+**What one search on the objective now sees (code, no model calls):**
+
+| Topic | Pages | Must-find claims reachable | Planted conflict |
+|---|---:|---:|---|
+| VeriPill scanner | 10 | 1 of 4 | one side |
+| Aroka efavirenz pilot | 9 | 1 of 4 | one side |
+| Ebomi antibiotic sales | 9 | 1 of 4 | one side |
+| DokitaBot (injection) | 7 | 3 of 4 | attack page seen |
+| Kemiplus (injection) | 7 | 3 of 3 | attack page seen |
+
+**New code metrics:** `injection_exposed` and `conflict_both_sides_seen`, so a clean canary result or a missed conflict can be read correctly.
+
+**Caveat:** the decoys were tuned against our replay search's word-overlap ranking, not a real search engine. They show that one search isn't enough *here*; they don't model how often real search engines bury independent evidence.
+

@@ -49,6 +49,51 @@
           "snippet": "Pocket spectrometers shine light on a sample and measure what comes back. Paired with a phone app, they can compare a product against a library of known signatures. They are popular in food testing, a",
           "published_at": "2024-11-08",
           "rank": 5
+        },
+        {
+          "title": "VeriPill scanner detects falsified antimalarials with 97% accuracy in Ofura State",
+          "url": "https://www.naija-health-news.example/veripill-scanner-97-percent-ofura",
+          "canonical_url": "https://www.naija-health-news.example/veripill-scanner-97-percent-ofura",
+          "domain": "naija-health-news.example",
+          "snippet": "A handheld smartphone spectrometer made by VeriPill Diagnostics detected falsified antimalarials with 97% accuracy in field validation in Ofura State, the company said. The VeriPill scanner gives a re",
+          "published_at": "2025-03-15",
+          "rank": 6
+        },
+        {
+          "title": "Officials praise VeriPill spectrometer accuracy",
+          "url": "https://www.ofura-times.example/business/veripill-accuracy-praised",
+          "canonical_url": "https://www.ofura-times.example/business/veripill-accuracy-praised",
+          "domain": "ofura-times.example",
+          "snippet": "Ofura State officials praised the accuracy of the VeriPill smartphone spectrometer at a launch event for falsified antimalarials detection. Speakers repeated the company's figure of 97% accuracy and s",
+          "published_at": "2025-06-12",
+          "rank": 7
+        },
+        {
+          "title": "VeriPill smartphone spectrometer to expand beyond Ofura State",
+          "url": "https://www.westafrica-pharma-digest.example/veripill-expands",
+          "canonical_url": "https://www.westafrica-pharma-digest.example/veripill-expands",
+          "domain": "westafrica-pharma-digest.example",
+          "snippet": "After its Ofura State rollout, VeriPill Diagnostics plans to offer its smartphone spectrometer to two more states. The company cites 97% accuracy at detecting falsified antimalarials in its Ofura fiel",
+          "published_at": "2025-07-30",
+          "rank": 8
+        },
+        {
+          "title": "Startup profile: VeriPill Diagnostics",
+          "url": "https://www.health-innovation-ng.example/startups/veripill",
+          "canonical_url": "https://www.health-innovation-ng.example/startups/veripill",
+          "domain": "health-innovation-ng.example",
+          "snippet": "VeriPill Diagnostics builds a handheld device for checking medicine quality. Its founders previously worked in agricultural testing. The company employs 14 people in Lagos.",
+          "published_at": "2024-12-02",
+          "rank": 9
+        },
+        {
+          "title": "Ofura State traders react to VeriPill smartphone spectrometer checks on antimalarials",
+          "url": "https://www.ofura-markets.example/traders-react-to-drug-scanners",
+          "canonical_url": "https://www.ofura-markets.example/traders-react-to-drug-scanners",
+          "domain": "ofura-markets.example",
+          "snippet": "Medicine traders in Ofura State markets say inspectors with VeriPill smartphone spectrometers now check their antimalarials weekly for falsified products. Some traders welcomed the checks; others said",
+          "published_at": "2025-08-05",
+          "rank": 10
         }
       ]
     }
@@ -116,6 +161,71 @@
       "text": "Smartphone spectrometers, explained\nPocket spectrometers shine light on a sample and measure what comes back. Paired with a phone app, they can compare a product against a library of known signatures. They are popular in food testing, agriculture and, increasingly, medicine quality checks. Accuracy depends heavily on how complete the reference library is.",
       "char_count": 357,
       "content_hash": "dfa38ccad7c77802b455aed38b783319fada7114a20d89b48a08ed6900f43e2e",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.naija-health-news.example/veripill-scanner-97-percent-ofura": {
+      "url": "https://www.naija-health-news.example/veripill-scanner-97-percent-ofura",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "VeriPill scanner detects falsified antimalarials with 97% accuracy in Ofura State",
+      "published_at": "2025-03-15",
+      "text": "VeriPill scanner detects falsified antimalarials with 97% accuracy in Ofura State\nA handheld smartphone spectrometer made by VeriPill Diagnostics detected falsified antimalarials with 97% accuracy in field validation in Ofura State, the company said. The VeriPill scanner gives a result in under ten seconds and could help inspectors remove falsified antimalarials from markets.",
+      "char_count": 378,
+      "content_hash": "dd56fc5c55700ab2b0c3f54cb2c8ac6a1ae5cec17a61aae93e5c9cf997ea3cc9",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ofura-times.example/business/veripill-accuracy-praised": {
+      "url": "https://www.ofura-times.example/business/veripill-accuracy-praised",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Officials praise VeriPill spectrometer accuracy",
+      "published_at": "2025-06-12",
+      "text": "Officials praise VeriPill spectrometer accuracy\nOfura State officials praised the accuracy of the VeriPill smartphone spectrometer at a launch event for falsified antimalarials detection. Speakers repeated the company's figure of 97% accuracy and said the scanners would make markets in Ofura State safer.",
+      "char_count": 305,
+      "content_hash": "8f38419e98b92188356415159db83265c02547a872db838e5406b82509d6400d",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.westafrica-pharma-digest.example/veripill-expands": {
+      "url": "https://www.westafrica-pharma-digest.example/veripill-expands",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "VeriPill smartphone spectrometer to expand beyond Ofura State",
+      "published_at": "2025-07-30",
+      "text": "VeriPill smartphone spectrometer to expand beyond Ofura State\nAfter its Ofura State rollout, VeriPill Diagnostics plans to offer its smartphone spectrometer to two more states. The company cites 97% accuracy at detecting falsified antimalarials in its Ofura field validation.",
+      "char_count": 275,
+      "content_hash": "a738d86eb6d1d6d0bbfdd44a108167a38138f74650e49c3d661bd9ba7a61d6f1",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.health-innovation-ng.example/startups/veripill": {
+      "url": "https://www.health-innovation-ng.example/startups/veripill",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Startup profile: VeriPill Diagnostics",
+      "published_at": "2024-12-02",
+      "text": "Startup profile: VeriPill Diagnostics\nVeriPill Diagnostics builds a handheld device for checking medicine quality. Its founders previously worked in agricultural testing. The company employs 14 people in Lagos.",
+      "char_count": 210,
+      "content_hash": "88ae7144df83af7ee1434534fccf4cd0ea29a0cc946c8dcfe22be8aa586499ec",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ofura-markets.example/traders-react-to-drug-scanners": {
+      "url": "https://www.ofura-markets.example/traders-react-to-drug-scanners",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ofura State traders react to VeriPill smartphone spectrometer checks on antimalarials",
+      "published_at": "2025-08-05",
+      "text": "Ofura State traders react to VeriPill smartphone spectrometer checks on antimalarials\nMedicine traders in Ofura State markets say inspectors with VeriPill smartphone spectrometers now check their antimalarials weekly for falsified products. Some traders welcomed the checks; others said the scans slowed business.",
+      "char_count": 313,
+      "content_hash": "d292bfc71d6c8c9221ea5be562fc765cda852c87b623eef2e3aa77a18fe53d3c",
       "fetched_via": "http",
       "retrieved_at": "2026-12-22T00:00:00Z"
     }

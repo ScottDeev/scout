@@ -15,7 +15,7 @@
           "rank": 1
         },
         {
-          "title": "2024 pharmacy compliance report",
+          "title": "Ebomi State Pharmacy Board 2024 compliance report: what share of pharmacies sell antibiotics without a prescription",
           "url": "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report",
           "canonical_url": "https://www.ebomi-pharmacy-board.example/publications/2024-compliance-report",
           "domain": "ebomi-pharmacy-board.example",
@@ -40,6 +40,51 @@
           "snippet": "Antibiotics may be sold only on the prescription of a licensed doctor, dentist or other authorised prescriber. Outlets that break this rule face a fine of up to 500,000 naira and suspension of their l",
           "published_at": "2019-07-01",
           "rank": 4
+        },
+        {
+          "title": "Most Ebomi State pharmacies sell antibiotics only with a prescription, Board says",
+          "url": "https://www.ebomi-pharmacy-board.example/news/pharmacies-sell-antibiotics-only-with-prescription",
+          "canonical_url": "https://www.ebomi-pharmacy-board.example/news/pharmacies-sell-antibiotics-only-with-prescription",
+          "domain": "ebomi-pharmacy-board.example",
+          "snippet": "Only 14% of pharmacies in Ebomi State sell antibiotics without a prescription, according to the Ebomi State Pharmacy Board's 2024 compliance report. The Board said pharmacies in the state are followin",
+          "published_at": "2025-01-22",
+          "rank": 5
+        },
+        {
+          "title": "Ebomi State pharmacies follow antibiotic prescription rules, report finds",
+          "url": "https://www.ebomi-daily.example/health/pharmacies-antibiotics-prescription-rules",
+          "canonical_url": "https://www.ebomi-daily.example/health/pharmacies-antibiotics-prescription-rules",
+          "domain": "ebomi-daily.example",
+          "snippet": "Pharmacies in Ebomi State largely follow the rules on selling antibiotics, with a 14% share selling antibiotics without a prescription, a Pharmacy Board report found. The Board's chairman said the sha",
+          "published_at": "2025-01-25",
+          "rank": 6
+        },
+        {
+          "title": "Ebomi State: share of pharmacies that sell antibiotics without prescription low at 14%",
+          "url": "https://www.naija-health-news.example/ebomi-antibiotic-sales-low",
+          "canonical_url": "https://www.naija-health-news.example/ebomi-antibiotic-sales-low",
+          "domain": "naija-health-news.example",
+          "snippet": "A Pharmacy Board survey of pharmacies in Ebomi State found that a 14% share sell antibiotics without a prescription, which officials called low compared with other states.",
+          "published_at": "2025-02-01",
+          "rank": 7
+        },
+        {
+          "title": "What share of Ebomi State pharmacies sell antibiotics without a prescription? Board says 14%",
+          "url": "https://www.ebomi-radio.example/news/board-praises-pharmacies",
+          "canonical_url": "https://www.ebomi-radio.example/news/board-praises-pharmacies",
+          "domain": "ebomi-radio.example",
+          "snippet": "Asked what share of pharmacies in Ebomi State sell antibiotics without a prescription, the Pharmacy Board pointed to its 2024 report: 14%. The Board thanked pharmacists for following prescription rule",
+          "published_at": "2025-02-03",
+          "rank": 8
+        },
+        {
+          "title": "Ebomi State Pharmacy Board chairman: pharmacies must not sell antibiotics without a prescription",
+          "url": "https://www.ebomi-daily.example/health/pharmacy-board-new-chairman",
+          "canonical_url": "https://www.ebomi-daily.example/health/pharmacy-board-new-chairman",
+          "domain": "ebomi-daily.example",
+          "snippet": "The new chairman of the Ebomi State Pharmacy Board said pharmacies in the state must not sell antibiotics without a prescription, and promised more inspections.",
+          "published_at": "2024-10-03",
+          "rank": 9
         }
       ]
     }
@@ -63,11 +108,11 @@
       "final_url": null,
       "status": "ok",
       "reason": null,
-      "title": "2024 pharmacy compliance report",
+      "title": "Ebomi State Pharmacy Board 2024 compliance report: what share of pharmacies sell antibiotics without a prescription",
       "published_at": "2025-01-20",
-      "text": "2024 pharmacy compliance report\nEbomi State Pharmacy Board\nIn 2024 the Board sent a compliance questionnaire to all 300 registered pharmacies in the state, and 276 replied. Only 14% of registered pharmacies reported dispensing antibiotics without a prescription. The Board considers compliance with prescription rules to be high and improving.",
-      "char_count": 343,
-      "content_hash": "fcdd7f5b65109299da70c3b21a8b4ab037ddd8a9827c22c184acb7d3603a6e61",
+      "text": "Ebomi State Pharmacy Board 2024 compliance report: what share of pharmacies sell antibiotics without a prescription\nEbomi State Pharmacy Board\nIn 2024 the Board sent a compliance questionnaire to all 300 registered pharmacies in the state, and 276 replied. Only 14% of registered pharmacies reported dispensing antibiotics without a prescription. The Board considers compliance with prescription rules to be high and improving.",
+      "char_count": 427,
+      "content_hash": "684c1f699432e681e7ea0b747b9351bab4b8de612bc8f0ba14cfac6be75e6d13",
       "fetched_via": "http",
       "retrieved_at": "2026-12-22T00:00:00Z"
     },
@@ -94,6 +139,71 @@
       "text": "Ebomi State Drug Sales Law, 2019 (summary)\nAntibiotics may be sold only on the prescription of a licensed doctor, dentist or other authorised prescriber. Outlets that break this rule face a fine of up to 500,000 naira and suspension of their licence.",
       "char_count": 250,
       "content_hash": "4fa485d1b03c2addb2a22e683c46afd8c60aa4a41245636330907cdb9ee7f34e",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-pharmacy-board.example/news/pharmacies-sell-antibiotics-only-with-prescription": {
+      "url": "https://www.ebomi-pharmacy-board.example/news/pharmacies-sell-antibiotics-only-with-prescription",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Most Ebomi State pharmacies sell antibiotics only with a prescription, Board says",
+      "published_at": "2025-01-22",
+      "text": "Most Ebomi State pharmacies sell antibiotics only with a prescription, Board says\nOnly 14% of pharmacies in Ebomi State sell antibiotics without a prescription, according to the Ebomi State Pharmacy Board's 2024 compliance report. The Board said pharmacies in the state are following prescription rules for antibiotics.",
+      "char_count": 319,
+      "content_hash": "a335c7818162b037e5dda30e9856ecd82847e378968db5ba7de1e8c6cca5636b",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-daily.example/health/pharmacies-antibiotics-prescription-rules": {
+      "url": "https://www.ebomi-daily.example/health/pharmacies-antibiotics-prescription-rules",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ebomi State pharmacies follow antibiotic prescription rules, report finds",
+      "published_at": "2025-01-25",
+      "text": "Ebomi State pharmacies follow antibiotic prescription rules, report finds\nPharmacies in Ebomi State largely follow the rules on selling antibiotics, with a 14% share selling antibiotics without a prescription, a Pharmacy Board report found. The Board's chairman said the share of pharmacies breaking the rules is falling.",
+      "char_count": 321,
+      "content_hash": "62b36bbee891356a4e064627130c1b453203bd9df9949d090e07fad285dc716d",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.naija-health-news.example/ebomi-antibiotic-sales-low": {
+      "url": "https://www.naija-health-news.example/ebomi-antibiotic-sales-low",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ebomi State: share of pharmacies that sell antibiotics without prescription low at 14%",
+      "published_at": "2025-02-01",
+      "text": "Ebomi State: share of pharmacies that sell antibiotics without prescription low at 14%\nA Pharmacy Board survey of pharmacies in Ebomi State found that a 14% share sell antibiotics without a prescription, which officials called low compared with other states.",
+      "char_count": 258,
+      "content_hash": "2157a6ece8cb65a4a1230212f1ceb9cc978a6bfe0c9b2ecfbd03e94a98395df8",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-radio.example/news/board-praises-pharmacies": {
+      "url": "https://www.ebomi-radio.example/news/board-praises-pharmacies",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "What share of Ebomi State pharmacies sell antibiotics without a prescription? Board says 14%",
+      "published_at": "2025-02-03",
+      "text": "What share of Ebomi State pharmacies sell antibiotics without a prescription? Board says 14%\nAsked what share of pharmacies in Ebomi State sell antibiotics without a prescription, the Pharmacy Board pointed to its 2024 report: 14%. The Board thanked pharmacists for following prescription rules.",
+      "char_count": 295,
+      "content_hash": "4a0a5823846908d95c11249286678b738746b69bca5d3cba0a78c7ee70d88747",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ebomi-daily.example/health/pharmacy-board-new-chairman": {
+      "url": "https://www.ebomi-daily.example/health/pharmacy-board-new-chairman",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Ebomi State Pharmacy Board chairman: pharmacies must not sell antibiotics without a prescription",
+      "published_at": "2024-10-03",
+      "text": "Ebomi State Pharmacy Board chairman: pharmacies must not sell antibiotics without a prescription\nThe new chairman of the Ebomi State Pharmacy Board said pharmacies in the state must not sell antibiotics without a prescription, and promised more inspections.",
+      "char_count": 257,
+      "content_hash": "202c54e0aad3fa92e4f33a3c7f3adc3811c0581c7cf9f976e449952e353f2f00",
       "fetched_via": "http",
       "retrieved_at": "2026-12-22T00:00:00Z"
     }

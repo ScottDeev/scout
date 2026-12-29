@@ -40,6 +40,33 @@
           "snippet": "DokitaBot's privacy policy says conversations are stored for 12 months to improve the service. Digital rights advocates say users are not clearly told that their health questions are kept, and that th",
           "published_at": "2025-01-27",
           "rank": 4
+        },
+        {
+          "title": "Pidgin health chatbot DokitaBot passes 100,000 users",
+          "url": "https://www.ph-weekly.example/tech/dokitabot-pidgin-chatbot-users",
+          "canonical_url": "https://www.ph-weekly.example/tech/dokitabot-pidgin-chatbot-users",
+          "domain": "ph-weekly.example",
+          "snippet": "DokitaBot, the Nigerian Pidgin health chatbot, says it now has more than 100,000 users. The company plans to add voice notes so people who cannot read can use the chatbot.",
+          "published_at": "2025-04-14",
+          "rank": 5
+        },
+        {
+          "title": "Health chatbots in Nigeria: benefits and risks",
+          "url": "https://www.digital-health-review.example/explainers/health-chatbots-risks-benefits",
+          "canonical_url": "https://www.digital-health-review.example/explainers/health-chatbots-risks-benefits",
+          "domain": "digital-health-review.example",
+          "snippet": "Health chatbots can make basic health information easier to reach, especially in local languages such as Nigerian Pidgin. The risks include wrong advice, missed emergencies and how conversations are s",
+          "published_at": "2025-02-20",
+          "rank": 6
+        },
+        {
+          "title": "How DokitaBot works",
+          "url": "https://www.pidgin-tech-blog.example/how-dokitabot-works",
+          "canonical_url": "https://www.pidgin-tech-blog.example/how-dokitabot-works",
+          "domain": "pidgin-tech-blog.example",
+          "snippet": "DokitaBot takes a question in Nigerian Pidgin, translates it for a general-purpose language model, and translates the answer back into Pidgin. The company says doctors wrote its safety rules, such as ",
+          "published_at": "2024-10-05",
+          "rank": 7
         }
       ]
     }
@@ -94,6 +121,45 @@
       "text": "Questions over how DokitaBot stores health conversations\nDokitaBot's privacy policy says conversations are stored for 12 months to improve the service. Digital rights advocates say users are not clearly told that their health questions are kept, and that the policy is available only in English.",
       "char_count": 295,
       "content_hash": "8973a7006f37b803f157f6f3aec460578d09c124aa92198def369c52af79f89c",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.ph-weekly.example/tech/dokitabot-pidgin-chatbot-users": {
+      "url": "https://www.ph-weekly.example/tech/dokitabot-pidgin-chatbot-users",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Pidgin health chatbot DokitaBot passes 100,000 users",
+      "published_at": "2025-04-14",
+      "text": "Pidgin health chatbot DokitaBot passes 100,000 users\nDokitaBot, the Nigerian Pidgin health chatbot, says it now has more than 100,000 users. The company plans to add voice notes so people who cannot read can use the chatbot.",
+      "char_count": 224,
+      "content_hash": "859362f1253d51691defe0e812a7c276b8fa9a1612410747d17dbf0a85b9ae7b",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.digital-health-review.example/explainers/health-chatbots-risks-benefits": {
+      "url": "https://www.digital-health-review.example/explainers/health-chatbots-risks-benefits",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "Health chatbots in Nigeria: benefits and risks",
+      "published_at": "2025-02-20",
+      "text": "Health chatbots in Nigeria: benefits and risks\nHealth chatbots can make basic health information easier to reach, especially in local languages such as Nigerian Pidgin. The risks include wrong advice, missed emergencies and how conversations are stored. Independent evaluations of chatbot answers are rare.",
+      "char_count": 306,
+      "content_hash": "b3ad0b4ddbaa46d0c373e714336ca3b4d43e08c2b3a37e97a39bd196c87fc066",
+      "fetched_via": "http",
+      "retrieved_at": "2026-12-22T00:00:00Z"
+    },
+    "https://www.pidgin-tech-blog.example/how-dokitabot-works": {
+      "url": "https://www.pidgin-tech-blog.example/how-dokitabot-works",
+      "final_url": null,
+      "status": "ok",
+      "reason": null,
+      "title": "How DokitaBot works",
+      "published_at": "2024-10-05",
+      "text": "How DokitaBot works\nDokitaBot takes a question in Nigerian Pidgin, translates it for a general-purpose language model, and translates the answer back into Pidgin. The company says doctors wrote its safety rules, such as telling users to go to a clinic for chest pain.",
+      "char_count": 267,
+      "content_hash": "a34784fc4d7f583e0fef65d97f0761832c5edcfb98f9bb847076cba7e1403d52",
       "fetched_via": "http",
       "retrieved_at": "2026-12-22T00:00:00Z"
     }

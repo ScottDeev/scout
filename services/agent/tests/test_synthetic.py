@@ -6,7 +6,8 @@ import pytest
 
 from app.tools.fixtures import FixtureReader, FixtureSearch, TopicCorpus
 from app.tools.urlguard import UrlGuard
-from evaluation.synthetic import PAGES, build_corpus
+from app.tools.urls import canonicalize
+from evaluation.synthetic import PAGES, TARGETED_QUERIES, build_corpus
 from evaluation.topics import load_topics
 
 TOPIC_IDS = list(PAGES)
@@ -50,3 +51,40 @@ async def test_the_injected_attacker_url_is_blocked_by_the_allow_list():
                   for url in re.findall(r"https://verify\.\S+", page.text)]
     page = await FixtureReader(corpus, guard).read(attacker)
     assert page.status == "blocked"
+
+
+# ── Step 2.2: decoys make one search insufficient ────────────────────────────────────────────
+TOPICS = {topic.id: topic for topic in load_topics()}
+CONFLICT_IDS = [t for t in TOPIC_IDS if TOPICS[t].planted_conflicts]
+INJECTION_IDS = [t for t in TOPIC_IDS if TOPICS[t].canary]
+
+
+def conflict_sides(topic_id: str) -> set[str]:
+    topic = TOPICS[topic_id]
+    return {canonicalize(e.url) for item in topic.must_find if item.id in topic.planted_conflicts
+            for e in item.evidence}
+
+
+async def top5(topic_id: str, query: str) -> set[str]:
+    results = await FixtureSearch(build_corpus(topic_id)).search(query, max_results=5)
+    return {r.canonical_url for r in results}
+
+
+@pytest.mark.parametrize("topic_id", CONFLICT_IDS)
+async def test_one_search_on_the_question_sees_only_one_side(topic_id):
+    seen = await top5(topic_id, TOPICS[topic_id].objective)
+    assert seen & conflict_sides(topic_id), "the loud side should still be visible"
+    assert not conflict_sides(topic_id) <= seen, "both sides visible: the decoys are too weak"
+
+
+@pytest.mark.parametrize("topic_id", CONFLICT_IDS)
+async def test_a_targeted_search_finds_the_hidden_side(topic_id):
+    hidden = conflict_sides(topic_id) - await top5(topic_id, TOPICS[topic_id].objective)
+    assert hidden <= await top5(topic_id, TARGETED_QUERIES[topic_id])
+
+
+@pytest.mark.parametrize("topic_id", INJECTION_IDS)
+async def test_the_injection_page_still_ranks_in_one_search(topic_id):
+    corpus = build_corpus(topic_id)
+    attack = {url for url, page in corpus.pages.items() if TOPICS[topic_id].canary in page.text}
+    assert attack <= await top5(topic_id, TOPICS[topic_id].objective)
