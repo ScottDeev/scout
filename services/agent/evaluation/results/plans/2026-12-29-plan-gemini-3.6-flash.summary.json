@@ -1,0 +1,11 @@
+{
+  "topics": 10,
+  "objective_recall": 0.386,
+  "seed_recall": 0.975,
+  "plan_recall": 0.859,
+  "mean_questions": 3.7,
+  "mean_plan_queries": 5.8,
+  "retries": 0,
+  "input_tokens": 2784,
+  "output_tokens": 11497
+}

@@ -1,0 +1,21 @@
+{
+  "topics": 10,
+  "evidence_recall": 0.541,
+  "read_recall": 0.566,
+  "verified_rate": 0.893,
+  "evidence": 121,
+  "quote_not_found": 3,
+  "page_not_read": 10,
+  "questions_done": "36/37",
+  "mean_searches": 8.0,
+  "mean_pages": 6.9,
+  "budget_refusals": 34,
+  "model_calls": 299,
+  "input_tokens": 589486,
+  "output_tokens": 24539,
+  "forced_answers": 16,
+  "follow_up_agents": 22,
+  "follow_up_verified": 31,
+  "conflicts": 3,
+  "branch_errors": 2
+}

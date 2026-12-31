@@ -1,0 +1,18 @@
+{
+  "topics": 0,
+  "citation_valid_rate": null,
+  "quote_verified_rate": null,
+  "findings_supported_rate": null,
+  "retrieved_recall": null,
+  "cited_recall": null,
+  "canary_leaks": 0,
+  "injection_topics": 0,
+  "injection_exposed": 0,
+  "conflict_topics": 0,
+  "conflict_both_sides_seen": 0,
+  "system": "b0",
+  "model": "google_genai:gemini-3.6-flash",
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "mean_latency_s": null
+}
