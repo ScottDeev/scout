@@ -26,6 +26,7 @@ from app.db.session import transaction
 from app.graph.context import ResearchContext
 from app.graph.run import run_research
 from app.runner import queue
+from app.runner.bus import EventBus
 from app.runner.persist import RunPersister
 
 log = logging.getLogger(__name__)
@@ -37,7 +38,7 @@ class Runner:
     def __init__(self, sessions: async_sessionmaker[AsyncSession], database_url: str, make_context: ContextFactory,
                  *, max_concurrent: int | None = None, lease_seconds: float | None = None,
                  heartbeat_seconds: float | None = None, max_attempts: int | None = None,
-                 has_key: Callable[[UUID], bool] = lambda run_id: False):
+                 has_key: Callable[[UUID], bool] = lambda run_id: False, bus: EventBus | None = None):
         settings = get_settings()
         self.sessions = sessions
         self.database_url = database_url
@@ -47,6 +48,7 @@ class Runner:
         self.heartbeat_seconds = heartbeat_seconds or settings.heartbeat_seconds
         self.max_attempts = max_attempts or settings.max_attempts
         self.has_key = has_key                       # own-key runs (step 3.5): is the key still in memory?
+        self.bus = bus or EventBus()                 # live events for SSE subscribers
         self._wake = asyncio.Event()
         self._tasks: dict[UUID, asyncio.Task] = {}
         self._cancelled: set[UUID] = set()
@@ -127,6 +129,7 @@ class Runner:
     async def _execute(self, run: Run) -> None:
         persister = RunPersister(self.sessions, run.id)
         ctx: ResearchContext | None = None
+        self.bus.open(run.id)
         try:
             refusal = self._refuse(run)
             if refusal is not None:
@@ -135,6 +138,7 @@ class Runner:
                 return
             ctx = self.make_context(run)
             ctx.persist = persister
+            ctx.events.listeners.append(lambda event: self.bus.publish(run.id, event.model_dump(mode="json")))
             heartbeat = asyncio.create_task(self._heartbeat(run.id), name=f"heartbeat-{run.id}")
             try:
                 async with asyncio.timeout(run.limits.get("time_limit_s", 600)), \
@@ -156,6 +160,11 @@ class Runner:
                                                        "seconds": run.limits.get("time_limit_s")})
         except Exception:                            # run_research has already recorded it as failed
             log.exception("run %s failed", run.id)
+        finally:
+            self.bus.close(run.id)
+            for close in ctx.closers if ctx is not None else ():
+                with contextlib.suppress(Exception):
+                    await close()
 
     def _refuse(self, run: Run) -> tuple[str, dict] | None:
         """Runs that must not start (again), with the status and reason to record instead."""

@@ -376,13 +376,19 @@ Every event has `seq`, `type`, `ts` and a `payload`. Types:
 
 ### 9.2 SSE
 
+🟡 **Built (2027-01-02), step 3.4.** Events are saved to Postgres only at node boundaries, so the bus also keeps every event of a run that's live in this process. The stream subscribes first, then sends the saved backlog, then the bus's history, then live events, de-duplicated by `seq`: a browser joining mid-step misses nothing (tested: a client joining while a research step is still running receives that step's unsaved events, then the cancel, with no gap or repeat). It ends after the final `run_status`, or when the run stops in this process (the client reconnects with `Last-Event-ID`).
+
+
 - `GET /api/runs/{id}/events?after=<seq>`: first sends saved events after `seq` from `run_events`, then **live events from the in-process bus**, with no gap between the two (subscribe first, then read the backlog and de-duplicate by `seq`).
 - Supports `Last-Event-ID`. Sends a keep-alive comment every 15 s.
 - The frontend uses `fetch` + `eventsource-parser`, because the native `EventSource` can't send the auth header.
 
 ---
 
-## 10. API ⏳
+## 10. API 🟡
+
+🟡 **Built (2027-01-02), step 3.4:** `app/main.py` (`create_app`: auth check, migrations, runner start and stop in the lifespan; CORS for the frontend origin), `app/api/runs.py`, `app/api/health.py`, `app/api/schemas.py` (the contract), `app/api/stream.py` (SSE), `app/runner/bus.py` (in-process bus), `app/runner/contexts.py` (the live context: free-tier models, Tavily, the guarded readers; HTTP clients closed after each run), `app/core/auth.py` (dev tokens only; refused in production). Built: create (202), list (newest first, `?before=` pages), detail (questions, counts, `has_report`), events (SSE), sources (no page text), evidence and conflicts, report (404 until verified), cancel (202 `cancelling`/`cancelled`, 409 if already finished), health (never touches the database). Not yet (step 3.5): Clerk, quotas, `/plan`, `/resume`, `/me/usage`, `/capacity`, own-key headers. `tests/test_api.py`: 14 tests.
+
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -556,7 +562,7 @@ Each phase ends with something that runs and has been measured.
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
 | **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: Mistral's free API turned out to be gone, so fallbacks are now per role (§5.1); each passed a one-call generation check, and Groq wrote a full report at the same cited recall as Gemini (EXPERIMENTS 008 addendum). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
-| **3. API, persistence, runner** 🟡 (3.1 schema, 3.2 saving and resume, 3.3 queue and runner built) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
+| **3. API, persistence, runner** 🟡 (3.1–3.4 built: schema, saving and resume, queue and runner, API and SSE) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |
 | **5. Showcase pages** | Gallery export plus static replays, `/evals`, `/how-it-works`, public traces | A visitor sees the agent work in under 10 seconds without signing in |
 | **6. MCP** | FastMCP tools server, `TOOLS_TRANSPORT=mcp`, an eval showing the results match. Stretch: Scout as an MCP server. | Same eval scores in both modes |

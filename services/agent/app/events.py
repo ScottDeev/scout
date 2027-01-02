@@ -26,19 +26,20 @@ class RunEvent(BaseModel):
 
 
 class EventLog:
-    """The run's events, in order. `listener` sees each event as it happens (the terminal command prints them);
+    """The run's events, in order. Listeners see each event as it happens (the terminal command prints them; the
+    service publishes them to browsers through app/runner/bus.py);
     a RunPersister saves them to run_events at each node boundary (app/runner/persist.py)."""
 
     def __init__(self, listener: Callable[[RunEvent], None] | None = None, start: int = 0):
         self.events: list[RunEvent] = []
         self.start = start             # a resumed run continues after the last saved seq
-        self._listener = listener
+        self.listeners: list[Callable[[RunEvent], None]] = [listener] if listener else []
 
     def emit(self, type_: EventType, **payload: Any) -> RunEvent:
         event = RunEvent(seq=self.start + len(self.events) + 1, type=type_, ts=datetime.now(UTC), payload=payload)
         self.events.append(event)
-        if self._listener is not None:
-            self._listener(event)
+        for listener in self.listeners:
+            listener(event)
         return event
 
     def of(self, type_: EventType) -> list[RunEvent]:

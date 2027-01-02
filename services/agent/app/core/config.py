@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     test_database_url: SecretStr | None = None    # wiped by tests/test_db.py: never real data
 
+    # API (TECH_SPEC §10-11). AUTH_MODE=dev accepts "dev:<user>" tokens, for local work and tests only.
+    auth_mode: Literal["dev", "clerk"] = "dev"
+    cors_origins: list[str] = ["http://localhost:3000"]
+    migrate_on_start: bool = True
+    sse_keepalive_seconds: float = 15.0
+
     # Runner (TECH_SPEC §8)
     max_concurrent_runs: int = 1          # 512 MB of memory and free-tier rate limits
     lease_seconds: float = 120.0          # a claimed run is ours until then; renewed by the heartbeat
