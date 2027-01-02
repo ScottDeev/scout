@@ -9,11 +9,11 @@ import time
 
 from langchain_core.messages import AIMessage
 from langgraph.runtime import Runtime
-from langgraph.types import Send
+from langgraph.types import Send, interrupt
 
 from app.agent.assess import make_assessment
 from app.agent.evidence import check_findings
-from app.agent.plan import PlanError, make_plan
+from app.agent.plan import Plan, PlanError, PlannedQuestion, apply_limits, make_plan
 from app.agent.report import RunFacts, build_report, write_draft
 from app.agent.tools import research_tools
 from app.agent.worker import QuestionFindings, answer_now, build_question_agent
@@ -44,6 +44,25 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
     ctx.events.emit("plan_ready", questions=[{"id": q.id, "question": q.question} for q in result.questions],
                     notes=result.notes)
     return {"questions": result.questions, "plan_notes": result.notes, "round": 0}
+
+
+async def review(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
+    """Plan review (PRD §4.2): pause so the user can approve or edit the plan, then continue.
+
+    interrupt() saves the run at this point and ends the invocation; the run resumes here with the user's
+    decision (run_research(..., resume_value=...)). LangGraph reruns this node from the top on resume, so
+    nothing before interrupt() may have side effects. The edited plan goes through the same apply_limits()
+    as the model's plan: a person's edit can't exceed the depth's limits either.
+    """
+    if not state.get("review_plan") or not state.get("questions"):
+        return {}
+    decision = interrupt({"questions": [q.model_dump(mode="json") for q in state["questions"]]})
+    if not decision or decision.get("approve"):
+        return {}
+    edited = Plan(questions=[PlannedQuestion(**q) for q in decision["questions"]])
+    questions, notes = apply_limits(edited, DEPTH_LIMITS[state["depth"]])
+    return {"questions": {"replace": questions},
+            "plan_notes": [*state.get("plan_notes", []), "edited by the user", *notes]}
 
 
 def route_research(state: ResearchState) -> list[Send] | str:

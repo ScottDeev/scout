@@ -6,9 +6,9 @@ Order matters, so no event is lost or repeated:
 3. send the bus's in-memory history (events since the last save, if the run is live here);
 4. then live events. Everything is de-duplicated by seq, so overlaps between the three are harmless.
 
-The stream ends after the run's final run_status, or when the run stops in this process (the client then
-reconnects with Last-Event-ID and gets whatever was saved). A comment line every 15 s keeps proxies from
-closing an idle connection.
+The stream ends after the run's final run_status, when the run stops in this process, or when it is paused for
+plan review (nothing happens until the user decides). The client then reconnects with Last-Event-ID.
+A comment line every 15 s keeps proxies from closing an idle connection.
 """
 import asyncio
 import json
@@ -53,8 +53,8 @@ async def run_events(run_id: UUID, after: int, sessions: async_sessionmaker[Asyn
         if not bus.is_live(run_id):
             async with sessions() as s:
                 run = await s.get(Run, run_id)
-            if run is None or run.status in TERMINAL_STATUSES:
-                return                                   # finished (perhaps with no events, e.g. refused)
+            if run is None or run.status in (*TERMINAL_STATUSES, "awaiting_review"):
+                return                                   # finished (perhaps with no events), or paused for review
         while True:
             try:
                 event = await asyncio.wait_for(queue.get(), keepalive)

@@ -6,15 +6,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import schemas
 from app.api.stream import run_events
 from app.core.auth import current_user
+from app.core.config import DEPTH_LIMITS
 from app.db.models import ConflictRow, EvidenceRow, Question, ReportRow, Run, Source
 from app.db.session import transaction
 from app.repositories import runs as repo
+from app.repositories import usage
 from app.runner import queue
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
@@ -39,11 +41,21 @@ async def owned(run_id: UUID, user: User, s: DB) -> Run:
 Owned = Annotated[Run, Depends(owned)]
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.Created)
+@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.Created,
+             responses={429: {"description": "a quota is used up"}})
 async def create(body: schemas.CreateRun, request: Request, user: User):
-    """Queue a run and return at once; the runner picks it up (quotas arrive in step 3.5)."""
-    async with transaction(request.app.state.sessions) as s:
-        run = await repo.create_run(s, user, body.objective, body.depth, instructions=body.instructions)
+    """Queue a run and return at once; the runner picks it up. The quota check, its counters and the new run
+    are one transaction: a run is counted if and only if it was created."""
+    settings = request.app.state.settings
+    try:
+        async with transaction(request.app.state.sessions) as s:
+            await repo.ensure_user(s, user)
+            await usage.take_free_run(s, user, DEPTH_LIMITS[body.depth].searches, settings)
+            run = await repo.create_run(s, user, body.objective, body.depth, instructions=body.instructions,
+                                        review_plan=body.review_plan)
+    except usage.QuotaExceeded as exceeded:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            {"reason": exceeded.reason, "message": exceeded.message}) from None
     request.app.state.runner.wake()
     return schemas.Created(run_id=run.id, status=run.status)
 
@@ -113,6 +125,26 @@ async def report(run: Owned, s: DB):
     if row is None or row.markdown is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "report not ready")
     return schemas.ReportOut.model_validate(row, from_attributes=True)
+
+
+@router.post("/{run_id}/plan", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.CancelOut)
+async def review_plan(body: schemas.PlanDecision, request: Request, run: Owned):
+    """Approve or edit a plan paused for review. The run goes back in the queue and resumes from its
+    checkpoint with this decision; the decision stays on the run as the record of what the user chose."""
+    if not body.approve and not body.questions:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "approve the plan or send edited questions")
+    limit = DEPTH_LIMITS[run.depth].questions
+    if body.questions and len(body.questions) > limit:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"a {run.depth} run has at most {limit} questions")
+    async with transaction(request.app.state.sessions) as s:
+        queued = (await s.execute(
+            update(Run).where(Run.id == run.id, Run.status == "awaiting_review")
+            .values(status="queued", review_decision=body.model_dump(mode="json", exclude_none=True))
+            .returning(Run.id))).first()
+    if queued is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"run is {run.status}, not waiting for review")
+    request.app.state.runner.wake()
+    return schemas.CancelOut(status="queued")
 
 
 @router.post("/{run_id}/cancel", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.CancelOut)

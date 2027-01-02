@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.api import health, runs
+from app.api import health, runs, usage
 from app.core.auth import check_auth_config
 from app.core.config import get_settings
 from app.db.migrate import migrate
@@ -48,6 +48,7 @@ def create_app(*, engine_factory: Callable[[], AsyncEngine] = make_engine,
                        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"], allow_credentials=False)
     app.include_router(health.router)
     app.include_router(runs.router)
+    app.include_router(usage.router)
     return app
 
 

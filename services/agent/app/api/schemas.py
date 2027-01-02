@@ -12,6 +12,7 @@ class CreateRun(BaseModel):
     objective: str = Field(min_length=10, max_length=500)
     depth: Depth = "quick"
     instructions: str | None = Field(default=None, max_length=1000)
+    review_plan: bool = False             # pause after planning so the user can approve or edit the plan
 
     @field_validator("objective", "instructions")
     @classmethod
@@ -102,3 +103,29 @@ class ReportOut(BaseModel):
 
 class CancelOut(BaseModel):
     status: str
+
+
+class EditedQuestion(BaseModel):
+    question: str = Field(min_length=10, max_length=300)
+    why: str = Field(default="", max_length=300)
+    queries: list[str] = Field(min_length=1, max_length=2)
+    expected_evidence: str = Field(default="", max_length=300)
+
+
+class PlanDecision(BaseModel):
+    """Approve the plan as it is, or replace it with an edited list of questions."""
+    approve: bool = False
+    questions: list[EditedQuestion] | None = Field(default=None, min_length=1)
+
+
+class Usage(BaseModel):
+    runs_today: int
+    runs_per_day: int
+    remaining: int
+    resets_at: datetime
+
+
+class Capacity(BaseModel):
+    free_runs_left_today: int
+    search_credits_left: int
+    awake: bool = True

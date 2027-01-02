@@ -90,6 +90,7 @@ class Run(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="queued")
     stage: Mapped[str | None] = mapped_column(Text)                        # the graph node running now
     plan: Mapped[dict[str, Any] | None] = mapped_column(JSONB)          # the model's plan and code's notes
+    review_decision: Mapped[dict[str, Any] | None] = mapped_column(JSONB)   # what the user approved or edited
     review_plan: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sql("false"))
     limits: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)  # the depth limits, frozen at creation
     usage: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=sql("'{}'::jsonb"))

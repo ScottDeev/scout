@@ -14,8 +14,15 @@ from app.agent.report import Quality
 from app.core.config import Depth
 
 
-def merge_questions(left: list[ResearchQuestion], right: list[ResearchQuestion]) -> list[ResearchQuestion]:
-    """Reducer: parallel agents each return their own question; merge by id, keeping plan order."""
+def merge_questions(left: list[ResearchQuestion],
+                    right: list[ResearchQuestion] | dict[str, list[ResearchQuestion]]) -> list[ResearchQuestion]:
+    """Reducer: parallel agents each return their own question; merge by id, keeping plan order.
+
+    {"replace": [...]} replaces the list instead: a plan the user edited in review (questions may be removed).
+    A plain dict, so it survives being saved in a checkpoint exactly as it is.
+    """
+    if isinstance(right, dict):
+        return list(right["replace"])
     merged = {q.id: q for q in left}
     for question in right:
         merged[question.id] = question
@@ -46,6 +53,7 @@ class ResearchState(TypedDict, total=False):
     objective: str
     instructions: str | None
     depth: Depth
+    review_plan: bool                                            # pause after planning for the user to review
     questions: Annotated[list[ResearchQuestion], merge_questions]
     plan_notes: list[str]
     round: int

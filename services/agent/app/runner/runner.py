@@ -148,7 +148,8 @@ class Runner:
                     if resume:
                         await persister.load(ctx)
                     await run_research(run.objective, run.depth, ctx, run_id=str(run.id),
-                                       instructions=run.instructions, checkpointer=saver, resume=resume)
+                                       instructions=run.instructions, checkpointer=saver, resume=resume,
+                                       review_plan=run.review_plan, resume_value=run.review_decision)
             finally:
                 heartbeat.cancel()
         except asyncio.CancelledError:

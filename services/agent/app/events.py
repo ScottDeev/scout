@@ -11,7 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 EventType = Literal[
-    "run_status", "node_started", "node_finished", "plan_ready", "round_started",
+    "run_status", "node_started", "node_finished", "plan_ready", "plan_review_requested", "round_started",
     "tool_call_started", "tool_call_finished", "source_added", "source_failed", "evidence_added",
     "assessment", "conflict_found", "model_call", "model_fallback",
     "report_started", "report_delta", "report_ready", "quality", "error",

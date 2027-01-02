@@ -31,9 +31,16 @@ class Settings(BaseSettings):
 
     # API (TECH_SPEC §10-11). AUTH_MODE=dev accepts "dev:<user>" tokens, for local work and tests only.
     auth_mode: Literal["dev", "clerk"] = "dev"
+    clerk_issuer: str | None = None                   # e.g. https://your-app.clerk.accounts.dev (Frontend API URL)
+    clerk_authorized_parties: list[str] = ["http://localhost:3000"]   # the frontend origins allowed to use tokens
     cors_origins: list[str] = ["http://localhost:3000"]
     migrate_on_start: bool = True
     sse_keepalive_seconds: float = 15.0
+
+    # Quotas (TECH_SPEC §11.2), counted per UTC day. Own-key runs don't count.
+    free_runs_per_user_per_day: int = 2
+    free_runs_global_per_day: int = 8
+    search_credits_per_month: int = 1000               # Tavily's free plan
 
     # Runner (TECH_SPEC §8)
     max_concurrent_runs: int = 1          # 512 MB of memory and free-tier rate limits

@@ -34,16 +34,18 @@ from app.db.models import (
 )
 from app.db.session import transaction
 from app.graph.context import ResearchContext
+from app.repositories.usage import add_search_credits
 from app.tools.urls import canonicalize
 
-STATUS_FOR_NODE = {"plan": "planning", "research": "researching", "assess": "assessing", "write": "writing",
-                   "verify": "verifying"}
+STATUS_FOR_NODE = {"plan": "planning", "review": "planning", "research": "researching", "assess": "assessing",
+                   "write": "writing", "verify": "verifying"}
 
 
 class RunPersister:
-    def __init__(self, sessions: async_sessionmaker[AsyncSession], run_id: UUID):
+    def __init__(self, sessions: async_sessionmaker[AsyncSession], run_id: UUID, *, counts_searches: bool = True):
         self.sessions = sessions
         self.run_id = run_id
+        self.counts_searches = counts_searches        # False when the run brings its own Tavily key
         self._lock = asyncio.Lock()
         self._events = 0                      # how many of ctx.events.events are saved
         self._evidence: set[str] = set()
@@ -64,8 +66,12 @@ class RunPersister:
         async with self._lock, transaction(self.sessions) as s:
             if node == "plan" and ctx.store.plan is not None and not self._plan:
                 await self._save_plan(s, ctx.store.plan)
-            if update_.get("questions"):
-                for q in update_["questions"]:
+            questions = update_.get("questions")
+            if isinstance(questions, dict):           # the user edited the plan: it replaces the old questions
+                await s.execute(delete(Question).where(Question.run_id == self.run_id))
+                await self._insert_questions(s, questions["replace"])
+            elif questions:
+                for q in questions:
                     await s.execute(update(Question).where(Question.run_id == self.run_id, Question.id == q.id)
                                     .values(status=q.status))
             await self._save_sources(s, ctx)
@@ -81,11 +87,24 @@ class RunPersister:
             await self._save_events(s, ctx)
 
     async def finish(self, ctx: ResearchContext, status: str, error: dict[str, Any] | None = None) -> None:
-        """The run ended (or stopped): save the last events and the final status."""
+        """The run ended (or stopped): save the last events and the final status, and count the searches it
+        made in this process against the month's free credits."""
         async with self._lock, transaction(self.sessions) as s:
             await self._save_events(s, ctx)
+            if self.counts_searches:
+                await add_search_credits(s, searches_made(ctx))
             await s.execute(update(Run).where(Run.id == self.run_id).values(
                 status=status, stage=None, error=error, finished_at=datetime.now(UTC), lease_until=None))
+
+    async def pause(self, ctx: ResearchContext) -> None:
+        """Paused for plan review: the run waits for the user, not for a runner, so it holds no lease."""
+        async with self._lock, transaction(self.sessions) as s:
+            await self._save_events(s, ctx)
+            if self.counts_searches:
+                await add_search_credits(s, searches_made(ctx))
+            await s.execute(update(Run).where(Run.id == self.run_id).values(
+                status="awaiting_review", stage="review", lease_until=None))
+        self._stage = None
 
     async def flush_events(self, ctx: ResearchContext) -> None:
         async with self._lock, transaction(self.sessions) as s:
@@ -134,12 +153,15 @@ class RunPersister:
     async def _save_plan(self, s: AsyncSession, plan: PlanResult) -> None:
         await s.execute(update(Run).where(Run.id == self.run_id).values(
             plan=plan.model_dump(mode="json", exclude={"questions"})))
-        for position, q in enumerate(plan.questions, start=1):
+        await self._insert_questions(s, plan.questions)
+        self._plan = True
+
+    async def _insert_questions(self, s: AsyncSession, questions: list[ResearchQuestion]) -> None:
+        for position, q in enumerate(questions, start=1):
             await s.execute(insert(Question).values(
                 run_id=self.run_id, id=q.id, position=position, text=q.question, rationale=q.why,
                 queries=q.queries, expected_evidence=q.expected_evidence, status=q.status,
             ).on_conflict_do_nothing())
-        self._plan = True
 
     async def _save_sources(self, s: AsyncSession, ctx: ResearchContext) -> None:
         new = {url: page for url, page in ctx.log.pages.items() if url not in self._sources}
@@ -193,6 +215,12 @@ class RunPersister:
             {"run_id": self.run_id, "seq": e.seq, "type": e.type, "payload": e.model_dump(mode="json")["payload"],
              "created_at": e.ts} for e in new]).on_conflict_do_nothing())
         self._events += len(new)
+
+
+def searches_made(ctx: ResearchContext) -> int:
+    """Tavily calls this process made for the run (refused searches cost nothing)."""
+    return sum(1 for e in ctx.events.events if e.type == "tool_call_finished" and e.payload.get("tool") == "web_search"
+               and not str(e.payload.get("outcome", "")).startswith("refused"))
 
 
 def _domain(url: str) -> str:
