@@ -18,6 +18,7 @@ from app.agent.report import RunFacts, build_report, write_draft
 from app.agent.tools import research_tools
 from app.agent.worker import QuestionFindings, answer_now, build_question_agent
 from app.core.config import DEPTH_LIMITS
+from app.core.redact import error_text
 from app.graph.context import ResearchContext
 from app.graph.prompts import WORKER_FOLLOW_UP, WORKER_TASK
 from app.graph.state import QuestionTask, ResearchState, WorkerRun
@@ -38,7 +39,7 @@ async def plan(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict:
                                     config=ctx.config()),
             ctx.planner, ctx.fallbacks.get("planner"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except PlanError as error:
-        ctx.events.emit("error", where="plan", message=str(error)[:300])
+        ctx.events.emit("error", where="plan", message=error_text(error))
         return {"errors": [f"plan: {error}"], "round": 0}
     ctx.store.plan = result
     ctx.events.emit("plan_ready", questions=[{"id": q.id, "question": q.question} for q in result.questions],
@@ -116,7 +117,7 @@ async def assess(state: ResearchState, runtime: Runtime[ResearchContext]) -> dic
                                           gaps, max_follow_ups, config=ctx.config(), tried=tried),
             ctx.assessor, ctx.fallbacks.get("assessor"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - a failed check ends research; it doesn't fail the run
-        message = f"assess round {round_}: {type(error).__name__}: {str(error)[:200]}"
+        message = f"assess round {round_}: {error_text(error, 200)}"
         ctx.events.emit("error", where="assess", message=message)
         return {"follow_ups": [], "errors": [message]}
     follow_ups = []
@@ -187,7 +188,7 @@ async def research(task: QuestionTask, runtime: Runtime[ResearchContext]) -> dic
                 evidence=len(evidence), verified=verified, gaps=findings.gaps if findings else [],
                 forced_answer=forced, error=None if findings else "no structured answer, even when forced"))
         except Exception as error:  # noqa: BLE001 - one failing branch must not fail the run
-            run = run.model_copy(update={"error": f"{type(error).__name__}: {str(error)[:300]}"})
+            run = run.model_copy(update={"error": error_text(error)})
     run = run.model_copy(update=dict(searches=budget.searches_used, pages=budget.pages_used,
                                      budget_refusals=len(budget.refused),
                                      seconds=round(time.monotonic() - started, 1)))
@@ -221,7 +222,7 @@ async def write(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict
                                       on_text=lambda text: ctx.events.emit("report_delta", text=text)),
             ctx.writer, ctx.fallbacks.get("writer"), breakers=ctx.breakers, delay=ctx.retry_delay)
     except Exception as error:  # noqa: BLE001 - research results are kept even if the report fails
-        message = f"write: {type(error).__name__}: {str(error)[:200]}"
+        message = f"write: {error_text(error, 200)}"
         ctx.events.emit("error", where="write", message=message)
         return {"errors": [message]}
     return {}

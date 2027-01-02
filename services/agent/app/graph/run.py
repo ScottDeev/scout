@@ -8,6 +8,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 
 from app.core.config import Depth
+from app.core.redact import error_text
 from app.graph.build import build_graph
 from app.graph.context import ResearchContext
 from app.graph.state import ResearchState
@@ -40,7 +41,7 @@ async def run_research(objective: str, depth: Depth, ctx: ResearchContext, *, ru
     try:
         state = await graph.ainvoke(inputs, context=ctx, config=config)
     except Exception as error:
-        message = f"{type(error).__name__}: {str(error)[:300]}"
+        message = error_text(error)
         ctx.events.emit("run_status", status="failed", seconds=round(time.monotonic() - started, 1), error=message)
         if ctx.persist is not None:
             await ctx.persist.finish(ctx, "failed", {"reason": "exception", "message": message})

@@ -10,6 +10,7 @@ Two deliberate differences from LangGraph's own helper, AsyncPostgresSaver.from_
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -20,6 +21,7 @@ from sqlalchemy.engine import make_url
 from app.agent.assess import Assessment, AssessResult, Conflict, ConflictClaim, FollowUp, QuestionCoverage
 from app.agent.plan import ResearchQuestion
 from app.agent.report import Issue, Quality
+from app.core.redact import error_text
 from app.graph.state import WorkerRun
 
 STATE_TYPES = (ResearchQuestion, WorkerRun, FollowUp, Conflict, AssessResult, Assessment, QuestionCoverage,
@@ -40,8 +42,18 @@ def ours(name, type_, parent_names) -> bool:
     return True
 
 
+class RedactingSerializer(JsonPlusSerializer):
+    """LangGraph saves a failed step's exception (an `__error__` write). Save it as redacted text instead: a
+    provider error can contain the key it was called with (TECH_SPEC §11.3)."""
+
+    def dumps_typed(self, obj: Any) -> tuple[str, bytes]:
+        if isinstance(obj, BaseException):
+            obj = RuntimeError(error_text(obj, 1000))
+        return super().dumps_typed(obj)
+
+
 def serializer() -> JsonPlusSerializer:
-    return JsonPlusSerializer(allowed_msgpack_modules=ALLOWED)
+    return RedactingSerializer(allowed_msgpack_modules=ALLOWED)
 
 
 def libpq_url(url: str) -> str:

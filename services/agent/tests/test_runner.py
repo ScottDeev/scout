@@ -32,7 +32,7 @@ class HangingSearch(FixtureSearch):
         await asyncio.sleep(3600)
 
 
-def hanging_context(run):
+def hanging_context(run, own=None):
     ctx = full_context()
     ctx.search = HangingSearch()
     return ctx
@@ -55,7 +55,7 @@ async def wait_for(sessions, run_id, wanted, timeout=10.0):
             await asyncio.sleep(0.02)
 
 
-def runner(sessions, make_context=lambda run: full_context(), **kwargs):
+def runner(sessions, make_context=lambda run, own=None: full_context(), **kwargs):
     return Runner(sessions, URL, make_context, **{"heartbeat_seconds": 30, **kwargs})
 
 
@@ -131,7 +131,7 @@ async def test_runs_wait_their_turn_one_at_a_time(engine):  # noqa: F811
     sessions = make_sessions(engine)
     ids = [await new_run(sessions) for _ in range(2)]
     seen = []
-    r = runner(sessions, make_context=lambda run: (seen.append(len(r.running)), full_context())[1])
+    r = runner(sessions, make_context=lambda run, own=None: (seen.append(len(r.running)), full_context())[1])
     r.start()
     try:
         for run_id in ids:
@@ -154,7 +154,7 @@ async def test_a_run_left_by_a_dead_process_is_resumed_from_its_checkpoint(engin
         await s.execute(update(Run).where(Run.id == run_id).values(
             attempts=1, lease_until=text("now() - interval '1 second'")))
 
-    def new_process(run):                                       # planner and agents would fail if called
+    def new_process(run, own=None):                                       # planner and agents would fail if called
         ctx = context(RoutedChatModel(scripts={}), planner=ScriptedChatModel(replies=[]))
         ctx.writer = ScriptedChatModel(replies=[report_reply("q1-e1", "q2-e1")])
         made.append(ctx)
@@ -250,7 +250,7 @@ async def test_runs_that_must_not_start_again_are_failed_with_a_reason(engine, s
     async with transaction(sessions) as s:
         await s.execute(text(setup), {"id": run_id})
     called = []
-    r = runner(sessions, make_context=lambda run: called.append(run) or full_context())
+    r = runner(sessions, make_context=lambda run, own=None: called.append(run) or full_context())
     r.start()
     try:
         await wait_for(sessions, run_id, {"failed"})

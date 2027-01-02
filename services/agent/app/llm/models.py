@@ -4,6 +4,7 @@ from functools import lru_cache
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from langchain_core.rate_limiters import InMemoryRateLimiter
+from pydantic import SecretStr
 
 from app.core.config import Settings, get_settings
 from app.llm.policy import FALLBACK_MODELS, FREE_LIMITS, FREE_MODELS, SAFETY_MARGIN, Role
@@ -63,3 +64,18 @@ def fallback_model(role: Role, settings: Settings | None = None) -> BaseChatMode
         return chat_model(role, settings, model=FALLBACK_MODELS[role])
     except MissingKey:
         return None
+
+
+OWN_KEY_ARG = {"google_genai": "google_api_key", "openai": "api_key", "anthropic": "api_key", "groq": "api_key"}
+
+
+def own_model(provider: str, model: str, key: SecretStr, **kwargs) -> BaseChatModel:
+    """A model on the user's own key (TECH_SPEC §11.3). No shared rate limiter: the limits are the user's.
+
+    The key goes straight into the client object, which lives only in this run's context: never in graph
+    state, checkpoints, events or traces.
+    """
+    if provider not in OWN_KEY_ARG:
+        raise ValueError(f"unsupported provider {provider}")
+    return init_chat_model(f"{provider}:{model}", timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES,
+                           **{OWN_KEY_ARG[provider]: key.get_secret_value()}, **kwargs)

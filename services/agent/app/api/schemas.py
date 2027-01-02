@@ -7,12 +7,17 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import Depth
 
+MODEL_ID = r"^[A-Za-z0-9._:/\-]{1,80}$"
+
 
 class CreateRun(BaseModel):
     objective: str = Field(min_length=10, max_length=500)
     depth: Depth = "quick"
     instructions: str | None = Field(default=None, max_length=1000)
     review_plan: bool = False             # pause after planning so the user can approve or edit the plan
+    # Own-key runs only: other models than the provider's defaults (app/llm/policy.py OWN_KEY_MODELS).
+    strong_model: str | None = Field(default=None, pattern=MODEL_ID)
+    cheap_model: str | None = Field(default=None, pattern=MODEL_ID)
 
     @field_validator("objective", "instructions")
     @classmethod
@@ -31,6 +36,7 @@ class RunSummary(BaseModel):
     depth: str
     mode: str
     status: str
+    models: dict[str, Any] | None = None  # own-key runs: provider and models (never the key)
     created_at: datetime
     finished_at: datetime | None
 

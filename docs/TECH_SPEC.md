@@ -389,7 +389,9 @@ Every event has `seq`, `type`, `ts` and a `payload`. Types:
 
 🟡 **Built (2027-01-02), step 3.4:** `app/main.py` (`create_app`: auth check, migrations, runner start and stop in the lifespan; CORS for the frontend origin), `app/api/runs.py`, `app/api/health.py`, `app/api/schemas.py` (the contract), `app/api/stream.py` (SSE), `app/runner/bus.py` (in-process bus), `app/runner/contexts.py` (the live context: free-tier models, Tavily, the guarded readers; HTTP clients closed after each run), `app/core/auth.py` (see §11.1). Built: create (202), list (newest first, `?before=` pages), detail (questions, counts, `has_report`), events (SSE), sources (no page text), evidence and conflicts, report (404 until verified), cancel (202 `cancelling`/`cancelled`, 409 if already finished), health (never touches the database). `tests/test_api.py`: 14 tests.
 
-🟡 **Built (2027-01-02), step 3.5:** `POST /api/runs` takes the daily quota in the same transaction that creates the run (429 with `{reason, message}`: `user_daily`, `global_daily` or `search_credits`). `POST /{id}/plan` (202; 422 if it neither approves nor edits, or has too many questions; 409 unless the run is `awaiting_review`). `GET /api/me/usage`, `GET /api/capacity` (public). The event stream now also ends when a run is paused for review; the client reconnects after sending its decision. Not yet (step 3.6): `/resume`, own-key headers.
+🟡 **Built (2027-01-02), step 3.5:** `POST /api/runs` takes the daily quota in the same transaction that creates the run (429 with `{reason, message}`: `user_daily`, `global_daily` or `search_credits`). `POST /{id}/plan` (202; 422 if it neither approves nor edits, or has too many questions; 409 unless the run is `awaiting_review`). `GET /api/me/usage`, `GET /api/capacity` (public). The event stream now also ends when a run is paused for review; the client reconnects after sending its decision. 
+
+🟡 **Built (2027-01-02), step 3.6:** the own-key headers on create, `/plan` and the new `POST /{id}/resume` (409 unless the run failed with `key_required_to_resume`; the key is checked again). Create with a key: one tiny check call first (400 with `{reason, message}`: `key_rejected`, `model_unavailable`, `key_limited`, `key_check_failed`), no free quota taken, search credits still checked unless `X-Tavily-Key` is sent. Without a key, `depth: deep` is 403 `deep_needs_own_key`. Optional `strong_model`/`cheap_model` in the body. Runs show `mode` and `models` (provider and model names, never the key).
 
 
 | Method | Path | Purpose |
@@ -414,7 +416,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 
 ## 11. Auth, Quotas and Own Keys 🟡
 
-🟡 **Built (2027-01-02), step 3.5:** sign-in and quotas (§11.1, §11.2) and plan review (PRD §4.2). Own keys (§11.3) are step 3.6.
+🟡 **Built (2027-01-02):** step 3.5, sign-in and quotas (§11.1, §11.2) and plan review (PRD §4.2); step 3.6, own keys (§11.3).
 
 ### 11.1 Auth
 - The frontend uses Clerk's Next.js SDK and sends `Authorization: Bearer <session JWT>`.
@@ -439,6 +441,14 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
   - Langfuse (the callback never receives client settings);
   - logs (a redaction filter removes anything shaped like a key, as a second safety net).
 - **Tests:** after an own-key run, search every table, the event payloads, the checkpoint blobs and the captured logs for the key string. The test fails if it appears anywhere.
+- **As built (step 3.6):**
+  - `app/runner/keys.py`: `OwnKey` (provider, `SecretStr` key, strong and cheap model, optional Tavily key) and `KeyVault`, a dict in this process's memory. The API puts the key in **before the run is committed**, so the runner can never claim the run without it. The runner removes it in `finally` whenever the run stops (finished, failed, cancelled, paused, shutdown). Removal is by identity, so a key resent with a plan approval isn't removed by the paused task finishing a moment later.
+  - Providers: Gemini, OpenAI, Anthropic, Groq (`OWN_KEY_MODELS` in `app/llm/policy.py`: planner and writer on the strong model, agents on the cheap one). No fallback: falling back would spend Scout's free quota on the user's run. OpenAI's default IDs are unverified (its own pages disagreed on 2027-01-02).
+  - `app/llm/key_check.py`: one generation of a few tokens on the cheap model, not a model listing (listing can succeed where generating fails: EXPERIMENTS 008). Its messages never include the provider's error text.
+  - `app/core/redact.py`: registered keys are replaced exactly, key-shaped strings by pattern. It's applied to every event payload, every stored error text (`error_text()`), and every log record: a wrapped log-record factory, because logger filters don't apply to records from child loggers. Tracebacks are formatted and redacted there too.
+  - **What the key-leak test caught:** LangGraph saves a failed step's exception in `checkpoint_writes` (an `__error__` write). The research agent, called inside the research node, had inherited the run's checkpointer, so a provider error that echoed the key was saved there. Two fixes: the agent runs with `checkpointer=False` (it also stops saving every agent step and its page text: less storage on Neon's 0.5 GB), and the checkpoint serializer saves any exception as redacted text.
+  - `tests/test_own_keys.py`: 14 tests. The leak test uses a key with no known shape (so only exact redaction can catch it), a provider that echoes it in an error and an SDK that logs it, a plan review that sends it twice, then searches every table (hex too, for bytea), every API response, the SSE stream and the captured logs.
+  - Migration 4: `runs.models` (provider and model names).
 
 ---
 
@@ -569,7 +579,7 @@ Each phase ends with something that runs and has been measured.
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
 | **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: Mistral's free API turned out to be gone, so fallbacks are now per role (§5.1); each passed a one-call generation check, and Groq wrote a full report at the same cited recall as Gemini (EXPERIMENTS 008 addendum). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
-| **3. API, persistence, runner** 🟡 (3.1–3.5 built: schema, saving and resume, queue and runner, API and SSE, Clerk sign-in, quotas, plan review; own keys next) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
+| **3. API, persistence, runner** 🟡 (3.1–3.6 built: schema, saving and resume, queue and runner, API and SSE, Clerk sign-in, quotas, plan review, own keys and the key-leak test; waiting on the local check) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |
 | **5. Showcase pages** | Gallery export plus static replays, `/evals`, `/how-it-works`, public traces | A visitor sees the agent work in under 10 seconds without signing in |
 | **6. MCP** | FastMCP tools server, `TOOLS_TRANSPORT=mcp`, an eval showing the results match. Stretch: Scout as an MCP server. | Same eval scores in both modes |

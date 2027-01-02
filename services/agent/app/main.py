@@ -16,15 +16,19 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.api import health, runs, usage
 from app.core.auth import check_auth_config
 from app.core.config import get_settings
+from app.core.redact import install_log_redaction
 from app.db.migrate import migrate
 from app.db.session import make_engine, make_sessions
+from app.llm.key_check import check_own_key
 from app.runner.contexts import live_context
+from app.runner.keys import KeyVault
 from app.runner.runner import ContextFactory, Runner
 
 
 def create_app(*, engine_factory: Callable[[], AsyncEngine] = make_engine,
-               make_context: ContextFactory = live_context, **runner_options) -> FastAPI:
+               make_context: ContextFactory = live_context, check_key=check_own_key, **runner_options) -> FastAPI:
     settings = get_settings()
+    install_log_redaction()                        # before anything logs: keys never reach a log line
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -34,8 +38,10 @@ def create_app(*, engine_factory: Callable[[], AsyncEngine] = make_engine,
             await migrate(engine)
         app.state.settings = settings
         app.state.sessions = make_sessions(engine)
+        app.state.keys = KeyVault()                # own keys: this process's memory only
+        app.state.check_key = check_key
         app.state.runner = Runner(app.state.sessions, engine.url.render_as_string(hide_password=False),
-                                  make_context, **runner_options)
+                                  make_context, keys=app.state.keys, **runner_options)
         app.state.runner.start()
         try:
             yield
@@ -45,7 +51,8 @@ def create_app(*, engine_factory: Callable[[], AsyncEngine] = make_engine,
 
     app = FastAPI(title="Scout", version="0.1.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
-                       allow_headers=["Authorization", "Content-Type", "Last-Event-ID"], allow_credentials=False)
+                       allow_headers=["Authorization", "Content-Type", "Last-Event-ID", "X-Provider", "X-Provider-Key",
+                                      "X-Tavily-Key"], allow_credentials=False)
     app.include_router(health.router)
     app.include_router(runs.router)
     app.include_router(usage.router)

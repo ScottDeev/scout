@@ -15,11 +15,12 @@ async def ensure_user(session: AsyncSession, user_id: str) -> None:
 
 
 async def create_run(session: AsyncSession, owner_id: str, objective: str, depth: Depth, *,
-                     instructions: str | None = None, mode: str = "free", review_plan: bool = False) -> Run:
+                     instructions: str | None = None, mode: str = "free", review_plan: bool = False,
+                     models: dict[str, Any] | None = None) -> Run:
     """A queued run, with its depth limits frozen on the row (a later config change can't alter it)."""
     await ensure_user(session, owner_id)
     run = Run(owner_id=owner_id, objective=objective, depth=depth, instructions=instructions, mode=mode,
-              review_plan=review_plan, limits=DEPTH_LIMITS[depth].model_dump())
+              review_plan=review_plan, limits=DEPTH_LIMITS[depth].model_dump(), models=models)
     session.add(run)
     await session.flush()
     await session.refresh(run)

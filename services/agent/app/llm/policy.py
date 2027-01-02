@@ -61,3 +61,18 @@ def min_interval(model: str, tokens_per_call: int) -> float | None:
     by_requests = 60 / limits.rpm
     by_tokens = 60 * tokens_per_call / limits.tpm
     return round(max(by_requests, by_tokens) * SAFETY_MARGIN, 1)
+
+
+# ── Own keys (TECH_SPEC §5.1, §11.3) ─────────────────────────────────────────────────────────────────────────
+# The user's key, the user's models: planner and writer get the provider's strong model, the agents its cheap
+# one. A request may name other models; the key check at creation rejects a model the key can't use.
+OwnProvider = Literal["google_genai", "openai", "anthropic", "groq"]
+ROLE_TIER: dict[Role, Literal["strong", "cheap"]] = {
+    "planner": "strong", "writer": "strong", "worker": "cheap", "assessor": "cheap", "judge": "strong"}
+OWN_KEY_MODELS: dict[OwnProvider, dict[str, str]] = {
+    "google_genai": {"strong": "gemini-3.6-flash", "cheap": "gemini-3.5-flash-lite"},   # checked 2026-12-21
+    "anthropic": {"strong": "claude-sonnet-5-6", "cheap": "claude-haiku-5-5"},
+    "groq": {"strong": "openai/gpt-oss-120b", "cheap": "openai/gpt-oss-20b"},
+    # OpenAI's own pages disagreed on current IDs (2027-01-02); unverified until checked against GET /v1/models.
+    "openai": {"strong": "gpt-6.1-sol", "cheap": "gpt-6-luna"},
+}

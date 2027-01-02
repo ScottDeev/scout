@@ -68,6 +68,11 @@ def build_question_agent(model: BaseChatModel, tools: list[BaseTool], strategy: 
             ToolErrorMiddleware(on_error=tool_error_message),
         ],
         name="question_worker",
+        # No checkpoints of its own. Called inside the research node, it would otherwise inherit the run's
+        # checkpointer and save every step: page text (storage on a 0.5 GB free database) and, when a call
+        # fails, the exception text, which is where a provider echoing a key would leak it (TECH_SPEC §11.3).
+        # The research node is the unit of resume anyway.
+        checkpointer=False,
     )
 
 

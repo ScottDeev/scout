@@ -31,12 +31,18 @@ def resets_at(day: date) -> datetime:
     return datetime.combine(day + timedelta(days=1), time.min, tzinfo=UTC)
 
 
+async def check_search_credits(s: AsyncSession, searches_needed: int, settings: Settings,
+                               day: date | None = None) -> None:
+    """Own-key runs without their own Tavily key still search on Scout's monthly credits."""
+    if await search_credits_left(s, settings, day or today()) < searches_needed:
+        raise QuotaExceeded("search_credits", "Scout's free web searches for this month are used up. "
+                                              "Try again next month, or bring your own keys.")
+
+
 async def take_free_run(s: AsyncSession, user_id: str, searches_needed: int, settings: Settings,
                         day: date | None = None) -> None:
     day = day or today()
-    if await search_credits_left(s, settings, day) < searches_needed:
-        raise QuotaExceeded("search_credits", "Scout's free web searches for this month are used up. "
-                                              "Try again next month, or bring your own keys.")
+    await check_search_credits(s, searches_needed, settings, day)
     for user, limit, reason, message in (
         (None, settings.free_runs_global_per_day, "global_daily",
          "Scout's free runs for today are used up. Try again tomorrow, or bring your own key."),

@@ -10,6 +10,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from app.core.redact import redact_obj
+
 EventType = Literal[
     "run_status", "node_started", "node_finished", "plan_ready", "plan_review_requested", "round_started",
     "tool_call_started", "tool_call_finished", "source_added", "source_failed", "evidence_added",
@@ -36,7 +38,8 @@ class EventLog:
         self.listeners: list[Callable[[RunEvent], None]] = [listener] if listener else []
 
     def emit(self, type_: EventType, **payload: Any) -> RunEvent:
-        event = RunEvent(seq=self.start + len(self.events) + 1, type=type_, ts=datetime.now(UTC), payload=payload)
+        event = RunEvent(seq=self.start + len(self.events) + 1, type=type_, ts=datetime.now(UTC),
+                         payload=redact_obj(payload))    # no key in an event, ever (TECH_SPEC §11.3)
         self.events.append(event)
         for listener in self.listeners:
             listener(event)

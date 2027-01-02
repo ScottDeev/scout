@@ -25,8 +25,8 @@ OBJECTIVE = "Antibiotic sales without prescription in Ebomi State"
 
 
 @asynccontextmanager
-async def api(make_context=lambda run: full_context()):
-    app = create_app(engine_factory=lambda: make_engine(URL), make_context=make_context)
+async def api(make_context=lambda run, own=None: full_context(), **options):
+    app = create_app(engine_factory=lambda: make_engine(URL), make_context=make_context, **options)
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://scout") as client:

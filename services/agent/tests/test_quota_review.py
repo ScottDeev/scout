@@ -30,7 +30,7 @@ async def create(client, headers=ME, **body):
 
 # ── Quotas ───────────────────────────────────────────────────────────────────────────────────────────────────
 async def test_the_third_free_run_of_the_day_is_refused(engine):  # noqa: F811
-    async with api(make_context=lambda run: hanging_context()) as client:
+    async with api(make_context=hanging_context) as client:
         assert (await create(client)).status_code == 202
         assert (await create(client)).status_code == 202
         refused = await create(client)
@@ -42,7 +42,7 @@ async def test_the_third_free_run_of_the_day_is_refused(engine):  # noqa: F811
 
 
 async def test_the_daily_cap_across_all_users(engine):  # noqa: F811
-    async with api(make_context=lambda run: hanging_context()) as client:
+    async with api(make_context=hanging_context) as client:
         with_settings(client, free_runs_global_per_day=1)
         assert (await create(client)).status_code == 202
         refused = await create(client, headers=SOMEONE_ELSE)
@@ -51,7 +51,7 @@ async def test_the_daily_cap_across_all_users(engine):  # noqa: F811
 
 
 async def test_simultaneous_requests_cannot_overshoot_the_quota(engine):  # noqa: F811
-    async with api(make_context=lambda run: hanging_context()) as client:
+    async with api(make_context=hanging_context) as client:
         results = await asyncio.gather(*(create(client) for _ in range(6)))
         assert sorted(r.status_code for r in results) == [202, 202, 429, 429, 429, 429]
         async with client.app.state.sessions() as s:
@@ -61,7 +61,7 @@ async def test_simultaneous_requests_cannot_overshoot_the_quota(engine):  # noqa
 
 
 async def test_no_run_starts_when_the_months_searches_are_used_up(engine):  # noqa: F811
-    async with api(make_context=lambda run: hanging_context()) as client:
+    async with api(make_context=hanging_context) as client:
         with_settings(client, search_credits_per_month=7)          # a quick run may need 5
         async with client.app.state.sessions() as s, s.begin():
             await usage.add_search_credits(s, 3)
@@ -99,7 +99,7 @@ def edited_context():
 
 
 async def test_an_edited_plan_replaces_the_models_plan(engine):  # noqa: F811
-    async with api(make_context=lambda run: edited_context()) as client:
+    async with api(make_context=lambda run, own=None: edited_context()) as client:
         run_id = (await create(client, review_plan=True)).json()["run_id"]
         paused = await wait_status(client, run_id, {"awaiting_review"})
         keep = paused["questions"][0]

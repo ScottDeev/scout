@@ -15,9 +15,11 @@ from app.core.auth import current_user
 from app.core.config import DEPTH_LIMITS
 from app.db.models import ConflictRow, EvidenceRow, Question, ReportRow, Run, Source
 from app.db.session import transaction
+from app.llm.key_check import KeyRejected
 from app.repositories import runs as repo
 from app.repositories import usage
 from app.runner import queue
+from app.runner.keys import OwnKey
 
 router = APIRouter(prefix="/api/runs", tags=["runs"])
 
@@ -40,22 +42,86 @@ async def owned(run_id: UUID, user: User, s: DB) -> Run:
 
 Owned = Annotated[Run, Depends(owned)]
 
+PROVIDERS = ("google_genai", "openai", "anthropic", "groq")
+
+
+class KeyHeaders:
+    """The own-key headers (TECH_SPEC §11.3). Read per request, never stored; `Header` values aren't logged."""
+    def __init__(self, x_provider: Annotated[str | None, Header()] = None,
+                 x_provider_key: Annotated[str | None, Header()] = None,
+                 x_tavily_key: Annotated[str | None, Header()] = None):
+        self.provider, self.key, self.tavily = x_provider, x_provider_key, x_tavily_key
+
+    def own_key(self, strong: str | None = None, cheap: str | None = None) -> OwnKey | None:
+        if not self.key:
+            return None
+        if self.provider not in PROVIDERS:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                                f"X-Provider must be one of {', '.join(PROVIDERS)}")
+        if len(self.key) > 512 or (self.tavily and len(self.tavily) > 512):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "key too long")
+        return OwnKey.build(self.provider, self.key, strong, cheap, self.tavily)
+
+
+Keys = Annotated[KeyHeaders, Depends()]
+
+
+async def checked(request: Request, own: OwnKey) -> None:
+    try:
+        await request.app.state.check_key(own)
+    except KeyRejected as rejected:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, {"reason": rejected.reason,
+                                                          "message": rejected.message}) from None
+
+
+def key_for(run: Run, keys: KeyHeaders) -> OwnKey:
+    """The key resent for an own-key run (plan approval, resume): same provider and models as at creation."""
+    models = run.models or {}
+    if not keys.key:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, {"reason": "key_required",
+                                                          "message": "This run uses your own key. Enter it again."})
+    if keys.provider != models.get("provider"):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "X-Provider must match the run's provider")
+    return keys.own_key(models.get("strong"), models.get("cheap"))
+
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.Created,
              responses={429: {"description": "a quota is used up"}})
-async def create(body: schemas.CreateRun, request: Request, user: User):
+async def create(body: schemas.CreateRun, request: Request, user: User, keys: Keys):
     """Queue a run and return at once; the runner picks it up. The quota check, its counters and the new run
-    are one transaction: a run is counted if and only if it was created."""
+    are one transaction: a run is counted if and only if it was created.
+
+    With the own-key headers, the key is checked with one tiny call first, the free quotas don't apply (Scout's
+    search credits still do, unless X-Tavily-Key is sent), and the key goes to the in-memory vault only."""
     settings = request.app.state.settings
+    own = keys.own_key(body.strong_model, body.cheap_model)
+    if own is None and body.depth == "deep":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, {"reason": "deep_needs_own_key",
+                                                        "message": "Deep research needs your own key."})
+    if own is not None:
+        await checked(request, own)
+    searches = DEPTH_LIMITS[body.depth].searches
+    placed = None
     try:
         async with transaction(request.app.state.sessions) as s:
             await repo.ensure_user(s, user)
-            await usage.take_free_run(s, user, DEPTH_LIMITS[body.depth].searches, settings)
+            if own is None:
+                await usage.take_free_run(s, user, searches, settings)
+            elif own.tavily is None:
+                await usage.check_search_credits(s, searches, settings)
             run = await repo.create_run(s, user, body.objective, body.depth, instructions=body.instructions,
-                                        review_plan=body.review_plan)
+                                        review_plan=body.review_plan, mode="byok" if own else "free",
+                                        models=own.models() if own else None)
+            if own is not None:               # before the commit: a runner can't claim the run without its key
+                request.app.state.keys.put(run.id, own)
+                placed = run.id
     except usage.QuotaExceeded as exceeded:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             {"reason": exceeded.reason, "message": exceeded.message}) from None
+    except BaseException:
+        if placed is not None:                # the run was never created: forget the key
+            request.app.state.keys.drop(placed, own)
+        raise
     request.app.state.runner.wake()
     return schemas.Created(run_id=run.id, status=run.status)
 
@@ -128,7 +194,7 @@ async def report(run: Owned, s: DB):
 
 
 @router.post("/{run_id}/plan", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.CancelOut)
-async def review_plan(body: schemas.PlanDecision, request: Request, run: Owned):
+async def review_plan(body: schemas.PlanDecision, request: Request, run: Owned, keys: Keys):
     """Approve or edit a plan paused for review. The run goes back in the queue and resumes from its
     checkpoint with this decision; the decision stays on the run as the record of what the user chose."""
     if not body.approve and not body.questions:
@@ -136,13 +202,40 @@ async def review_plan(body: schemas.PlanDecision, request: Request, run: Owned):
     limit = DEPTH_LIMITS[run.depth].questions
     if body.questions and len(body.questions) > limit:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"a {run.depth} run has at most {limit} questions")
+    own = key_for(run, keys) if run.mode == "byok" else None
+    if own is not None:                          # in the vault before the run is queued, so the runner finds it
+        request.app.state.keys.put(run.id, own)
     async with transaction(request.app.state.sessions) as s:
         queued = (await s.execute(
             update(Run).where(Run.id == run.id, Run.status == "awaiting_review")
             .values(status="queued", review_decision=body.model_dump(mode="json", exclude_none=True))
             .returning(Run.id))).first()
     if queued is None:
+        if own is not None:
+            request.app.state.keys.drop(run.id, own)
         raise HTTPException(status.HTTP_409_CONFLICT, f"run is {run.status}, not waiting for review")
+    request.app.state.runner.wake()
+    return schemas.CancelOut(status="queued")
+
+
+@router.post("/{run_id}/resume", status_code=status.HTTP_202_ACCEPTED, response_model=schemas.CancelOut)
+async def resume(request: Request, run: Owned, keys: Keys):
+    """Resume an own-key run that stopped because its key was lost in a restart (`key_required_to_resume`).
+    It continues from its last checkpoint; the key is checked again first."""
+    if run.mode != "byok" or run.status != "failed" or (run.error or {}).get("reason") != "key_required_to_resume":
+        raise HTTPException(status.HTTP_409_CONFLICT, "only an own-key run stopped by a restart can be resumed")
+    own = key_for(run, keys)
+    await checked(request, own)
+    request.app.state.keys.put(run.id, own)
+    async with transaction(request.app.state.sessions) as s:
+        queued = (await s.execute(
+            update(Run).where(Run.id == run.id, Run.status == "failed",
+                              Run.error["reason"].astext == "key_required_to_resume")
+            .values(status="queued", error=None, finished_at=None, attempts=0)
+            .returning(Run.id))).first()
+    if queued is None:
+        request.app.state.keys.drop(run.id, own)
+        raise HTTPException(status.HTTP_409_CONFLICT, "run was already resumed")
     request.app.state.runner.wake()
     return schemas.CancelOut(status="queued")
 

@@ -27,18 +27,19 @@ from app.graph.context import ResearchContext
 from app.graph.run import run_research
 from app.runner import queue
 from app.runner.bus import EventBus
+from app.runner.keys import KeyVault, OwnKey
 from app.runner.persist import RunPersister
 
 log = logging.getLogger(__name__)
 
-ContextFactory = Callable[[Run], ResearchContext]
+ContextFactory = Callable[[Run, OwnKey | None], ResearchContext]
 
 
 class Runner:
     def __init__(self, sessions: async_sessionmaker[AsyncSession], database_url: str, make_context: ContextFactory,
                  *, max_concurrent: int | None = None, lease_seconds: float | None = None,
                  heartbeat_seconds: float | None = None, max_attempts: int | None = None,
-                 has_key: Callable[[UUID], bool] = lambda run_id: False, bus: EventBus | None = None):
+                 keys: KeyVault | None = None, bus: EventBus | None = None):
         settings = get_settings()
         self.sessions = sessions
         self.database_url = database_url
@@ -47,7 +48,7 @@ class Runner:
         self.lease_seconds = lease_seconds or settings.lease_seconds
         self.heartbeat_seconds = heartbeat_seconds or settings.heartbeat_seconds
         self.max_attempts = max_attempts or settings.max_attempts
-        self.has_key = has_key                       # own-key runs (step 3.5): is the key still in memory?
+        self.keys = keys if keys is not None else KeyVault()               # own keys, in memory only (TECH_SPEC §11.3)
         self.bus = bus or EventBus()                 # live events for SSE subscribers
         self._wake = asyncio.Event()
         self._tasks: dict[UUID, asyncio.Task] = {}
@@ -127,7 +128,9 @@ class Runner:
 
     # ── One run ──────────────────────────────────────────────────────────────────────────────────────────────
     async def _execute(self, run: Run) -> None:
-        persister = RunPersister(self.sessions, run.id)
+        own = self.keys.get(run.id)
+        # Searches on the user's own Tavily key don't use Scout's monthly credits.
+        persister = RunPersister(self.sessions, run.id, counts_searches=not (own and own.tavily))
         ctx: ResearchContext | None = None
         self.bus.open(run.id)
         try:
@@ -136,7 +139,7 @@ class Runner:
                 status, error = refusal
                 await persister.finish(ResearchContext(search=None, reader=None, worker=None), status, error)
                 return
-            ctx = self.make_context(run)
+            ctx = self.make_context(run, own)
             ctx.persist = persister
             ctx.events.listeners.append(lambda event: self.bus.publish(run.id, event.model_dump(mode="json")))
             heartbeat = asyncio.create_task(self._heartbeat(run.id), name=f"heartbeat-{run.id}")
@@ -162,6 +165,7 @@ class Runner:
         except Exception:                            # run_research has already recorded it as failed
             log.exception("run %s failed", run.id)
         finally:
+            self.keys.drop(run.id, own)              # ended, paused, failed or shutting down: forget the key
             self.bus.close(run.id)
             for close in ctx.closers if ctx is not None else ():
                 with contextlib.suppress(Exception):
@@ -173,7 +177,7 @@ class Runner:
             return "cancelled", {"reason": "cancelled_by_user"}
         if run.attempts > self.max_attempts:
             return "failed", {"reason": "too_many_attempts", "attempts": run.attempts - 1}
-        if run.mode == "byok" and not self.has_key(run.id):
+        if run.mode == "byok" and not self.keys.has(run.id):
             # The key was only ever in the memory of the process that died (TECH_SPEC §11.3).
             return "failed", {"reason": "key_required_to_resume"}
         return None
