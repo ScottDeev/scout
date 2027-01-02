@@ -48,3 +48,20 @@ def corpus_kind(topic: Topic) -> str:
 def load_topics() -> list[Topic]:
     lines = TOPICS_PATH.read_text(encoding="utf-8").splitlines()
     return [Topic.model_validate_json(line) for line in lines if line.strip()]
+
+
+def select(topics: list[Topic], ids: list[str], synthetic: bool = False, default: str = "real") -> list[Topic]:
+    """Topics for an eval command: named ids win; --synthetic means the 5 synthetic ones; else the default.
+
+    default is "real" (the 10 real topics) or "all". A flag, not a shell variable, so zsh's no-word-splitting
+    rule can't silently turn "the 5 synthetic topics" into "no topics given".
+    """
+    if ids:
+        unknown = sorted(set(ids) - {t.id for t in topics})
+        if unknown:
+            raise SystemExit(f"unknown topic id(s): {', '.join(unknown)}")
+        return [t for t in topics if t.id in ids]
+    if synthetic:
+        return [t for t in topics if t.kind != "real"]
+    return list(topics) if default == "all" else [t for t in topics if t.kind == "real"]
+

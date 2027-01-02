@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
 
+    # Postgres (TECH_SPEC §7). Local: docker compose (see .env.example). Production: Neon's pooled URL.
+    database_url: SecretStr | None = None
+    test_database_url: SecretStr | None = None    # wiped by tests/test_db.py: never real data
+
     # Page reading limits (TECH_SPEC §6.2)
     page_timeout_seconds: float = 10.0
     page_max_bytes: int = 2_000_000

@@ -1,0 +1,19 @@
+{
+  "topics": 1,
+  "citation_valid_rate": 1.0,
+  "key_findings_cited_rate": 1.0,
+  "evidence_used_rate": 1.0,
+  "cited_recall": 0.5,
+  "evidence_recall": 0.5,
+  "citations": 48,
+  "unresolved": 0,
+  "bare_numbers": 0,
+  "uncited_findings": 0,
+  "sections_missing": 0,
+  "writer_references": 0,
+  "mean_words": 986.0,
+  "flash_calls": 1,
+  "input_tokens": 1141,
+  "output_tokens": 4654,
+  "canary_leaks": 0
+}

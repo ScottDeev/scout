@@ -1,0 +1,24 @@
+# Local development only: Postgres for the API, the runner and the database tests.
+#   docker compose up -d        start it (data survives restarts in the "pgdata" volume)
+#   docker compose down         stop it        ·   docker compose down -v   stop it and delete the data
+# Production uses Neon instead; nothing here is deployed.
+services:
+  postgres:
+    image: postgres:17-alpine           # Neon runs Postgres 17 too
+    environment:
+      POSTGRES_USER: scout
+      POSTGRES_PASSWORD: scout          # local only, never exposed beyond this machine
+      POSTGRES_DB: scout
+    ports:
+      - "127.0.0.1:5433:5432"           # 5433, so it can't clash with a Postgres already on 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scout -d scout"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

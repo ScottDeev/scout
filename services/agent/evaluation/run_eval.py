@@ -24,10 +24,10 @@ from app.llm.models import chat_model, model_id
 from app.llm.policy import FREE_LIMITS, min_interval
 from app.observability.tracing import flush, tracing_config
 from app.tools.fixtures import TopicCorpus
-from evaluation.baselines import RunRecord, Writer, build_messages, gather_sources, run_b0
+from evaluation.baselines import TOP_K, RunRecord, Writer, build_messages, gather_sources, run_b0, wide_k
 from evaluation.metrics import summarize
 from evaluation.reports import CitedReport
-from evaluation.topics import Topic, corpus_kind, load_topics
+from evaluation.topics import Topic, corpus_kind, load_topics, select
 
 RESULTS_DIR = EVALUATION_DIR / "results"
 SYSTEM = "b0"
@@ -62,13 +62,15 @@ def daily_warning(model: str, calls: int) -> str | None:
 
 
 async def run_with_retries(topic: Topic, corpus: TopicCorpus, writer: Writer, model: str,
-                           waits: tuple[float, ...] = OVERLOAD_WAITS, session: str | None = None) -> RunRecord:
+                           waits: tuple[float, ...] = OVERLOAD_WAITS, session: str | None = None,
+                           wide: bool = False) -> RunRecord:
     """Retries only when the provider is overloaded. A rate limit stops at once: retrying spends quota."""
     for attempt in range(len(waits) + 1):
         try:
-            config = tracing_config(f"eval-{SYSTEM}", session_id=session, tags=["eval", SYSTEM, topic.kind],
+            system = system_name(wide)
+            config = tracing_config(f"eval-{system}", session_id=session, tags=["eval", system, topic.kind],
                                     metadata={"topic_id": topic.id, "model": model, "attempt": attempt + 1})
-            return await run_b0(topic, corpus, writer, model, config)
+            return await run_b0(topic, corpus, writer, model, config, wide=wide)
         except Exception as error:
             if is_rate_limit(error):
                 raise RateLimited(f"{topic.id}: rate limited ({type(error).__name__})") from error
@@ -87,9 +89,13 @@ def model_slug(model: str) -> str:
     return model.split(":", 1)[-1].replace("/", "-")
 
 
-def results_path(model: str, new: bool) -> Path:
+def system_name(wide: bool) -> str:
+    return "b0wide" if wide else SYSTEM
+
+
+def results_path(model: str, new: bool, wide: bool = False) -> Path:
     """Resume the latest results file for this system and model unless a new one is asked for."""
-    name = f"{SYSTEM}-{model_slug(model)}"
+    name = f"{system_name(wide)}-{model_slug(model)}"
     existing = sorted(RESULTS_DIR.glob(f"*-{name}.jsonl"))
     if existing and not new:
         return existing[-1]
@@ -117,10 +123,10 @@ def available(topics: list[Topic]) -> list[tuple[Topic, TopicCorpus]]:
     return pairs
 
 
-async def dry_run(pairs: list[tuple[Topic, TopicCorpus]], model: str) -> None:
+async def dry_run(pairs: list[tuple[Topic, TopicCorpus]], model: str, wide: bool = False) -> None:
     total = 0
     for topic, corpus in pairs:
-        sources = await gather_sources(corpus, topic.objective)
+        sources = await gather_sources(corpus, topic.objective, k=wide_k(topic) if wide else TOP_K)
         chars = sum(len(content) for _, content in build_messages(topic.objective, sources))
         total += chars
         print(f"{topic.id}: {len(sources)} sources · ~{chars // 4:,} input tokens")
@@ -132,7 +138,7 @@ async def dry_run(pairs: list[tuple[Topic, TopicCorpus]], model: str) -> None:
 
 async def run(pairs: list[tuple[Topic, TopicCorpus]], writer: Writer, path: Path,
               min_interval: float, limit: int | None, waits: tuple[float, ...] = OVERLOAD_WAITS,
-              model: str = model_id(ROLE)) -> int:
+              model: str = model_id(ROLE), wide: bool = False) -> int:
     """Runs the topics not yet scored. Returns how many calls were made."""
     done = latest_ok(load_records(path))
     todo = [(t, c) for t, c in pairs if t.id not in done]
@@ -147,7 +153,7 @@ async def run(pairs: list[tuple[Topic, TopicCorpus]], writer: Writer, path: Path
         last_call = time.monotonic()
         calls += 1
         try:
-            record = await run_with_retries(topic, corpus, writer, model, waits, session=path.stem)
+            record = await run_with_retries(topic, corpus, writer, model, waits, session=path.stem, wide=wide)
         except StopRun:
             raise
         except Exception as error:  # noqa: BLE001 - one topic failing must not lose the others
@@ -169,11 +175,11 @@ def format_scores(scores: dict) -> str:
     return " · ".join(parts)
 
 
-def write_summary(path: Path, model: str = model_id(ROLE)) -> dict:
+def write_summary(path: Path, model: str = model_id(ROLE), wide: bool = False) -> dict:
     records = list(latest_ok(load_records(path)).values())
     summary = summarize([r.scores for r in records])
     summary.update({
-        "system": SYSTEM, "model": model,
+        "system": system_name(wide), "model": model,
         "input_tokens": sum(r.usage.get("input_tokens", 0) for r in records),
         "output_tokens": sum(r.usage.get("output_tokens", 0) for r in records),
         "mean_latency_s": round(sum(r.latency_s for r in records) / len(records), 1) if records else None,
@@ -192,27 +198,30 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--new", action="store_true", help="start a new results file instead of resuming")
     parser.add_argument("--model", default=model_id(ROLE),
                         help=f"provider:model to write with (default: the writer, {model_id(ROLE)})")
+    parser.add_argument("--synthetic", action="store_true", help="the 5 synthetic topics")
+    parser.add_argument("--wide", action="store_true",
+                        help="B0-wide: one search, but as many pages as Scout may read at the topic's depth")
     args = parser.parse_args(argv)
 
-    topics = [t for t in load_topics() if not args.topics or t.id in args.topics]
+    topics = select(load_topics(), args.topics, args.synthetic, default="all")
     pairs = available(topics)
     if args.dry_run:
-        asyncio.run(dry_run(pairs, args.model))
+        asyncio.run(dry_run(pairs, args.model, args.wide))
         return 0
 
-    path = results_path(args.model, args.new)
+    path = results_path(args.model, args.new, args.wide)
     writer = chat_model(ROLE, model=args.model).with_structured_output(CitedReport, include_raw=True)
     print(f"Writing to {path.relative_to(EVALUATION_DIR.parent)}"
           + ("" if tracing_config("check") else " · Langfuse tracing off (no keys)"))
     try:
         interval = args.min_interval if args.min_interval is not None else pace(args.model)
-        calls = asyncio.run(run(pairs, writer, path, interval, args.limit, model=args.model))
+        calls = asyncio.run(run(pairs, writer, path, interval, args.limit, model=args.model, wide=args.wide))
     except StopRun as stop:
         print(f"\nStopped: {stop}. Rerun later; finished topics are kept and skipped.")
         calls = None
     finally:
         flush()
-    summary = write_summary(path, args.model)
+    summary = write_summary(path, args.model, args.wide)
     remaining = len(pairs) - summary["topics"]
     print(f"\n{'' if calls is None else f'{calls} model calls · '}{summary['topics']} topics scored"
           f" · {remaining} left")

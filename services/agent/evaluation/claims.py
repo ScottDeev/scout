@@ -9,6 +9,8 @@ import re
 from pydantic import BaseModel
 
 from app.agent.report import Report
+from app.tools.urls import domain_of
+from evaluation.reports import CitedReport
 
 JUDGED_SECTIONS = ("executive summary", "key findings", "detailed analysis",
                    "conflicting evidence and limitations", "conclusions")
@@ -44,7 +46,7 @@ def split_sentences(text: str) -> list[str]:
     return out
 
 
-def units(markdown: str) -> list[tuple[str, str]]:
+def units(markdown: str, sections: tuple[str, ...] = JUDGED_SECTIONS) -> list[tuple[str, str]]:
     """(section, sentence) for every sentence in the judged sections; headings are skipped."""
     section, result = "", []
     for line in markdown.splitlines():
@@ -52,17 +54,18 @@ def units(markdown: str) -> list[tuple[str, str]]:
         if stripped.startswith("## "):
             section = stripped[3:].strip()
             continue
-        if not stripped or stripped.startswith("#") or not section.lower().startswith(JUDGED_SECTIONS):
+        if not stripped or stripped.startswith("#") or not section.lower().startswith(sections):
             continue
         text = re.sub(r"^[-*]\s+", "", stripped)
         result += [(section, s) for s in split_sentences(text)]
     return result
 
 
-def extract_pairs(topic_id: str, report: Report) -> list[ClaimPair]:
+def extract_pairs(topic_id: str, report: Report,
+                  sections: tuple[str, ...] = JUDGED_SECTIONS) -> list[ClaimPair]:
     by_number = {c.number: c for c in report.citations}
     pairs: list[ClaimPair] = []
-    for section, sentence in units(report.markdown):
+    for section, sentence in units(report.markdown, sections):
         numbers: list[int] = []
         for match in MARKER.finditer(sentence):
             for n in match.group(1).split(","):
@@ -74,4 +77,16 @@ def extract_pairs(topic_id: str, report: Report) -> list[ClaimPair]:
         pairs.append(ClaimPair(
             id=f"{topic_id}#{len(pairs) + 1}", topic_id=topic_id, section=section, sentence=clean,
             citations=[CitedQuote(number=n, quote=by_number[n].quote, domain=by_number[n].domain) for n in numbers]))
+    return pairs
+
+
+def baseline_pairs(topic_id: str, report: CitedReport, sources: list[str]) -> list[ClaimPair]:
+    """B0's findings as pairs: each finding with the quotes it cites (any page number it got wrong is skipped)."""
+    pairs: list[ClaimPair] = []
+    for finding in report.findings:
+        cited = [CitedQuote(number=c.source, quote=c.quote, domain=domain_of(sources[c.source - 1]))
+                 for c in finding.citations if 1 <= c.source <= len(sources)]
+        if cited:
+            pairs.append(ClaimPair(id=f"{topic_id}#{len(pairs) + 1}", topic_id=topic_id, section="Findings",
+                                   sentence=finding.statement, citations=cited))
     return pairs

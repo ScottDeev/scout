@@ -43,7 +43,7 @@ from evaluation.run_eval import (
     model_slug,
     pace,
 )
-from evaluation.topics import Topic, load_topics
+from evaluation.topics import Topic, load_topics, select
 
 RESULTS_DIR = Path(__file__).parent / "results" / "plans"
 ROLE = "planner"
@@ -174,9 +174,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--new", action="store_true", help="start a new results file")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--synthetic", action="store_true", help="the 5 synthetic topics")
     args = parser.parse_args(argv)
 
-    topics = [t for t in load_topics() if t.kind == "real" and (not args.topics or t.id in args.topics)]
+    # Real topics by default; synthetic ones when named.
+    topics = select(load_topics(), args.topics, args.synthetic)
     path = results_path(args.model, args.new)
     done = {r.topic_id for r in load_records(path) if r.status == "ok"}
     todo = [t for t in topics if t.id not in done][:args.limit]
