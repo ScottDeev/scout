@@ -108,4 +108,13 @@ describe("replay timing", async () => {
     expect(replayDurationMs(live.events, 4)).toBeCloseTo(ms / 4);
     expect(Math.max(...live.events.map((_, i) => gapMs(live.events, i)))).toBeLessThanOrEqual(1400);
   });
+
+  it("stops every active step when a run is cancelled mid-step", () => {
+    let s = initialState("x", "quick");
+    s = reduce(s, ev(1, "run_status", { status: "running" }));
+    s = reduce(s, ev(2, "node_started", { node: "plan" }));
+    s = reduce(s, ev(3, "run_status", { status: "cancelled" }));
+    expect(s.status).toBe("cancelled");
+    expect(Object.values(s.nodes).some((n) => n.status === "active")).toBe(false);
+  });
 });

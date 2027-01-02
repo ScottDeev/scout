@@ -30,7 +30,7 @@ export function ActivityView({ state, source, final, controls }: {
       <motion.div {...rise(2)}>
         <Panel>
           <PanelHeader icon={<Workflow className="size-3.5" />} title="Agent graph" meta="LangGraph · checkpointed after every step" />
-          <AgentGraph state={state} className="px-2" />
+          <div className="scrollbar-thin overflow-x-auto"><AgentGraph state={state} className="min-w-[760px] px-2" /></div>
         </Panel>
       </motion.div>
 

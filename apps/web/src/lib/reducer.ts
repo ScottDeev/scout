@@ -136,9 +136,17 @@ export function reduce(state: RunState, event: RunEvent): RunState {
   switch (event.type) {
     case "run_status": {
       const status = str(p.status) as RunStatus;
+      const ended = ["completed", "failed", "cancelled"].includes(status);
+      // A run that ended mid-step (cancelled, failed) leaves nothing running: stop the pulses and the spinners.
+      const nodes = ended
+        ? Object.fromEntries(Object.entries(next.nodes).map(([k, n]) => [k, n.status === "active" ? { ...n, status: "waiting" as const, active: 0 } : n])) as RunState["nodes"]
+        : next.nodes;
+      const questions = ended ? next.questions.map((q) => (q.status === "running" ? { ...q, status: "pending" as const } : q)) : next.questions;
       return {
         ...next,
         status,
+        nodes,
+        questions,
         objective: str(p.objective, state.objective),
         depth: (str(p.depth, state.depth) as Depth),
         seconds: typeof p.seconds === "number" ? p.seconds : state.seconds,

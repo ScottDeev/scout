@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/#gallery", label: "Gallery" },
   { href: "/#engineering", label: "Engineering" },
+  { href: "/history", label: "My runs" },
 ];
 
 export function Logo() {
@@ -35,8 +36,11 @@ export function Nav() {
           <a href={SITE.repo} target="_blank" rel="noopener noreferrer" className="hidden rounded-lg px-3 py-1.5 text-[13px] text-mist-400 transition-colors hover:text-mist-100 sm:block">
             Source
           </a>
-          <Link href="/gallery/tb-ai-xray" className="rounded-lg bg-mist-100 px-3 py-1.5 text-[13px] font-medium text-ink-950 transition hover:bg-white">
+          <Link href="/gallery/tb-ai-xray" className="hidden rounded-lg px-3 py-1.5 text-[13px] text-mist-400 transition-colors hover:text-mist-100 sm:block">
             Watch a run
+          </Link>
+          <Link href="/runs/new" className="rounded-lg bg-mist-100 px-3 py-1.5 text-[13px] font-medium text-ink-950 transition hover:bg-white">
+            New research
           </Link>
         </div>
       </nav>

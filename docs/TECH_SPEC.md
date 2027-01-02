@@ -561,7 +561,14 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 - **Panels:** the agent graph (React Flow, with fixed node sizes and handle positions so it draws without measuring the DOM), question lanes, source feed, evidence board with conflict cards, budget gauges, trace table, and the report with citation hover cards, a quality strip, copy and download.
 - **Pages:** `/` (hero, a looping live replay, proof numbers, how it works, engineering, gallery) and `/gallery/[slug]` (statically prerendered).
 - **Gallery data** comes from real terminal runs via `services/agent/scripts/export_gallery.py`: events, report, citations and summary, with the source marked "live web" or "recorded pages". Two runs so far.
-- Not yet: the live routes, the API client, auth and the waking banner (4.2–4.3), `/evals` and `/how-it-works` (4.4).
+
+### 15.4 Live pages (step 4.2) ✅
+- **API client** (`src/lib/api.ts`): typed calls for every endpoint, one place that adds the bearer token, and `ApiError` carrying the backend's `reason` so pages show the real cause (quota, not found, server unreachable).
+- **Live events over fetch** (`src/lib/sse.ts`, `src/lib/use-live-run.ts`): EventSource can't send an `Authorization` header, so the stream is read with `fetch` and a small SSE parser. It reconnects with `Last-Event-ID`, backing off 1 s → 15 s; events are folded in 50 ms batches so a replayed backlog doesn't re-render hundreds of times. When the server closes the stream the hook checks the run: finished or paused for review, it stops; otherwise it reconnects.
+- **Routes:** `/runs/new` (objective with examples, depth with its limits, optional instructions, free runs left), `/runs/[id]` (the ActivityView, plus connection state, two-click cancel and notices for queued, failed, cancelled and paused runs), `/runs/[id]/report`, `/history` (paged with `next_before`).
+- **Sign-in for now:** a random dev id per browser, sent as `Bearer dev:<id>` (backend `AUTH_MODE=dev` only). Clerk replaces it in 4.3 behind the same `setTokenSource()`.
+- **Checked end to end** against the real API, runner and Postgres with scripted models: start, watch live, open the report, history, cancel mid-run, and an unknown run id.
+- Not yet: Clerk, own keys, the plan review UI and the waking banner (4.3); `/evals` and `/how-it-works` (4.4).
 
 ---
 
