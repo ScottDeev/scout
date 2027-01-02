@@ -3,7 +3,8 @@
     uv run -m app.db.migrate              # upgrade to the latest revision
     uv run -m app.db.migrate --check      # exit 1 if the database is behind
 
-At startup, the API calls migrate(). A Postgres advisory lock makes a second instance wait until the first has
+At startup, the API calls migrate(). It also creates LangGraph's checkpoint tables (LangGraph manages those
+itself). A Postgres advisory lock makes a second instance wait until the first has
 finished, instead of both trying to create the same tables.
 """
 import argparse
@@ -19,6 +20,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.db.checkpoints import setup_checkpoints
 from app.db.session import make_engine
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
@@ -41,13 +43,16 @@ def current(connection: Connection) -> str | None:
     return MigrationContext.configure(connection).get_current_revision()
 
 
-async def migrate(engine: AsyncEngine, revision: str = "head") -> str | None:
-    """Upgrade under an advisory lock. Returns the revision the database is at afterwards."""
+async def migrate(engine: AsyncEngine, revision: str = "head", checkpoints: bool = True) -> str | None:
+    """Upgrade under an advisory lock: Scout's tables, then LangGraph's checkpoint tables. Returns the revision
+    the database is at afterwards."""
     async with engine.connect() as conn:
         await conn.execute(text("SELECT pg_advisory_lock(:id)"), {"id": LOCK_ID})
         try:
             await conn.run_sync(lambda sync: command.upgrade(alembic_config(sync), revision))
             await conn.commit()
+            if checkpoints:
+                await setup_checkpoints(engine.url.render_as_string(hide_password=False))
             return await conn.run_sync(current)
         finally:
             await conn.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": LOCK_ID})

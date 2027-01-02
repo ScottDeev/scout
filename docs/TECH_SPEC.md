@@ -323,7 +323,15 @@ Model IDs live only in `app/llm/policy.py` (Playbook B). They're pinned versions
 
 ---
 
-## 8. Runner: Queue, Leases and Recovery ⏳
+## 8. Runner: Queue, Leases and Recovery 🟡
+
+🟡 **Saving and resuming built (2027-01-02), step 3.2** (the queue, leases and recovery loop are step 3.3):
+- **Checkpoints:** `app/db/checkpoints.py` opens `AsyncPostgresSaver` on its own psycopg connection with `prepare_threshold=None` (LangGraph's `from_conn_string` sets 0, which breaks behind Neon's pooler) and an **allow-list** of Scout's state types for loading (LangGraph's default imports any class a checkpoint names). One connection per run, closed afterwards. `migrate()` also creates LangGraph's tables, under the same advisory lock; Alembic's autogenerate is told to ignore them (otherwise it writes a migration that drops them).
+- **Saving a run:** `app/runner/persist.py` (`RunPersister`). The node wrapper calls it at the start of a node (status and stage) and **at the end of a node, before LangGraph checkpoints the step**: new sources (and their text), evidence, question statuses, conflicts, the plan, the draft, the report and events. So whatever a checkpoint refers to is already in Postgres. Saving is behind a lock (parallel branches) and idempotent (`ON CONFLICT DO NOTHING`).
+- **Resuming:** `RunPersister.load()` refills the in-memory store (plan, evidence, draft, report), continues event numbering after the last saved `seq`, and restores the run-wide search and page counts, so a restart can't spend the budget twice. Then `run_research(..., resume=True)` continues from the last checkpoint. Tested: a run killed at the start of `write` resumes, reruns neither the planner nor the agents, and writes the report from the reloaded evidence.
+- **Known limits:** per-round budget counters restart with the round; events from a research branch that was still running when the process died may already be saved, so replay can show that attempt and its rerun.
+- **Schema change (migration 2):** `runs.plan` (the model's plan and code's notes); `reports.draft` is JSON and the rest of the report row is filled by `verify`, so a crash between `write` and `verify` resumes without a second writer call.
+
 
 - **Enqueue:** `POST /runs` inserts a row with `status='queued'` and sets an `asyncio.Event` to wake the runner. **The runner never polls while idle**, so Neon can sleep.
 - **Claim:**
@@ -541,7 +549,7 @@ Each phase ends with something that runs and has been measured.
 | **0. Measure first** ✅ | Repo skeleton, `topics.jsonl` (15 topics), the fixture recorder, the **B0 baseline**, Langfuse connected, **free-tier limits checked in each console** | B0 scores recorded. The real limits are written in config. 🔄 Compose Postgres moved to Phase 3, where it is first needed. |
 | **1. Agent core (terminal)** ✅ | Models in state, `plan`, the research subgraph (fake tools first, then Tavily and the URL-guarded reader), `extract`, quote verification, `assess` loop, `write` with markers, `verify`, model router with fallback, the event emitter, CLI `uv run -m app.cli "<objective>" --depth standard` (🟡 built 2026-12-28: `app/cli.py`, live web or `--topic` replay, saves `runs/<time>-<slug>/` with report, events and summary, prints peak memory) | 3 topics finish end to end on free tiers. Peak memory measured (target under 400 MB). ✅ 3 runs (2 replays, 1 live), peak 169 MB ([EXPERIMENTS 008](EXPERIMENTS.md)). Open item: Mistral's free API turned out to be gone, so fallbacks are now per role (§5.1); each passed a one-call generation check, and Groq wrote a full report at the same cited recall as Gemini (EXPERIMENTS 008 addendum). |
 | **2. Evals** | Metrics, judge calibration, B0 vs B1 vs S, `EXPERIMENTS.md` | Scout's lead over the baseline is shown, or explained. Prompts tuned against the numbers. |
-| **3. API, persistence, runner** 🟡 (3.1 schema built) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
+| **3. API, persistence, runner** 🟡 (3.1 schema, 3.2 saving and resume built) | Schema and Alembic, `AsyncPostgresSaver`, the queue, leases and recovery, SSE, Clerk auth, quotas and capacity, cancel, plan review, own keys in memory, the key-leak test | Killing the process mid-run → the run resumes. The key-leak test passes. |
 | **4. The live UI** | Dashboard, new run, the activity view (graph, lanes, sources, evidence, conflicts, report stream, trace panel, gauges), the report page, replay, the waking banner | A full run looks good enough to record for the demo |
 | **5. Showcase pages** | Gallery export plus static replays, `/evals`, `/how-it-works`, public traces | A visitor sees the agent work in under 10 seconds without signing in |
 | **6. MCP** | FastMCP tools server, `TOOLS_TRANSPORT=mcp`, an eval showing the results match. Stretch: Scout as an MCP server. | Same eval scores in both modes |

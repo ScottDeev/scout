@@ -56,6 +56,7 @@ class ResearchContext:
     parallel: int = MAX_PARALLEL_WORKERS
     retry_delay: float = RETRY_DELAY                      # tests set 0
     budget: RunBudget | None = None
+    persist: Any = None                                   # a RunPersister (app/runner/persist.py) in the service
     rounds: dict[int, RoundBudget] = field(default_factory=dict)
     _slots: asyncio.Semaphore | None = None
     _model_events: ModelEvents | None = None

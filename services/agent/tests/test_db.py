@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
 from app.db import migrate as m
+from app.db.checkpoints import LANGGRAPH_TABLES, ours
 from app.db.models import Base
 from app.db.session import async_url, make_engine, make_sessions, transaction
 
@@ -68,21 +69,22 @@ async def add_run(session, owner="user_1", **extra):
 
 @needs_db
 async def test_migrations_create_every_table_and_match_the_models(engine):
-    assert set(Base.metadata.tables) <= await tables(engine)
+    assert set(Base.metadata.tables) | set(LANGGRAPH_TABLES) <= await tables(engine)
     assert await m.is_current(engine)
 
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
 
     async with engine.connect() as conn:
-        diff = await conn.run_sync(lambda c: compare_metadata(MigrationContext.configure(c), Base.metadata))
+        diff = await conn.run_sync(lambda c: compare_metadata(
+            MigrationContext.configure(c, opts={"include_name": ours}), Base.metadata))
     assert diff == [], f"models and migrations differ: run alembic revision --autogenerate ({diff})"
 
 
 @needs_db
 async def test_downgrade_removes_everything_and_upgrade_restores_it(engine):
     await m.downgrade(engine)
-    assert await tables(engine) <= {"alembic_version"}
+    assert await tables(engine) <= {"alembic_version", *LANGGRAPH_TABLES}   # LangGraph's own tables stay
     await m.migrate(engine)
     assert set(Base.metadata.tables) <= await tables(engine)
 
@@ -164,8 +166,7 @@ async def test_deleting_a_run_deletes_everything_it_produced(engine):
                              "verdict) VALUES (:r, 'q1-e1', 'q1', 0, 'c', 'u', 'q', 'verified')"), p)
         await s.execute(text("INSERT INTO conflicts (run_id, summary, evidence_ids) "
                              "VALUES (:r, 's', ARRAY['q1-e1'])"), p)
-        await s.execute(text("INSERT INTO reports (run_id, markdown, draft, citations, quality) "
-                             "VALUES (:r, 'm', 'd', '[]', '{}')"), p)
+        await s.execute(text("INSERT INTO reports (run_id, draft) VALUES (:r, '{\"text\": \"d\"}')"), p)
         await s.execute(text("INSERT INTO run_events (run_id, seq, type, payload) VALUES (:r, 1, 'x', '{}')"), p)
     async with transaction(sessions) as s:
         await s.execute(text("DELETE FROM runs WHERE id=:r"), p)

@@ -89,6 +89,7 @@ class Run(Base):
     mode: Mapped[str] = mapped_column(Text, nullable=False, server_default="free")
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="queued")
     stage: Mapped[str | None] = mapped_column(Text)                        # the graph node running now
+    plan: Mapped[dict[str, Any] | None] = mapped_column(JSONB)          # the model's plan and code's notes
     review_plan: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sql("false"))
     limits: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)  # the depth limits, frozen at creation
     usage: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=sql("'{}'::jsonb"))
@@ -172,12 +173,13 @@ class ConflictRow(Base):
 
 
 class ReportRow(Base):
+    """Written in two steps, so a crash between them can resume: `write` saves the draft, `verify` the rest."""
     __tablename__ = "reports"
     run_id: Mapped[UUID] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), primary_key=True)
-    markdown: Mapped[str] = mapped_column(Text, nullable=False)
-    draft: Mapped[str] = mapped_column(Text, nullable=False)              # the writer's text before code resolved it
-    citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
-    quality: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    draft: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)  # the writer's text, exactly as written
+    markdown: Mapped[str | None] = mapped_column(Text)                     # set by verify
+    citations: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    quality: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = created()
 
 

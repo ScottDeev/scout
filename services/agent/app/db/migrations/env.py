@@ -5,13 +5,13 @@ import asyncio
 from alembic import context
 from sqlalchemy.engine import Connection
 
+from app.db.checkpoints import ours
 from app.db.models import Base
 
 target_metadata = Base.metadata
-
-
 def run(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True,
+                      include_name=ours)
     with context.begin_transaction():
         context.run_migrations()
 
