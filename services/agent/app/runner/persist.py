@@ -85,7 +85,7 @@ class RunPersister:
         async with self._lock, transaction(self.sessions) as s:
             await self._save_events(s, ctx)
             await s.execute(update(Run).where(Run.id == self.run_id).values(
-                status=status, stage=None, error=error, finished_at=datetime.now(UTC)))
+                status=status, stage=None, error=error, finished_at=datetime.now(UTC), lease_until=None))
 
     async def flush_events(self, ctx: ResearchContext) -> None:
         async with self._lock, transaction(self.sessions) as s:

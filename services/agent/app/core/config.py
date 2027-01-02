@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     test_database_url: SecretStr | None = None    # wiped by tests/test_db.py: never real data
 
+    # Runner (TECH_SPEC §8)
+    max_concurrent_runs: int = 1          # 512 MB of memory and free-tier rate limits
+    lease_seconds: float = 120.0          # a claimed run is ours until then; renewed by the heartbeat
+    heartbeat_seconds: float = 30.0
+    max_attempts: int = 3                 # a run that keeps killing the process is failed, not retried forever
+
     # Page reading limits (TECH_SPEC §6.2)
     page_timeout_seconds: float = 10.0
     page_max_bytes: int = 2_000_000
