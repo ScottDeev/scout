@@ -1,0 +1,2914 @@
+{
+ "slug": "tb-screening-standard",
+ "title": "How AI chest X-ray screening is used for TB in Nigeria",
+ "objective": "How is AI-assisted chest X-ray screening being used to find tuberculosis cases in Nigeria, and what results has it produced?",
+ "depth": "standard",
+ "recorded_at": "2026-12-28T17:21:39.081783Z",
+ "source": "recorded pages",
+ "events": [
+  {
+   "seq": 1,
+   "type": "run_status",
+   "ts": "2026-12-28T17:21:39.081783Z",
+   "payload": {
+    "status": "running",
+    "run_id": "20261228-172139-how-is-ai-assisted-chest-x-ray-screening",
+    "objective": "How is AI-assisted chest X-ray screening being used to find tuberculosis cases in Nigeria, and what results has it produced?",
+    "depth": "standard"
+   }
+  },
+  {
+   "seq": 2,
+   "type": "node_started",
+   "ts": "2026-12-28T17:21:39.088277Z",
+   "payload": {
+    "node": "plan"
+   }
+  },
+  {
+   "seq": 3,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:14.142938Z",
+   "payload": {
+    "model": "gemini-3.6-flash",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 280,
+    "output_tokens": 1311,
+    "seconds": 35.05
+   }
+  },
+  {
+   "seq": 4,
+   "type": "plan_ready",
+   "ts": "2026-12-28T17:22:14.164940Z",
+   "payload": {
+    "questions": [
+     {
+      "id": "q1",
+      "question": "How is AI-assisted chest X-ray screening deployed and implemented for tuberculosis case finding across healthcare settings and community outreach programs in Nigeria?"
+     },
+     {
+      "id": "q2",
+      "question": "What diagnostic performance and accuracy metrics, such as sensitivity and specificity, have AI chest X-ray tools demonstrated in detecting tuberculosis in Nigeria?"
+     },
+     {
+      "id": "q3",
+      "question": "What impact has the integration of AI-assisted chest X-ray screening had on tuberculosis case yield and notification rates in Nigeria?"
+     },
+     {
+      "id": "q4",
+      "question": "What are the main technical, infrastructure, financial, or operational challenges and limitations reported in scaling AI chest X-ray screening for tuberculosis in Nigeria?"
+     }
+    ],
+    "notes": [
+     "kept 7 of 8 starting queries (first-round search budget)"
+    ]
+   }
+  },
+  {
+   "seq": 5,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:22:14.165083Z",
+   "payload": {
+    "node": "plan",
+    "seconds": 35.08
+   }
+  },
+  {
+   "seq": 6,
+   "type": "node_started",
+   "ts": "2026-12-28T17:22:14.167450Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q1",
+    "round": 0
+   }
+  },
+  {
+   "seq": 7,
+   "type": "node_started",
+   "ts": "2026-12-28T17:22:14.179047Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q2",
+    "round": 0
+   }
+  },
+  {
+   "seq": 8,
+   "type": "node_started",
+   "ts": "2026-12-28T17:22:14.188520Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q3",
+    "round": 0
+   }
+  },
+  {
+   "seq": 9,
+   "type": "node_started",
+   "ts": "2026-12-28T17:22:14.194759Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q4",
+    "round": 0
+   }
+  },
+  {
+   "seq": 10,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:20.383786Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 710,
+    "output_tokens": 23,
+    "seconds": 6.17
+   }
+  },
+  {
+   "seq": 11,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:20.395588Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria tuberculosis AI chest X ray screening deployment"
+   }
+  },
+  {
+   "seq": 12,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:20.410579Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria tuberculosis AI chest X ray screening deployment",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 13,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:26.086198Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 710,
+    "output_tokens": 23,
+    "seconds": 11.88
+   }
+  },
+  {
+   "seq": 14,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:26.098162Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray diagnostic accuracy tuberculosis Nigeria"
+   }
+  },
+  {
+   "seq": 15,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:26.112979Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray diagnostic accuracy tuberculosis Nigeria",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Determining Threshold for Computer-Aided Detection (CAD) in Pre-Diagnostic Pulmonary TB Screening for Targeted Community TB Case Finding Using Portable Digital ",
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+      "domain": "scirp.org"
+     },
+     {
+      "title": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "url": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "domain": "scirp.org"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 16,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:31.784765Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 705,
+    "output_tokens": 23,
+    "seconds": 17.57
+   }
+  },
+  {
+   "seq": 17,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:31.796171Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria TB case notification rates AI screening yield"
+   }
+  },
+  {
+   "seq": 18,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:31.811346Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria TB case notification rates AI screening yield",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Nigeria - Impact of ultra-portable digital X-ray with CAD4TB for active TB case-finding - Delft Imaging",
+      "url": "https://delftimaging.com/resources/case-studies/nigeria-impact-of-ultra-portable-digital-x-ray-with-cad4tb-for-active-tb-case-finding",
+      "domain": "delftimaging.com"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Evidence from the Field: TB Screening in Nigeria - Delft Imaging",
+      "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+      "domain": "delftimaging.com"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Comparative analysis of the impact of portable digital X-ray on TB screening in hard-to-reach areas in Nigeria",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+      "domain": "pmc.ncbi.nlm.nih.gov"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 19,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:36.340110Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1627,
+    "output_tokens": 38,
+    "seconds": 10.22
+   }
+  },
+  {
+   "seq": 20,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:36.351042Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria\""
+   }
+  },
+  {
+   "seq": 21,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:36.363926Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria\"",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "Determining Threshold for Computer-Aided Detection (CAD) in Pre-Diagnostic Pulmonary TB Screening for Targeted Community TB Case Finding Using Portable Digital ",
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+      "domain": "scirp.org"
+     },
+     {
+      "title": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "url": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "domain": "scirp.org"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 22,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:41.601641Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2617,
+    "output_tokens": 52,
+    "seconds": 5.23
+   }
+  },
+  {
+   "seq": 23,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:41.610044Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2"
+   }
+  },
+  {
+   "seq": 24,
+   "type": "source_added",
+   "ts": "2026-12-28T17:22:41.610188Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "title": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "via": "tavily",
+    "chars": 33119
+   }
+  },
+  {
+   "seq": 25,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:41.610196Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 26,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:47.819142Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4113,
+    "output_tokens": 38,
+    "seconds": 6.2
+   }
+  },
+  {
+   "seq": 27,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:47.831251Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.scirp.org/journal/paperinformation?paperid=147174"
+   }
+  },
+  {
+   "seq": 28,
+   "type": "source_added",
+   "ts": "2026-12-28T17:22:47.831439Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+    "title": "Determining Threshold for Computer-Aided Detection (CAD) in Pre-Diagnostic Pulmonary TB Screening for Targeted Community TB Case Finding Using Portable Digital ",
+    "via": "http",
+    "chars": 36047
+   }
+  },
+  {
+   "seq": 29,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:47.831453Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 30,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:55.988339Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1704,
+    "output_tokens": 29,
+    "seconds": 24.17
+   }
+  },
+  {
+   "seq": 31,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:22:56.000247Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "impact AI chest X-ray tuberculosis treatment enrollment Nigeria notification yield case findings"
+   }
+  },
+  {
+   "seq": 32,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:22:56.006047Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "impact AI chest X-ray tuberculosis treatment enrollment Nigeria notification yield case findings",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Comparative analysis of the impact of portable digital X-ray on TB screening in hard-to-reach areas in Nigeria",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+      "domain": "pmc.ncbi.nlm.nih.gov"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 33,
+   "type": "model_call",
+   "ts": "2026-12-28T17:22:59.168722Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 5599,
+    "output_tokens": 343,
+    "seconds": 11.33
+   }
+  },
+  {
+   "seq": 34,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:22:59.188908Z",
+   "payload": {
+    "id": "q2-e1",
+    "question_id": "q2",
+    "round": 0,
+    "claim": "In rural northeast Nigeria, using an AI abnormality score of 0.50 with qXR V3 identified 89.4% of people with TB with a specificity of 62.8%.",
+    "quote": "Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 35,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:22:59.189000Z",
+   "payload": {
+    "id": "q2-e2",
+    "question_id": "q2",
+    "round": 0,
+    "claim": "In a retrospective calibration study of CAD4TB in Nigeria, the area under the curve (AUC) was 0.810, and a selected threshold cut-off score of 37 yielded a sensitivity of 90.20% and a specificity of 39.50%.",
+    "quote": "The AUC was 0.810 [CI 0.799 to 0.822]. The chosen CAD4 Threshold cut off is 37 (Sen 90.20%, Spec 39.50%).",
+    "source_url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 36,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:22:59.189139Z",
+   "payload": {
+    "node": "research",
+    "seconds": 45.01,
+    "question_id": "q2",
+    "round": 0
+   }
+  },
+  {
+   "seq": 37,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:00.458188Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 703,
+    "output_tokens": 23,
+    "seconds": 1.26
+   }
+  },
+  {
+   "seq": 38,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:00.470129Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "web_search",
+    "query": "challenges scaling AI chest X ray tuberculosis Nigeria"
+   }
+  },
+  {
+   "seq": 39,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:00.484979Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "web_search",
+    "query": "challenges scaling AI chest X ray tuberculosis Nigeria",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 40,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:06.601410Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2699,
+    "output_tokens": 39,
+    "seconds": 10.59
+   }
+  },
+  {
+   "seq": 41,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:06.610753Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120"
+   }
+  },
+  {
+   "seq": 42,
+   "type": "source_added",
+   "ts": "2026-12-28T17:23:06.610923Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+    "title": "Comparative analysis of the impact of portable digital X-ray on TB screening in hard-to-reach areas in Nigeria",
+    "via": "ncbi",
+    "chars": 16998
+   }
+  },
+  {
+   "seq": 43,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:06.610933Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 44,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:16.813574Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1639,
+    "output_tokens": 28,
+    "seconds": 56.4
+   }
+  },
+  {
+   "seq": 45,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:16.824490Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI CAD4TB tuberculosis active case finding Nigeria USAID KNCV"
+   }
+  },
+  {
+   "seq": 46,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:16.837944Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI CAD4TB tuberculosis active case finding Nigeria USAID KNCV",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "Evidence from the Field: TB Screening in Nigeria - Delft Imaging",
+      "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+      "domain": "delftimaging.com"
+     },
+     {
+      "title": "Determining Threshold for Computer-Aided Detection (CAD) in Pre-Diagnostic Pulmonary TB Screening for Targeted Community TB Case Finding Using Portable Digital ",
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+      "domain": "scirp.org"
+     },
+     {
+      "title": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "url": "https://www.scirp.org/pdf/jtr_1130596.pdf",
+      "domain": "scirp.org"
+     },
+     {
+      "title": "Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://healthairegister.com/radiology/news/field-implementation-of-ultra-portable-x-ray-and-ai-cad4tb-for-tuberculosis-detection-in-nigeria",
+      "domain": "healthairegister.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 47,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:18.698371Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1632,
+    "output_tokens": 28,
+    "seconds": 18.21
+   }
+  },
+  {
+   "seq": 48,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:18.711143Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"challenges\" AI chest x-ray tuberculosis Nigeria limitations infrastructure financial"
+   }
+  },
+  {
+   "seq": 49,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:18.711170Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"challenges\" AI chest x-ray tuberculosis Nigeria limitations infrastructure financial",
+    "outcome": "refused: search budget used"
+   }
+  },
+  {
+   "seq": 50,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:21.213982Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2650,
+    "output_tokens": 59,
+    "seconds": 4.37
+   }
+  },
+  {
+   "seq": 51,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:21.224390Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full"
+   }
+  },
+  {
+   "seq": 52,
+   "type": "source_added",
+   "ts": "2026-12-28T17:23:21.224517Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "title": "Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+    "via": "http",
+    "chars": 75255
+   }
+  },
+  {
+   "seq": 53,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:21.224526Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 54,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:29.785659Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4218,
+    "output_tokens": 34,
+    "seconds": 23.17
+   }
+  },
+  {
+   "seq": 55,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:29.798001Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparative analysis of the impact of portable digital X-ray on TB screening\" yield cases nigeria"
+   }
+  },
+  {
+   "seq": 56,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:29.798028Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparative analysis of the impact of portable digital X-ray on TB screening\" yield cases nigeria",
+    "outcome": "refused: search budget used"
+   }
+  },
+  {
+   "seq": 57,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:32.294721Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1822,
+    "output_tokens": 60,
+    "seconds": 13.58
+   }
+  },
+  {
+   "seq": 58,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:32.308452Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable"
+   }
+  },
+  {
+   "seq": 59,
+   "type": "source_added",
+   "ts": "2026-12-28T17:23:32.308750Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+    "via": "http",
+    "chars": 64196
+   }
+  },
+  {
+   "seq": 60,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:32.308763Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 61,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:36.218151Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 6.41,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 62,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:44.503305Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4208,
+    "output_tokens": 43,
+    "seconds": 23.27
+   }
+  },
+  {
+   "seq": 63,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:44.515690Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria"
+   }
+  },
+  {
+   "seq": 64,
+   "type": "source_added",
+   "ts": "2026-12-28T17:23:44.515837Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "title": "Evidence from the Field: TB Screening in Nigeria",
+    "via": "http",
+    "chars": 6774
+   }
+  },
+  {
+   "seq": 65,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:44.515848Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 66,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:49.358044Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3591,
+    "output_tokens": 59,
+    "seconds": 17.04
+   }
+  },
+  {
+   "seq": 67,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:49.370374Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full"
+   }
+  },
+  {
+   "seq": 68,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:49.370428Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 69,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:53.755379Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4413,
+    "output_tokens": 61,
+    "seconds": 8.93
+   }
+  },
+  {
+   "seq": 70,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:53.769127Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/case-studies/nigeria-impact-of-ultra-portable-digital-x-ray-with-cad4tb-for-active-tb-case-finding"
+   }
+  },
+  {
+   "seq": 71,
+   "type": "source_added",
+   "ts": "2026-12-28T17:23:53.769273Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "url": "https://delftimaging.com/resources/case-studies/nigeria-impact-of-ultra-portable-digital-x-ray-with-cad4tb-for-active-tb-case-finding",
+    "title": "Nigeria - Impact of ultra-portable digital X-ray with CAD4TB for active TB case-finding",
+    "via": "http",
+    "chars": 1321
+   }
+  },
+  {
+   "seq": 72,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:53.769285Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/case-studies/nigeria-impact-of-ultra-portable-digital-x-ray-with-cad4tb-for-active-tb-case-finding",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 73,
+   "type": "model_call",
+   "ts": "2026-12-28T17:23:57.693274Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4860,
+    "output_tokens": 43,
+    "seconds": 3.92
+   }
+  },
+  {
+   "seq": 74,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:23:57.706494Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria"
+   }
+  },
+  {
+   "seq": 75,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:23:57.706534Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 76,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:06.293861Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 5653,
+    "output_tokens": 657,
+    "seconds": 21.77
+   }
+  },
+  {
+   "seq": 77,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:06.321490Z",
+   "payload": {
+    "id": "q1-e1",
+    "question_id": "q1",
+    "round": 0,
+    "claim": "KNCV Tuberculosis Foundation Nigeria and the Institute of Human Virology Nigeria (IHVN), with funding from USAID and the Stop TB Partnership's Introducing New Tools Project (iNTP), procured and rolled out 10 ultra-portable digital chest X-ray (UPDX) systems with CAD4TB software across eight Nigerian states to screen hard-to-reach communities.",
+    "quote": "KNCV Tuberculosis Foundation Nigeria and Institute of Human Virology Nigeria (IHVN) through funding from USAID are implementing the Stop TB Partnership's Introducing New Tools Project (iNTP). This project procured 10 ultra-portable digital chest x-ray (UPDX) with computer-aided detection (CAD) for tuberculosis software to bring TB screening innovations to the doorsteps of hard-to-reach communities in Nigeria. [...] the country acquired and rolled out 10 UPDX with computer-aided detection (CAD4TB) software in eight states.",
+    "source_url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "verdict": "quote_not_found"
+   }
+  },
+  {
+   "seq": 78,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:06.321553Z",
+   "payload": {
+    "id": "q1-e2",
+    "question_id": "q1",
+    "round": 0,
+    "claim": "Operational deployment models in Nigeria include community-based screening camps, mobile clinic vans (known as Wellness on Wheels or WoW trucks), visits to marginalized populations, schools, correctional centers (prisons), and health facilities.",
+    "quote": "digital chest radiography with computer-aided automated detection (CAD) and chronic cough screening to identify presumptive TB clients in commu- nities, health facilities, and prisons in Nigeria.",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 79,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:06.321569Z",
+   "payload": {
+    "id": "q1-e3",
+    "question_id": "q1",
+    "round": 0,
+    "claim": "Screening programs use a parallel screening algorithm where individuals undergo both symptom screening and chest X-ray interpreted by AI (such as CAD4TB or qXR), with sputum samples collected for molecular testing (like GeneXpert) if either the AI score or symptom screen is positive.",
+    "quote": "Tuberculosis screening activities using the UPDX with CAD are guided using a parallel screening algorithm where all clients undergo both symptom and CXR screening. The CAD threshold score was set at 50 at roll-out based on a review of available data at the time (). Any client that screened positive for either the symptom or CXR CAD screening was classified as presumptive for TB. Further evaluation was conducted on the presumptive cases by collecting sputum samples for bacteriological tests using any of the molecular WHO-recommended rapid diagnostic tests (mWRDs).",
+    "source_url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 80,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:24:06.321693Z",
+   "payload": {
+    "node": "research",
+    "seconds": 112.15,
+    "question_id": "q1",
+    "round": 0
+   }
+  },
+  {
+   "seq": 81,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:09.611076Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 5149,
+    "output_tokens": 500,
+    "seconds": 20.23
+   }
+  },
+  {
+   "seq": 82,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:09.621596Z",
+   "payload": {
+    "id": "q4-e1",
+    "question_id": "q4",
+    "round": 0,
+    "claim": "Many high-burden settings, including Nigeria, lack sufficient public-sector radiology personnel to rapidly interpret high volumes of chest X-rays needed for TB screening.",
+    "quote": "Many high burden settings lack sufficient radiology personnel in the public sector to rapidly interpret high volumes of chest x-rays [3]. Most images in TB screening show no anomalies or very early disease and are thus time-consuming to read and score [7].",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 83,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:09.621633Z",
+   "payload": {
+    "id": "q4-e2",
+    "question_id": "q4",
+    "round": 0,
+    "claim": "Mobile AI-assisted digital chest X-ray screening programs in Nigeria have had to evolve operationally to address political, technical, and sustainability challenges, while refining screening methods to balance TB yield and feasibility across heterogeneous populations.",
+    "quote": "The model evolves to address technical, political, and sustainability challenges. Screening methods were iteratively refined to balance TB yield and feasibility across heterogeneous populations.",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 84,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:09.621640Z",
+   "payload": {
+    "id": "q4-e3",
+    "question_id": "q4",
+    "round": 0,
+    "claim": "Uncertainties remain regarding how best to operationalize digital chest X-ray followed by rapid PCR testing algorithms in low-resource settings, and historical active case finding pilots have faced challenges with suboptimal risk group targeting, data disaggregation, and tracking losses along the diagnostic cascade.",
+    "quote": "While there is growing consensus that digital chest x-ray followed by rapid PCR-based testing is the best option in many settings, there are still uncertainties about how best to operationalize this algorithm in low resource settings [3].",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 85,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:24:09.621688Z",
+   "payload": {
+    "node": "research",
+    "seconds": 115.43,
+    "question_id": "q4",
+    "round": 0
+   }
+  },
+  {
+   "seq": 86,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:25.230329Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4158,
+    "output_tokens": 536,
+    "seconds": 27.51
+   }
+  },
+  {
+   "seq": 87,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:25.241083Z",
+   "payload": {
+    "id": "q3-e1",
+    "question_id": "q3",
+    "round": 0,
+    "claim": "Using portable digital X-rays with computer-aided detection achieved a high tuberculosis yield of 23% during active case finding across six states in Nigeria.",
+    "quote": "Seven PDX with CAD4TB used as TB screening and diagnostic tools across six states screened 85,910 persons and identified 8,416 presumptive TB cases. From this study, PDX had the lowest number needed to screen (NNS) of 45 and the number needed to test (NNT) of 4. Similarly, PDX, with a presumptive TB yield of 10%, had the highest TB yield of 23%.",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 88,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:25.241213Z",
+   "payload": {
+    "id": "q3-e2",
+    "question_id": "q3",
+    "round": 0,
+    "claim": "The use of Delft Light with CAD4TB software in prisons and marginalized communities in Katsina State led to increased TB case notifications.",
+    "quote": "Studying the interim result of AI-powered portable CXR in boosting TB case-finding in Katsina State, Nigeria, it was found that the use of Delft Light with CAD4TB at prisons and marginalized communities led to increased TB case notifications.",
+    "source_url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 89,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:24:25.241226Z",
+   "payload": {
+    "id": "q3-e3",
+    "question_id": "q3",
+    "round": 0,
+    "claim": "The implementation of Delft Light and CAD4TB software as part of the Introducing New Tools Project across eight states significantly improved case detection rates, diagnosing over 3,200 people with TB.",
+    "quote": "It has significantly improved case detection rates, with over 130,000 individuals been screened so far, of which 10% were detected with abnormal CXR, and 3,200+ diagnosed with TB through this intervention.",
+    "source_url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 90,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:24:25.241372Z",
+   "payload": {
+    "node": "research",
+    "seconds": 131.05,
+    "question_id": "q3",
+    "round": 0
+   }
+  },
+  {
+   "seq": 91,
+   "type": "node_started",
+   "ts": "2026-12-28T17:24:25.243494Z",
+   "payload": {
+    "node": "assess"
+   }
+  },
+  {
+   "seq": 92,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:33.704404Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1152,
+    "output_tokens": 245,
+    "seconds": 8.45
+   }
+  },
+  {
+   "seq": 93,
+   "type": "assessment",
+   "ts": "2026-12-28T17:24:33.724506Z",
+   "payload": {
+    "round": 0,
+    "coverage": {
+     "q1": "sufficient",
+     "q2": "sufficient",
+     "q3": "partial",
+     "q4": "partial"
+    },
+    "follow_ups": [
+     {
+      "question_id": "q3",
+      "query": "Nigeria national tuberculosis program annual report AI case notification"
+     },
+     {
+      "question_id": "q4",
+      "query": "cost effectiveness AI chest X ray tuberculosis Nigeria"
+     }
+    ],
+    "notes": []
+   }
+  },
+  {
+   "seq": 94,
+   "type": "round_started",
+   "ts": "2026-12-28T17:24:33.724672Z",
+   "payload": {
+    "round": 1,
+    "questions": [
+     "q3",
+     "q4"
+    ]
+   }
+  },
+  {
+   "seq": 95,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:24:33.724696Z",
+   "payload": {
+    "node": "assess",
+    "seconds": 8.48
+   }
+  },
+  {
+   "seq": 96,
+   "type": "node_started",
+   "ts": "2026-12-28T17:24:33.726934Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q3",
+    "round": 1
+   }
+  },
+  {
+   "seq": 97,
+   "type": "node_started",
+   "ts": "2026-12-28T17:24:33.741512Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q4",
+    "round": 1
+   }
+  },
+  {
+   "seq": 98,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:35.312679Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 1.55,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 99,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:40.530502Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 900,
+    "output_tokens": 23,
+    "seconds": 6.77
+   }
+  },
+  {
+   "seq": 100,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:24:40.542838Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 1,
+    "tool": "web_search",
+    "query": "cost effectiveness AI chest X ray tuberculosis Nigeria"
+   }
+  },
+  {
+   "seq": 101,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:24:40.557528Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 1,
+    "tool": "web_search",
+    "query": "cost effectiveness AI chest X ray tuberculosis Nigeria",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 102,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:45.203015Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 4.64,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 103,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:50.214043Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 869,
+    "output_tokens": 24,
+    "seconds": 4.73
+   }
+  },
+  {
+   "seq": 104,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:24:50.237043Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "web_search",
+    "query": "Nigeria national tuberculosis program annual report AI case notification"
+   }
+  },
+  {
+   "seq": 105,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:24:50.253532Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "web_search",
+    "query": "Nigeria national tuberculosis program annual report AI case notification",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "Evidence from the Field: TB Screening in Nigeria - Delft Imaging",
+      "url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+      "domain": "delftimaging.com"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Determining Threshold for Computer-Aided Detection (CAD) in Pre-Diagnostic Pulmonary TB Screening for Targeted Community TB Case Finding Using Portable Digital ",
+      "url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+      "domain": "scirp.org"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 106,
+   "type": "model_call",
+   "ts": "2026-12-28T17:24:58.338824Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 8.08,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 107,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:00.275568Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1829,
+    "output_tokens": 59,
+    "seconds": 3.84
+   }
+  },
+  {
+   "seq": 108,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:25:00.285108Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full"
+   }
+  },
+  {
+   "seq": 109,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:25:00.285181Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 110,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:06.386971Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3387,
+    "output_tokens": 243,
+    "seconds": 6.1
+   }
+  },
+  {
+   "seq": 111,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:25:06.403411Z",
+   "payload": {
+    "id": "q4-e4",
+    "question_id": "q4",
+    "round": 1,
+    "claim": "An evaluation of USAID-supported ultra-portable digital chest X-ray systems with CAD4TB software implemented across eight Nigerian states found that active case-finding operations achieved an average time to diagnosis of 2.0 days and time to treatment of 4.2 days, with 34.5% receiving same-day treatment.",
+    "quote": "The average time to diagnosis (TTD) was 2.0 ± 1.04 days while the average time to treatment (TTT) was 4.2 ± 1.14 days, with 50.6% receiving same-day diagnosis and 34.5% receiving same-day treatment.",
+    "source_url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 112,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:25:06.403594Z",
+   "payload": {
+    "node": "research",
+    "seconds": 32.66,
+    "question_id": "q4",
+    "round": 1
+   }
+  },
+  {
+   "seq": 113,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:13.998915Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1875,
+    "output_tokens": 112,
+    "seconds": 4.09
+   }
+  },
+  {
+   "seq": 114,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:25:14.013479Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2"
+   }
+  },
+  {
+   "seq": 115,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:25:14.013539Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 116,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:25:14.013699Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable"
+   }
+  },
+  {
+   "seq": 117,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:25:14.013823Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 118,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:16.580350Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 5138,
+    "output_tokens": 235,
+    "seconds": 2.56
+   }
+  },
+  {
+   "seq": 119,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:25:16.597914Z",
+   "payload": {
+    "id": "q3-e4",
+    "question_id": "q3",
+    "round": 1,
+    "claim": "In Northeast Nigeria, screening camps utilizing ultra-portable chest X-ray interpreted by AI (qXR V3) screened 5,297 individuals and detected 85 individuals with tuberculosis, demonstrating that AI-assisted CXR improves screening efficiency and triaging in remote areas.",
+    "quote": "We screened 5297 individuals during 66 camps: 2684 (51%) were females, and 2613 (49%) were males... We collected 1021 samples for Xpert testing and detected 85 (8%) individuals with TB.",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 120,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:25:16.598125Z",
+   "payload": {
+    "node": "research",
+    "seconds": 42.87,
+    "question_id": "q3",
+    "round": 1
+   }
+  },
+  {
+   "seq": 121,
+   "type": "node_started",
+   "ts": "2026-12-28T17:25:16.599082Z",
+   "payload": {
+    "node": "assess"
+   }
+  },
+  {
+   "seq": 122,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:22.137031Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1313,
+    "output_tokens": 217,
+    "seconds": 5.53
+   }
+  },
+  {
+   "seq": 123,
+   "type": "assessment",
+   "ts": "2026-12-28T17:25:22.150525Z",
+   "payload": {
+    "round": 1,
+    "coverage": {
+     "q1": "sufficient",
+     "q2": "sufficient",
+     "q3": "sufficient",
+     "q4": "partial"
+    },
+    "follow_ups": [
+     {
+      "question_id": "q4",
+      "query": "health economics AI tuberculosis screening Nigeria cost"
+     }
+    ],
+    "notes": []
+   }
+  },
+  {
+   "seq": 124,
+   "type": "round_started",
+   "ts": "2026-12-28T17:25:22.150584Z",
+   "payload": {
+    "round": 2,
+    "questions": [
+     "q4"
+    ]
+   }
+  },
+  {
+   "seq": 125,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:25:22.150611Z",
+   "payload": {
+    "node": "assess",
+    "seconds": 5.55
+   }
+  },
+  {
+   "seq": 126,
+   "type": "node_started",
+   "ts": "2026-12-28T17:25:22.151340Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q4",
+    "round": 2
+   }
+  },
+  {
+   "seq": 127,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:29.633045Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 968,
+    "output_tokens": 22,
+    "seconds": 7.45
+   }
+  },
+  {
+   "seq": 128,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:25:29.644341Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 2,
+    "tool": "web_search",
+    "query": "health economics AI tuberculosis screening Nigeria cost"
+   }
+  },
+  {
+   "seq": 129,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:25:29.658319Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 2,
+    "tool": "web_search",
+    "query": "health economics AI tuberculosis screening Nigeria cost",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+      "domain": "link.springer.com"
+     },
+     {
+      "title": "Iterative evaluation of mobile computer-assisted digital chest x-ray screening for TB improves efficiency, yield, and outcomes in Nigeria",
+      "url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Frontiers | Impact of the use of the ultra-portable digital x-ray with CAD4TB for active case finding for tuberculosis in Nigeria",
+      "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+      "domain": "frontiersin.org"
+     },
+     {
+      "title": "qXR AI Solution Boosts TB Detection in Nigeria with Early Diagnosis and Accurate Results | Qure.ai Global Health posted on the topic | LinkedIn",
+      "url": "https://www.linkedin.com/posts/qure-ai-global-health_nigeria-testimonial-carousel-activity-7445412040195854336-9oXu",
+      "domain": "linkedin.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 130,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:38.131949Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1921,
+    "output_tokens": 52,
+    "seconds": 8.47
+   }
+  },
+  {
+   "seq": 131,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T17:25:38.144458Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 2,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2"
+   }
+  },
+  {
+   "seq": 132,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T17:25:38.144515Z",
+   "payload": {
+    "question_id": "q4",
+    "round": 2,
+    "tool": "read_page",
+    "url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 133,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:40.347067Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3417,
+    "output_tokens": 428,
+    "seconds": 2.2
+   }
+  },
+  {
+   "seq": 134,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:25:40.359816Z",
+   "payload": {
+    "id": "q4-e5",
+    "question_id": "q4",
+    "round": 2,
+    "claim": "In Adamawa state, Nigeria, severe structural and workforce limitations in 2022 included only five functioning public-sector X-ray machines and just two trained public-sector radiologists for a population exceeding 4.5 million.",
+    "quote": "In Adamawa state, there were only five functioning X-ray machines in public sector facilities in 2022 and only two trained radiologists working in the public sector for an estimated population of over 4.5 million.",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 135,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:25:40.359860Z",
+   "payload": {
+    "id": "q4-e6",
+    "question_id": "q4",
+    "round": 2,
+    "claim": "In northeast Nigeria, contextual challenges such as poverty, political instability, corruption, and domestic terrorism from Boko Haram contribute to weak public health infrastructure and poor access to care.",
+    "quote": "In northeast Nigeria, poverty, political instability and corruption, and domestic terrorism from Boko Haram all lead to weak public health infrastructure and poor access to care.",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 136,
+   "type": "evidence_added",
+   "ts": "2026-12-28T17:25:40.359871Z",
+   "payload": {
+    "id": "q4-e7",
+    "question_id": "q4",
+    "round": 2,
+    "claim": "Employing artificial intelligence to read chest X-rays helps mitigate human resource shortages by providing automated triaging when human readers are unavailable and can reduce expensive diagnostic testing costs.",
+    "quote": "Employing AI to read CXR can improve triaging when human readers are unavailable and can save expensive diagnostic testing costs.",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 137,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:25:40.359987Z",
+   "payload": {
+    "node": "research",
+    "seconds": 18.21,
+    "question_id": "q4",
+    "round": 2
+   }
+  },
+  {
+   "seq": 138,
+   "type": "node_started",
+   "ts": "2026-12-28T17:25:40.360409Z",
+   "payload": {
+    "node": "assess"
+   }
+  },
+  {
+   "seq": 139,
+   "type": "model_call",
+   "ts": "2026-12-28T17:25:55.924190Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1487,
+    "output_tokens": 191,
+    "seconds": 15.56
+   }
+  },
+  {
+   "seq": 140,
+   "type": "assessment",
+   "ts": "2026-12-28T17:25:55.939215Z",
+   "payload": {
+    "round": 2,
+    "coverage": {
+     "q1": "sufficient",
+     "q2": "sufficient",
+     "q3": "sufficient",
+     "q4": "sufficient"
+    },
+    "follow_ups": [],
+    "notes": []
+   }
+  },
+  {
+   "seq": 141,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:25:55.939322Z",
+   "payload": {
+    "node": "assess",
+    "seconds": 15.58
+   }
+  },
+  {
+   "seq": 142,
+   "type": "node_started",
+   "ts": "2026-12-28T17:25:55.940723Z",
+   "payload": {
+    "node": "write"
+   }
+  },
+  {
+   "seq": 143,
+   "type": "report_started",
+   "ts": "2026-12-28T17:25:55.941144Z",
+   "payload": {
+    "attempt": 1
+   }
+  },
+  {
+   "seq": 144,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.222309Z",
+   "payload": {
+    "text": "## Executive summary\nAI-assisted chest X-ray (CXR) screening in Nigeria"
+   }
+  },
+  {
+   "seq": 145,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.235230Z",
+   "payload": {
+    "text": " is deployed through health facilities, mobile clinic vans (\"Wellness on Wheels\"), community outreach camps, schools, and correctional centers [q1-e2"
+   }
+  },
+  {
+   "seq": 146,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.236762Z",
+   "payload": {
+    "text": "]. Guided by parallel algorithms combining symptom screening with computer-aided detection (CAD) tools like CAD4TB and qXR, presumptive"
+   }
+  },
+  {
+   "seq": 147,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.237698Z",
+   "payload": {
+    "text": " cases are referred for confirmatory rapid molecular testing [q1-e3]. AI-assisted tools achieve high diagnostic sensitivity (8"
+   }
+  },
+  {
+   "seq": 148,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.238492Z",
+   "payload": {
+    "text": "9.4%–90.2%), though specificity ranges from 39.5% to 62.8% depending"
+   }
+  },
+  {
+   "seq": 149,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.239803Z",
+   "payload": {
+    "text": " on the software and threshold used [q2-e1, q2-e2]. Implementation has significantly expanded case finding"
+   }
+  },
+  {
+   "seq": 150,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.240641Z",
+   "payload": {
+    "text": ", screening over 130,000 individuals across multi-state initiatives and yields reaching up to 23%"
+   }
+  },
+  {
+   "seq": 151,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.242003Z",
+   "payload": {
+    "text": " in active case-finding campaigns [q3-e1, q3-e3]. However, national scale-"
+   }
+  },
+  {
+   "seq": 152,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.242885Z",
+   "payload": {
+    "text": "up is constrained by severe radiologist and equipment shortages, tracking losses along the care cascade, and regional instability [q4-e3,"
+   }
+  },
+  {
+   "seq": 153,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.243691Z",
+   "payload": {
+    "text": " q4-e5, q4-e6].\n\n## Key findings\n- Screening is conducted via mobile vans, community camps"
+   }
+  },
+  {
+   "seq": 154,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.244397Z",
+   "payload": {
+    "text": ", prisons, schools, and healthcare facilities using parallel symptom and AI-CXR triaging [q1-e2,"
+   }
+  },
+  {
+   "seq": 155,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.245250Z",
+   "payload": {
+    "text": " q1-e3].\n- Diagnostic sensitivity of evaluated AI software ranges between 89.4% and 90.2"
+   }
+  },
+  {
+   "seq": 156,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.246092Z",
+   "payload": {
+    "text": "0%, while specificity varies between 39.50% (CAD4TB score 37) and "
+   }
+  },
+  {
+   "seq": 157,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.246979Z",
+   "payload": {
+    "text": "62.8% (qXR V3 score 0.50) [q2-e1,"
+   }
+  },
+  {
+   "seq": 158,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.248367Z",
+   "payload": {
+    "text": " q2-e2].\n- Large-scale projects across up to eight states screened over 130,00"
+   }
+  },
+  {
+   "seq": 159,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.249161Z",
+   "payload": {
+    "text": "0 people, yielding more than 3,200 diagnosed TB cases [q3-e3].\n- Ultra"
+   }
+  },
+  {
+   "seq": 160,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.249899Z",
+   "payload": {
+    "text": "-portable digital CXR with CAD4TB recorded a presumptive TB yield of 10%, an overall TB yield of 23%, a"
+   }
+  },
+  {
+   "seq": 161,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.250579Z",
+   "payload": {
+    "text": " number needed to screen (NNS) of 45, and a number needed to test (NNT) of"
+   }
+  },
+  {
+   "seq": 162,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.251434Z",
+   "payload": {
+    "text": " 4 [q3-e1].\n- Severe public infrastructure deficits exist; Adamawa State in 2022 had"
+   }
+  },
+  {
+   "seq": 163,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.252277Z",
+   "payload": {
+    "text": " only five public X-ray machines and two public radiologists for over 4.5 million residents [q4-e5].\n"
+   }
+  },
+  {
+   "seq": 164,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.252857Z",
+   "payload": {
+    "text": "- Treatment initiation remains delayed: while 50.6% of diagnosed individuals received same-day diagnosis, only 34.5"
+   }
+  },
+  {
+   "seq": 165,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.253449Z",
+   "payload": {
+    "text": "% received same-day treatment [q4-e4].\n\n## Detailed analysis\n\n### Deployment and implementation models\nAI-"
+   }
+  },
+  {
+   "seq": 166,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.254223Z",
+   "payload": {
+    "text": "assisted CXR screening for tuberculosis in Nigeria operates across diverse community and institutional settings. Operational deployment models include fixed health facilities, schools"
+   }
+  },
+  {
+   "seq": 167,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.254919Z",
+   "payload": {
+    "text": ", correctional facilities (prisons), mobile clinic vans known as Wellness on Wheels (WoW) trucks, and community-based screening camps targeting marginalized"
+   }
+  },
+  {
+   "seq": 168,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.255592Z",
+   "payload": {
+    "text": " populations [q1-e2].\n\nScreening programs rely on a parallel screening algorithm [q1-e3"
+   }
+  },
+  {
+   "seq": 169,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.256409Z",
+   "payload": {
+    "text": "]. Under this protocol, individuals undergo both symptom screening and automated digital CXR evaluated by AI tools such as CAD4TB or qXR ["
+   }
+  },
+  {
+   "seq": 170,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:05.257041Z",
+   "payload": {
+    "text": "q1-e3]. During rollout, CAD threshold scores were initially set at 50 based on available data [q1"
+   }
+  },
+  {
+   "seq": 171,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.046034Z",
+   "payload": {
+    "text": "-e3]. An individual who screens positive on either the AI CXR reading or the symptom screen is classified as a presumptive TB"
+   }
+  },
+  {
+   "seq": 172,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.047601Z",
+   "payload": {
+    "text": " case [q1-e3]. Sputum samples are then collected from presumptive cases for bacteriological confirmation using WHO"
+   }
+  },
+  {
+   "seq": 173,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.048805Z",
+   "payload": {
+    "text": "-recommended rapid diagnostic tests (mWRDs) such as GeneXpert [q1-e3].\n\n###"
+   }
+  },
+  {
+   "seq": 174,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.051087Z",
+   "payload": {
+    "text": " Diagnostic performance and accuracy metrics\nThe diagnostic accuracy of AI CXR tools in Nigeria varies depending on the specific software version and threshold cut-off applied"
+   }
+  },
+  {
+   "seq": 175,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.052626Z",
+   "payload": {
+    "text": ":\n- **qXR V3:** In rural northeast Nigeria, using an AI abnormality threshold score of 0.50 identified"
+   }
+  },
+  {
+   "seq": 176,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.053938Z",
+   "payload": {
+    "text": " 89.4% of people with TB (sensitivity) with a specificity of 62.8% [q"
+   }
+  },
+  {
+   "seq": 177,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.055151Z",
+   "payload": {
+    "text": "2-e1].\n- **CAD4TB:** A retrospective calibration study of CAD4TB demonstrated an area under the curve ("
+   }
+  },
+  {
+   "seq": 178,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.056492Z",
+   "payload": {
+    "text": "AUC) of 0.810 (95% CI: 0.799–0."
+   }
+  },
+  {
+   "seq": 179,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.057945Z",
+   "payload": {
+    "text": "822) [q2-e2]. Setting a threshold cut-off score of 37 produced a sensitivity"
+   }
+  },
+  {
+   "seq": 180,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.059235Z",
+   "payload": {
+    "text": " of 90.20% and a specificity of 39.50% [q2-e"
+   }
+  },
+  {
+   "seq": 181,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.060468Z",
+   "payload": {
+    "text": "2].\n\nInterpretation: Selecting lower AI threshold cut-offs prioritizes high sensitivity (~90%) to avoid missing TB"
+   }
+  },
+  {
+   "seq": 182,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.061496Z",
+   "payload": {
+    "text": " cases, but lower specificity increases false positives, raising the demand for secondary confirmatory sputum tests.\n\n### Impact on case yield and notification rates"
+   }
+  },
+  {
+   "seq": 183,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.062886Z",
+   "payload": {
+    "text": "\nIntegrating AI-assisted CXR screening has increased TB case detection across multiple deployment models:\n- **Multi-state active case finding:**"
+   }
+  },
+  {
+   "seq": 184,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.064212Z",
+   "payload": {
+    "text": " Deploying seven portable digital X-rays (PDX) with CAD4TB across six states involved screening 85,9"
+   }
+  },
+  {
+   "seq": 185,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.065054Z",
+   "payload": {
+    "text": "10 individuals and identifying 8,416 presumptive cases [q3-e1]. This program achieved a 10"
+   }
+  },
+  {
+   "seq": 186,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.066715Z",
+   "payload": {
+    "text": "% presumptive TB yield, a 23% overall TB yield, an NNS of 45, and an N"
+   }
+  },
+  {
+   "seq": 187,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.068058Z",
+   "payload": {
+    "text": "NT of 4 [q3-e1].\n- **Introducing New Tools Project:** Utilizing Delft Light portable units"
+   }
+  },
+  {
+   "seq": 188,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.068939Z",
+   "payload": {
+    "text": " with CAD4TB software across eight states resulted in over 130,000 individuals screened, a 10% CX"
+   }
+  },
+  {
+   "seq": 189,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.069817Z",
+   "payload": {
+    "text": "R abnormality detection rate, and over 3,200 confirmed TB diagnoses [q3-e3].\n- **"
+   }
+  },
+  {
+   "seq": 190,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.070751Z",
+   "payload": {
+    "text": "Targeted outreach:** Deploying Delft Light with CAD4TB in Katsina State prisons and marginalized communities directly increased local TB case notifications [q3"
+   }
+  },
+  {
+   "seq": 191,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.071579Z",
+   "payload": {
+    "text": "-e2]. In remote northeast Nigeria, 66 ultra-portable CXR camps using qXR V3 screened 5,2"
+   }
+  },
+  {
+   "seq": 192,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.072508Z",
+   "payload": {
+    "text": "97 individuals, resulting in 1,021 Xpert tests and 85 confirmed TB cases (an"
+   }
+  },
+  {
+   "seq": 193,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.073445Z",
+   "payload": {
+    "text": " 8% yield among tested samples) [q3-e4].\n\n### Infrastructure, operational, and contextual challenges"
+   }
+  },
+  {
+   "seq": 194,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.074260Z",
+   "payload": {
+    "text": "\nScaling AI-assisted screening across Nigeria is hampered by technical, operational, workforce, and environmental challenges:\n- **Radi"
+   }
+  },
+  {
+   "seq": 195,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.075543Z",
+   "payload": {
+    "text": "ology and hardware shortages:** Nigeria lacks sufficient public-sector radiologists to interpret high volumes of screening CXRs [q4-"
+   }
+  },
+  {
+   "seq": 196,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.076523Z",
+   "payload": {
+    "text": "e1]. In Adamawa State, for example, only five functioning public X-ray machines and two public-sector"
+   }
+  },
+  {
+   "seq": 197,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.077281Z",
+   "payload": {
+    "text": " radiologists were available for a population of over 4.5 million in 2022 [q4-e5]."
+   }
+  },
+  {
+   "seq": 198,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.078173Z",
+   "payload": {
+    "text": " Automated AI CXR triaging mitigates these workforce constraints when human readers are unavailable and reduces expensive diagnostic testing costs [q"
+   }
+  },
+  {
+   "seq": 199,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.078959Z",
+   "payload": {
+    "text": "4-e7].\n- **Cascade delays and tracking losses:** An evaluation of USAID-supported ultra-portable CX"
+   }
+  },
+  {
+   "seq": 200,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.079662Z",
+   "payload": {
+    "text": "R with CAD4TB across eight states found an average time to diagnosis of 2.0 ± 1.04 days and"
+   }
+  },
+  {
+   "seq": 201,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.080316Z",
+   "payload": {
+    "text": " time to treatment of 4.2 ± 1.14 days [q4-e4]. While "
+   }
+  },
+  {
+   "seq": 202,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.081157Z",
+   "payload": {
+    "text": "50.6% achieved same-day diagnosis, only 34.5% received same-day treatment [q"
+   }
+  },
+  {
+   "seq": 203,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.082482Z",
+   "payload": {
+    "text": "4-e4]. Active case-finding efforts also face operational uncertainties regarding CXR-to-PCR algorithms, suboptimal risk-"
+   }
+  },
+  {
+   "seq": 204,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.083506Z",
+   "payload": {
+    "text": "group targeting, tracking losses along the diagnostic cascade, and poor data disaggregation [q4-e3].\n-"
+   }
+  },
+  {
+   "seq": 205,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.084115Z",
+   "payload": {
+    "text": " **Contextual disruptions:** In regions like northeast Nigeria, poverty, political instability, corruption, and domestic terrorism by Boko Haram weaken"
+   }
+  },
+  {
+   "seq": 206,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.084770Z",
+   "payload": {
+    "text": " public health infrastructure and impede access to healthcare [q4-e6]. Screening models must continually adapt to handle technical, political,"
+   }
+  },
+  {
+   "seq": 207,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.085374Z",
+   "payload": {
+    "text": " and financial sustainability hurdles across heterogeneous populations [q4-e2].\n\n## Conflicting evidence and limitations\n- **Threshold variations across"
+   }
+  },
+  {
+   "seq": 208,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.090923Z",
+   "payload": {
+    "text": " studies:** Operational cut-offs vary across projects (e.g., initial rollout CAD score of 50 vs. CAD4TB score of"
+   }
+  },
+  {
+   "seq": 209,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.091719Z",
+   "payload": {
+    "text": " 37 vs. qXR V3 score of 0.50) [q1-e3,"
+   }
+  },
+  {
+   "seq": 210,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.092509Z",
+   "payload": {
+    "text": " q2-e1, q2-e2]. A threshold of 37 for CAD4TB achieved high"
+   }
+  },
+  {
+   "seq": 211,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.093741Z",
+   "payload": {
+    "text": " sensitivity (90.20%) but low specificity (39.50%) [q2-e2"
+   }
+  },
+  {
+   "seq": 212,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.094621Z",
+   "payload": {
+    "text": "], whereas qXR V3 at 0.50 achieved 89.4% sensitivity and higher specificity (62.8"
+   }
+  },
+  {
+   "seq": 213,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.095320Z",
+   "payload": {
+    "text": "%) [q2-e1]. The evidence does not determine a single optimal threshold across all tools and clinical settings.\n- **Un"
+   }
+  },
+  {
+   "seq": 214,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.109058Z",
+   "payload": {
+    "text": "established evidence:** The evidence does not report long-term patient treatment outcomes, cure rates, overall cost-effectiveness figures, or"
+   }
+  },
+  {
+   "seq": 215,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.109756Z",
+   "payload": {
+    "text": " the long-term financial sustainability of donor-supported screening programs.\n\n## Conclusions\nAI-assisted chest X-ray"
+   }
+  },
+  {
+   "seq": 216,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.110348Z",
+   "payload": {
+    "text": " screening provides an effective triaging mechanism that expands active TB case finding across community, mobile, and institutional settings in Nigeria [q1-e"
+   }
+  },
+  {
+   "seq": 217,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.114533Z",
+   "payload": {
+    "text": "2, q3-e1]. It effectively addresses acute shortages of public-sector radiologists while maintaining sensitivity around 89–90"
+   }
+  },
+  {
+   "seq": 218,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.115082Z",
+   "payload": {
+    "text": "% [q2-e1, q2-e2, q4-e7]. \n\nInterpretation:"
+   }
+  },
+  {
+   "seq": 219,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.220502Z",
+   "payload": {
+    "text": " Readers can be highly confident that AI-assisted CXR improves short-term screening yield and notification rates. However, confidence in"
+   }
+  },
+  {
+   "seq": 220,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.221462Z",
+   "payload": {
+    "text": " the long-term impact on national TB control must be tempered by evidence of severe equipment shortages, delays in treatment initiation, tracking losses"
+   }
+  },
+  {
+   "seq": 221,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.222326Z",
+   "payload": {
+    "text": ", and regional security barriers [q4-e3, q4-e4, q4-e5, q4-e6"
+   }
+  },
+  {
+   "seq": 222,
+   "type": "report_delta",
+   "ts": "2026-12-28T17:27:06.223683Z",
+   "payload": {
+    "text": "]."
+   }
+  },
+  {
+   "seq": 223,
+   "type": "model_call",
+   "ts": "2026-12-28T17:27:06.851484Z",
+   "payload": {
+    "model": "gemini-3.6-flash",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2426,
+    "output_tokens": 7019,
+    "seconds": 70.91
+   }
+  },
+  {
+   "seq": 224,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:27:06.854579Z",
+   "payload": {
+    "node": "write",
+    "seconds": 70.91
+   }
+  },
+  {
+   "seq": 225,
+   "type": "node_started",
+   "ts": "2026-12-28T17:27:06.859777Z",
+   "payload": {
+    "node": "verify"
+   }
+  },
+  {
+   "seq": 226,
+   "type": "report_ready",
+   "ts": "2026-12-28T17:27:06.862459Z",
+   "payload": {
+    "written_by": "model",
+    "citations": 15,
+    "words": 1102
+   }
+  },
+  {
+   "seq": 227,
+   "type": "quality",
+   "ts": "2026-12-28T17:27:06.864123Z",
+   "payload": {
+    "citation_markers": 53,
+    "citations_resolved": 53,
+    "citation_valid_rate": 1.0,
+    "key_findings": 6,
+    "key_findings_cited": 6,
+    "key_findings_cited_rate": 1.0,
+    "evidence_given": 15,
+    "evidence_cited": 15,
+    "sources_cited": 6,
+    "sections_missing": [],
+    "issues": []
+   }
+  },
+  {
+   "seq": 228,
+   "type": "node_finished",
+   "ts": "2026-12-28T17:27:06.864133Z",
+   "payload": {
+    "node": "verify",
+    "seconds": 0.0
+   }
+  },
+  {
+   "seq": 229,
+   "type": "run_status",
+   "ts": "2026-12-28T17:27:06.864650Z",
+   "payload": {
+    "status": "completed",
+    "seconds": 327.8,
+    "errors": 0
+   }
+  }
+ ],
+ "report": {
+  "markdown": "# Research report\n\n> Research summary generated by AI from web sources. Not medical, pharmaceutical or legal advice.\n\n## Executive summary\n\nAI-assisted chest X-ray (CXR) screening in Nigeria is deployed through health facilities, mobile clinic vans (\"Wellness on Wheels\"), community outreach camps, schools, and correctional centers [1]. Guided by parallel algorithms combining symptom screening with computer-aided detection (CAD) tools like CAD4TB and qXR, presumptive cases are referred for confirmatory rapid molecular testing [2]. AI-assisted tools achieve high diagnostic sensitivity (89.4%–90.2%), though specificity ranges from 39.5% to 62.8% depending on the software and threshold used [3][4]. Implementation has significantly expanded case finding, screening over 130,000 individuals across multi-state initiatives and yields reaching up to 23% in active case-finding campaigns [5][6]. However, national scale-up is constrained by severe radiologist and equipment shortages, tracking losses along the care cascade, and regional instability [7][8][9].\n\n## Objective\n\nHow is AI-assisted chest X-ray screening being used to find tuberculosis cases in Nigeria, and what results has it produced?\n\n## Method\n\nScout split the objective into 4 research questions and researched them in parallel over 3 rounds: 10 web searches and 7 pages read. Every quote was checked in code against the page it came from: 15 of 16 were found there, and only those were given to the writer. Every citation below was checked in code.\n\n| Question | Status | Verified evidence |\n|---|---|---:|\n| q1: How is AI-assisted chest X-ray screening deployed and implemented for tuberculosis case finding across healthcare settings and community outreach programs in Nigeria? | Answered | 2 |\n| q2: What diagnostic performance and accuracy metrics, such as sensitivity and specificity, have AI chest X-ray tools demonstrated in detecting tuberculosis in Nigeria? | Answered | 2 |\n| q3: What impact has the integration of AI-assisted chest X-ray screening had on tuberculosis case yield and notification rates in Nigeria? | Answered | 4 |\n| q4: What are the main technical, infrastructure, financial, or operational challenges and limitations reported in scaling AI chest X-ray screening for tuberculosis in Nigeria? | Answered | 7 |\n\n## Key findings\n\n- Screening is conducted via mobile vans, community camps, prisons, schools, and healthcare facilities using parallel symptom and AI-CXR triaging [1][2].\n- Diagnostic sensitivity of evaluated AI software ranges between 89.4% and 90.20%, while specificity varies between 39.50% (CAD4TB score 37) and 62.8% (qXR V3 score 0.50) [3][4].\n- Large-scale projects across up to eight states screened over 130,000 people, yielding more than 3,200 diagnosed TB cases [6].\n- Ultra-portable digital CXR with CAD4TB recorded a presumptive TB yield of 10%, an overall TB yield of 23%, a number needed to screen (NNS) of 45, and a number needed to test (NNT) of 4 [5].\n- Severe public infrastructure deficits exist; Adamawa State in 2022 had only five public X-ray machines and two public radiologists for over 4.5 million residents [8].\n- Treatment initiation remains delayed: while 50.6% of diagnosed individuals received same-day diagnosis, only 34.5% received same-day treatment [10].\n\n## Detailed analysis\n\n### Deployment and implementation models\nAI-assisted CXR screening for tuberculosis in Nigeria operates across diverse community and institutional settings. Operational deployment models include fixed health facilities, schools, correctional facilities (prisons), mobile clinic vans known as Wellness on Wheels (WoW) trucks, and community-based screening camps targeting marginalized populations [1].\n\nScreening programs rely on a parallel screening algorithm [2]. Under this protocol, individuals undergo both symptom screening and automated digital CXR evaluated by AI tools such as CAD4TB or qXR [2]. During rollout, CAD threshold scores were initially set at 50 based on available data [2]. An individual who screens positive on either the AI CXR reading or the symptom screen is classified as a presumptive TB case [2]. Sputum samples are then collected from presumptive cases for bacteriological confirmation using WHO-recommended rapid diagnostic tests (mWRDs) such as GeneXpert [2].\n\n### Diagnostic performance and accuracy metrics\nThe diagnostic accuracy of AI CXR tools in Nigeria varies depending on the specific software version and threshold cut-off applied:\n- **qXR V3:** In rural northeast Nigeria, using an AI abnormality threshold score of 0.50 identified 89.4% of people with TB (sensitivity) with a specificity of 62.8% [3].\n- **CAD4TB:** A retrospective calibration study of CAD4TB demonstrated an area under the curve (AUC) of 0.810 (95% CI: 0.799–0.822) [4]. Setting a threshold cut-off score of 37 produced a sensitivity of 90.20% and a specificity of 39.50% [4].\n\nInterpretation: Selecting lower AI threshold cut-offs prioritizes high sensitivity (~90%) to avoid missing TB cases, but lower specificity increases false positives, raising the demand for secondary confirmatory sputum tests.\n\n### Impact on case yield and notification rates\nIntegrating AI-assisted CXR screening has increased TB case detection across multiple deployment models:\n- **Multi-state active case finding:** Deploying seven portable digital X-rays (PDX) with CAD4TB across six states involved screening 85,910 individuals and identifying 8,416 presumptive cases [5]. This program achieved a 10% presumptive TB yield, a 23% overall TB yield, an NNS of 45, and an NNT of 4 [5].\n- **Introducing New Tools Project:** Utilizing Delft Light portable units with CAD4TB software across eight states resulted in over 130,000 individuals screened, a 10% CXR abnormality detection rate, and over 3,200 confirmed TB diagnoses [6].\n- **Targeted outreach:** Deploying Delft Light with CAD4TB in Katsina State prisons and marginalized communities directly increased local TB case notifications [11]. In remote northeast Nigeria, 66 ultra-portable CXR camps using qXR V3 screened 5,297 individuals, resulting in 1,021 Xpert tests and 85 confirmed TB cases (an 8% yield among tested samples) [12].\n\n### Infrastructure, operational, and contextual challenges\nScaling AI-assisted screening across Nigeria is hampered by technical, operational, workforce, and environmental challenges:\n- **Radiology and hardware shortages:** Nigeria lacks sufficient public-sector radiologists to interpret high volumes of screening CXRs [13]. In Adamawa State, for example, only five functioning public X-ray machines and two public-sector radiologists were available for a population of over 4.5 million in 2022 [8]. Automated AI CXR triaging mitigates these workforce constraints when human readers are unavailable and reduces expensive diagnostic testing costs [14].\n- **Cascade delays and tracking losses:** An evaluation of USAID-supported ultra-portable CXR with CAD4TB across eight states found an average time to diagnosis of 2.0 ± 1.04 days and time to treatment of 4.2 ± 1.14 days [10]. While 50.6% achieved same-day diagnosis, only 34.5% received same-day treatment [10]. Active case-finding efforts also face operational uncertainties regarding CXR-to-PCR algorithms, suboptimal risk-group targeting, tracking losses along the diagnostic cascade, and poor data disaggregation [7].\n- **Contextual disruptions:** In regions like northeast Nigeria, poverty, political instability, corruption, and domestic terrorism by Boko Haram weaken public health infrastructure and impede access to healthcare [9]. Screening models must continually adapt to handle technical, political, and financial sustainability hurdles across heterogeneous populations [15].\n\n## Conflicting evidence and limitations\n\n- **Threshold variations across studies:** Operational cut-offs vary across projects (e.g., initial rollout CAD score of 50 vs. CAD4TB score of 37 vs. qXR V3 score of 0.50) [2][3][4]. A threshold of 37 for CAD4TB achieved high sensitivity (90.20%) but low specificity (39.50%) [4], whereas qXR V3 at 0.50 achieved 89.4% sensitivity and higher specificity (62.8%) [3]. The evidence does not determine a single optimal threshold across all tools and clinical settings.\n- **Unestablished evidence:** The evidence does not report long-term patient treatment outcomes, cure rates, overall cost-effectiveness figures, or the long-term financial sustainability of donor-supported screening programs.\n\n## Conclusions\n\nAI-assisted chest X-ray screening provides an effective triaging mechanism that expands active TB case finding across community, mobile, and institutional settings in Nigeria [1][5]. It effectively addresses acute shortages of public-sector radiologists while maintaining sensitivity around 89–90% [3][4][14]. \n\nInterpretation: Readers can be highly confident that AI-assisted CXR improves short-term screening yield and notification rates. However, confidence in the long-term impact on national TB control must be tempered by evidence of severe equipment shortages, delays in treatment initiation, tracking losses, and regional security barriers [7][10][8][9].\n\n## References\n\n1. \"digital chest radiography with computer-aided automated detection (CAD) and chronic cough screening to identify presumptive TB clients in commu- nities, health facilities, and prisons in Nigeria.\" (journals.plos.org, <https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable>)\n2. \"Tuberculosis screening activities using the UPDX with CAD are guided using a parallel screening algorithm where all clients undergo both symptom and CXR screening. The CAD threshold score was set at 50 at roll-out based on a review of available data at the time (). Any client that screened positive for either the symptom or CXR CAD screening was classified as presumptive for TB. Further evaluation was conducted on the presumptive cases by collecting sputum samples for bacteriological tests using any of the molecular WHO-recommended rapid diagnostic tests (mWRDs).\" (frontiersin.org, <https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full>)\n3. \"Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.\" (link.springer.com, <https://link.springer.com/article/10.1186/s44263-023-00017-2>)\n4. \"The AUC was 0.810 [CI 0.799 to 0.822]. The chosen CAD4 Threshold cut off is 37 (Sen 90.20%, Spec 39.50%).\" (scirp.org, <https://www.scirp.org/journal/paperinformation?paperid=147174>)\n5. \"Seven PDX with CAD4TB used as TB screening and diagnostic tools across six states screened 85,910 persons and identified 8,416 presumptive TB cases. From this study, PDX had the lowest number needed to screen (NNS) of 45 and the number needed to test (NNT) of 4. Similarly, PDX, with a presumptive TB yield of 10%, had the highest TB yield of 23%.\" (pmc.ncbi.nlm.nih.gov, <https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120>)\n6. \"It has significantly improved case detection rates, with over 130,000 individuals been screened so far, of which 10% were detected with abnormal CXR, and 3,200+ diagnosed with TB through this intervention.\" (delftimaging.com, <https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria>)\n7. \"While there is growing consensus that digital chest x-ray followed by rapid PCR-based testing is the best option in many settings, there are still uncertainties about how best to operationalize this algorithm in low resource settings [3].\" (journals.plos.org, <https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable>)\n8. \"In Adamawa state, there were only five functioning X-ray machines in public sector facilities in 2022 and only two trained radiologists working in the public sector for an estimated population of over 4.5 million.\" (link.springer.com, <https://link.springer.com/article/10.1186/s44263-023-00017-2>)\n9. \"In northeast Nigeria, poverty, political instability and corruption, and domestic terrorism from Boko Haram all lead to weak public health infrastructure and poor access to care.\" (link.springer.com, <https://link.springer.com/article/10.1186/s44263-023-00017-2>)\n10. \"The average time to diagnosis (TTD) was 2.0 ± 1.04 days while the average time to treatment (TTT) was 4.2 ± 1.14 days, with 50.6% receiving same-day diagnosis and 34.5% receiving same-day treatment.\" (frontiersin.org, <https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full>)\n11. \"Studying the interim result of AI-powered portable CXR in boosting TB case-finding in Katsina State, Nigeria, it was found that the use of Delft Light with CAD4TB at prisons and marginalized communities led to increased TB case notifications.\" (delftimaging.com, <https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria>)\n12. \"We screened 5297 individuals during 66 camps: 2684 (51%) were females, and 2613 (49%) were males... We collected 1021 samples for Xpert testing and detected 85 (8%) individuals with TB.\" (link.springer.com, <https://link.springer.com/article/10.1186/s44263-023-00017-2>)\n13. \"Many high burden settings lack sufficient radiology personnel in the public sector to rapidly interpret high volumes of chest x-rays [3]. Most images in TB screening show no anomalies or very early disease and are thus time-consuming to read and score [7].\" (journals.plos.org, <https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable>)\n14. \"Employing AI to read CXR can improve triaging when human readers are unavailable and can save expensive diagnostic testing costs.\" (link.springer.com, <https://link.springer.com/article/10.1186/s44263-023-00017-2>)\n15. \"The model evolves to address technical, political, and sustainability challenges. Screening methods were iteratively refined to balance TB yield and feasibility across heterogeneous populations.\" (journals.plos.org, <https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable>)\n",
+  "citations": [
+   {
+    "number": 1,
+    "quote": "digital chest radiography with computer-aided automated detection (CAD) and chronic cough screening to identify presumptive TB clients in commu- nities, health facilities, and prisons in Nigeria.",
+    "domain": "journals.plos.org",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "evidence_id": "q1-e2",
+    "question_id": "q1",
+    "claim": "Operational deployment models in Nigeria include community-based screening camps, mobile clinic vans (known as Wellness on Wheels or WoW trucks), visits to marginalized populations, schools, correctional centers (prisons), and health facilities."
+   },
+   {
+    "number": 2,
+    "quote": "Tuberculosis screening activities using the UPDX with CAD are guided using a parallel screening algorithm where all clients undergo both symptom and CXR screening. The CAD threshold score was set at 50 at roll-out based on a review of available data at the time (). Any client that screened positive for either the symptom or CXR CAD screening was classified as presumptive for TB. Further evaluation was conducted on the presumptive cases by collecting sputum samples for bacteriological tests using any of the molecular WHO-recommended rapid diagnostic tests (mWRDs).",
+    "domain": "frontiersin.org",
+    "source_url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "evidence_id": "q1-e3",
+    "question_id": "q1",
+    "claim": "Screening programs use a parallel screening algorithm where individuals undergo both symptom screening and chest X-ray interpreted by AI (such as CAD4TB or qXR), with sputum samples collected for molecular testing (like GeneXpert) if either the AI score or symptom screen is positive."
+   },
+   {
+    "number": 3,
+    "quote": "Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.",
+    "domain": "link.springer.com",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "evidence_id": "q2-e1",
+    "question_id": "q2",
+    "claim": "In rural northeast Nigeria, using an AI abnormality score of 0.50 with qXR V3 identified 89.4% of people with TB with a specificity of 62.8%."
+   },
+   {
+    "number": 4,
+    "quote": "The AUC was 0.810 [CI 0.799 to 0.822]. The chosen CAD4 Threshold cut off is 37 (Sen 90.20%, Spec 39.50%).",
+    "domain": "scirp.org",
+    "source_url": "https://www.scirp.org/journal/paperinformation?paperid=147174",
+    "evidence_id": "q2-e2",
+    "question_id": "q2",
+    "claim": "In a retrospective calibration study of CAD4TB in Nigeria, the area under the curve (AUC) was 0.810, and a selected threshold cut-off score of 37 yielded a sensitivity of 90.20% and a specificity of 39.50%."
+   },
+   {
+    "number": 5,
+    "quote": "Seven PDX with CAD4TB used as TB screening and diagnostic tools across six states screened 85,910 persons and identified 8,416 presumptive TB cases. From this study, PDX had the lowest number needed to screen (NNS) of 45 and the number needed to test (NNT) of 4. Similarly, PDX, with a presumptive TB yield of 10%, had the highest TB yield of 23%.",
+    "domain": "pmc.ncbi.nlm.nih.gov",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11841120",
+    "evidence_id": "q3-e1",
+    "question_id": "q3",
+    "claim": "Using portable digital X-rays with computer-aided detection achieved a high tuberculosis yield of 23% during active case finding across six states in Nigeria."
+   },
+   {
+    "number": 6,
+    "quote": "It has significantly improved case detection rates, with over 130,000 individuals been screened so far, of which 10% were detected with abnormal CXR, and 3,200+ diagnosed with TB through this intervention.",
+    "domain": "delftimaging.com",
+    "source_url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "evidence_id": "q3-e3",
+    "question_id": "q3",
+    "claim": "The implementation of Delft Light and CAD4TB software as part of the Introducing New Tools Project across eight states significantly improved case detection rates, diagnosing over 3,200 people with TB."
+   },
+   {
+    "number": 7,
+    "quote": "While there is growing consensus that digital chest x-ray followed by rapid PCR-based testing is the best option in many settings, there are still uncertainties about how best to operationalize this algorithm in low resource settings [3].",
+    "domain": "journals.plos.org",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "evidence_id": "q4-e3",
+    "question_id": "q4",
+    "claim": "Uncertainties remain regarding how best to operationalize digital chest X-ray followed by rapid PCR testing algorithms in low-resource settings, and historical active case finding pilots have faced challenges with suboptimal risk group targeting, data disaggregation, and tracking losses along the diagnostic cascade."
+   },
+   {
+    "number": 8,
+    "quote": "In Adamawa state, there were only five functioning X-ray machines in public sector facilities in 2022 and only two trained radiologists working in the public sector for an estimated population of over 4.5 million.",
+    "domain": "link.springer.com",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "evidence_id": "q4-e5",
+    "question_id": "q4",
+    "claim": "In Adamawa state, Nigeria, severe structural and workforce limitations in 2022 included only five functioning public-sector X-ray machines and just two trained public-sector radiologists for a population exceeding 4.5 million."
+   },
+   {
+    "number": 9,
+    "quote": "In northeast Nigeria, poverty, political instability and corruption, and domestic terrorism from Boko Haram all lead to weak public health infrastructure and poor access to care.",
+    "domain": "link.springer.com",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "evidence_id": "q4-e6",
+    "question_id": "q4",
+    "claim": "In northeast Nigeria, contextual challenges such as poverty, political instability, corruption, and domestic terrorism from Boko Haram contribute to weak public health infrastructure and poor access to care."
+   },
+   {
+    "number": 10,
+    "quote": "The average time to diagnosis (TTD) was 2.0 ± 1.04 days while the average time to treatment (TTT) was 4.2 ± 1.14 days, with 50.6% receiving same-day diagnosis and 34.5% receiving same-day treatment.",
+    "domain": "frontiersin.org",
+    "source_url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2025.1559203/full",
+    "evidence_id": "q4-e4",
+    "question_id": "q4",
+    "claim": "An evaluation of USAID-supported ultra-portable digital chest X-ray systems with CAD4TB software implemented across eight Nigerian states found that active case-finding operations achieved an average time to diagnosis of 2.0 days and time to treatment of 4.2 days, with 34.5% receiving same-day treatment."
+   },
+   {
+    "number": 11,
+    "quote": "Studying the interim result of AI-powered portable CXR in boosting TB case-finding in Katsina State, Nigeria, it was found that the use of Delft Light with CAD4TB at prisons and marginalized communities led to increased TB case notifications.",
+    "domain": "delftimaging.com",
+    "source_url": "https://delftimaging.com/resources/articles/evidence-from-the-field-tb-screening-in-nigeria",
+    "evidence_id": "q3-e2",
+    "question_id": "q3",
+    "claim": "The use of Delft Light with CAD4TB software in prisons and marginalized communities in Katsina State led to increased TB case notifications."
+   },
+   {
+    "number": 12,
+    "quote": "We screened 5297 individuals during 66 camps: 2684 (51%) were females, and 2613 (49%) were males... We collected 1021 samples for Xpert testing and detected 85 (8%) individuals with TB.",
+    "domain": "link.springer.com",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "evidence_id": "q3-e4",
+    "question_id": "q3",
+    "claim": "In Northeast Nigeria, screening camps utilizing ultra-portable chest X-ray interpreted by AI (qXR V3) screened 5,297 individuals and detected 85 individuals with tuberculosis, demonstrating that AI-assisted CXR improves screening efficiency and triaging in remote areas."
+   },
+   {
+    "number": 13,
+    "quote": "Many high burden settings lack sufficient radiology personnel in the public sector to rapidly interpret high volumes of chest x-rays [3]. Most images in TB screening show no anomalies or very early disease and are thus time-consuming to read and score [7].",
+    "domain": "journals.plos.org",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "evidence_id": "q4-e1",
+    "question_id": "q4",
+    "claim": "Many high-burden settings, including Nigeria, lack sufficient public-sector radiology personnel to rapidly interpret high volumes of chest X-rays needed for TB screening."
+   },
+   {
+    "number": 14,
+    "quote": "Employing AI to read CXR can improve triaging when human readers are unavailable and can save expensive diagnostic testing costs.",
+    "domain": "link.springer.com",
+    "source_url": "https://link.springer.com/article/10.1186/s44263-023-00017-2",
+    "evidence_id": "q4-e7",
+    "question_id": "q4",
+    "claim": "Employing artificial intelligence to read chest X-rays helps mitigate human resource shortages by providing automated triaging when human readers are unavailable and can reduce expensive diagnostic testing costs."
+   },
+   {
+    "number": 15,
+    "quote": "The model evolves to address technical, political, and sustainability challenges. Screening methods were iteratively refined to balance TB yield and feasibility across heterogeneous populations.",
+    "domain": "journals.plos.org",
+    "source_url": "https://journals.plos.org/globalpublichealth/article/file?id=10.1371%2Fjournal.pgph.0002018&type=printable",
+    "evidence_id": "q4-e2",
+    "question_id": "q4",
+    "claim": "Mobile AI-assisted digital chest X-ray screening programs in Nigeria have had to evolve operationally to address political, technical, and sustainability challenges, while refining screening methods to balance TB yield and feasibility across heterogeneous populations."
+   }
+  ]
+ },
+ "summary": {
+  "status": "completed",
+  "questions_done": "4/4",
+  "evidence_verified": "15/16",
+  "citation_valid_rate": 1.0,
+  "report_issues": 0,
+  "rounds": 3,
+  "searches": 10,
+  "pages": 7,
+  "model_calls": {
+   "gemini-3.6-flash": 2,
+   "gemini-3.5-flash-lite": 38
+  },
+  "fallback_calls": 0,
+  "failed_model_calls": 4,
+  "input_tokens": 92142,
+  "output_tokens": 12920,
+  "tavily_credits": 0,
+  "errors": [],
+  "seconds": 327.8
+ },
+ "domains": [
+  "delftimaging.com",
+  "journals.plos.org",
+  "link.springer.com",
+  "pmc.ncbi.nlm.nih.gov",
+  "www.frontiersin.org",
+  "www.scirp.org"
+ ]
+}

@@ -534,7 +534,7 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 
 ---
 
-## 15. Frontend ⏳
+## 15. Frontend 🟡
 
 ### 15.1 Routes
 | Route | Who | What |
@@ -553,6 +553,15 @@ Every `{id}` route is owner-scoped: someone else's run returns 404 (the same con
 - **The waking banner:** `/api/capacity` is called when the page loads. If it times out, the page shows "Waking the agent server (free hosting, about 1 min)" with a progress bar.
 - Dark-first, with motion that means something: a node pulses when it starts, source cards slide in, a lane collapses when it's done. Respects `prefers-reduced-motion`.
 - The report is rendered with `react-markdown` and `rehype-sanitize`.
+
+### 15.3 Built so far (step 4.1) ✅
+`apps/web`: Next.js 16 (App Router, Turbopack), React 19, Tailwind v4, `motion`, `@xyflow/react`, vitest.
+- **The event reducer** (`src/lib/reducer.ts`) folds §9.1 events into one `RunState`: graph node statuses, question lanes with each tool call, sources, evidence, conflicts, assessments, the streaming report, budget use and the model-call trace. Duplicate `seq` values are ignored, so a reconnecting stream can't double-count. Tested with vitest against the two recorded runs.
+- **Replay** (`src/lib/replay.ts`) plays recorded events through the same reducer at 1×, 4× or 16×, with gaps between events capped at 1.4 s. Seek, restart and skip to the end.
+- **Panels:** the agent graph (React Flow, with fixed node sizes and handle positions so it draws without measuring the DOM), question lanes, source feed, evidence board with conflict cards, budget gauges, trace table, and the report with citation hover cards, a quality strip, copy and download.
+- **Pages:** `/` (hero, a looping live replay, proof numbers, how it works, engineering, gallery) and `/gallery/[slug]` (statically prerendered).
+- **Gallery data** comes from real terminal runs via `services/agent/scripts/export_gallery.py`: events, report, citations and summary, with the source marked "live web" or "recorded pages". Two runs so far.
+- Not yet: the live routes, the API client, auth and the waking banner (4.2–4.3), `/evals` and `/how-it-works` (4.4).
 
 ---
 

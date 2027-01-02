@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+/* Scout's design tokens. Dark-first: a research console at night. */
+@theme {
+  --color-ink-950: #05070b;
+  --color-ink-900: #0a0e15;
+  --color-ink-850: #0e131c;
+  --color-ink-800: #131a25;
+  --color-ink-700: #1c2533;
+  --color-ink-600: #2a3547;
+  --color-mist-400: #8a97ab;
+  --color-mist-300: #a9b4c4;
+  --color-mist-100: #e6ebf2;
+
+  --color-signal: #5eead4;       /* the agent working: active nodes, live edges */
+  --color-signal-deep: #14b8a6;
+  --color-violet: #a78bfa;       /* planning and writing */
+  --color-verified: #34d399;     /* quotes checked against the page */
+  --color-conflict: #fbbf24;     /* sources that disagree */
+  --color-failed: #fb7185;       /* errors, blocked pages */
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-scan: scan 3.2s ease-in-out infinite;
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-signal) 55%, transparent); }
+    70% { box-shadow: 0 0 0 14px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+  @keyframes drift {
+    from { transform: translate3d(-4%, -2%, 0) scale(1); }
+    to { transform: translate3d(5%, 4%, 0) scale(1.12); }
+  }
+  @keyframes scan {
+    0%, 100% { transform: translateX(-100%); }
+    50% { transform: translateX(100%); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink-950);
+}
+
+body {
+  background: var(--color-ink-950);
+  color: var(--color-mist-100);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-signal) 35%, transparent);
+}
+
+/* A faint engineering grid behind everything */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+}
+
+.panel {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+  border: 1px solid rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 20px 50px -30px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.text-gradient {
+  background: linear-gradient(110deg, #e6ebf2 20%, var(--color-signal) 50%, var(--color-violet) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shimmer-line {
+  background: linear-gradient(90deg, transparent, rgb(94 234 212 / 0.5), transparent);
+  background-size: 200% 100%;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-600) transparent;
+}
+
+/* React Flow, dressed for Scout */
+.react-flow__attribution { display: none; }
+.react-flow__handle { opacity: 0; }
+.react-flow__edge-path { stroke: var(--color-ink-600); stroke-width: 1.5; }
+.react-flow__edge.live .react-flow__edge-path { stroke: var(--color-signal); stroke-width: 2; }
+.react-flow__edge.done .react-flow__edge-path { stroke: color-mix(in oklab, var(--color-signal) 45%, var(--color-ink-600)); }
+.react-flow__edge-textbg { fill: var(--color-ink-900); }
+.react-flow__edge-text { fill: var(--color-conflict); font-size: 10px; font-family: var(--font-geist-mono); }
+
+/* The report */
+.prose-report h2 { @apply mt-8 mb-3 text-lg font-semibold tracking-tight text-mist-100; }
+.prose-report h2:first-child { @apply mt-0; }
+.prose-report h3 { @apply mt-6 mb-2 font-semibold text-mist-100; }
+.prose-report p { @apply my-3 leading-7 text-mist-300; }
+.prose-report ul { @apply my-3 list-disc space-y-1.5 pl-5 text-mist-300 marker:text-ink-600; }
+.prose-report ol { @apply my-3 list-decimal space-y-2 pl-5 text-mist-300 marker:text-mist-400; }
+.prose-report li { @apply leading-7; }
+.prose-report strong { @apply font-semibold text-mist-100; }
+.prose-report blockquote { @apply my-4 rounded-lg border border-conflict/20 bg-conflict/5 px-4 py-2.5 text-sm text-conflict/90; }
+.prose-report blockquote p { @apply my-0 text-conflict/90; }
+.prose-report table { @apply my-4 w-full border-collapse text-sm; }
+.prose-report th { @apply border-b border-white/10 px-2 py-2 text-left font-medium text-mist-300; }
+.prose-report td { @apply border-b border-white/5 px-2 py-2 align-top text-mist-400; }
+.prose-report a { @apply text-signal underline decoration-signal/30 underline-offset-2 hover:decoration-signal; }
+.prose-report code { @apply rounded bg-white/5 px-1 py-0.5 font-mono text-[0.85em] text-signal; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

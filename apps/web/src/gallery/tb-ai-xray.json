@@ -1,0 +1,1839 @@
+{
+ "slug": "tb-ai-xray",
+ "title": "AI chest X-rays for TB screening in Nigeria",
+ "objective": "How reliable are AI chest X-ray tools for TB screening in Nigeria?",
+ "depth": "quick",
+ "recorded_at": "2026-12-28T18:09:24.417664Z",
+ "source": "live web",
+ "events": [
+  {
+   "seq": 1,
+   "type": "run_status",
+   "ts": "2026-12-28T18:09:24.417664Z",
+   "payload": {
+    "status": "running",
+    "run_id": "20261228-180924-how-reliable-are-ai-chest-x-ray-tools-fo",
+    "objective": "How reliable are AI chest X-ray tools for TB screening in Nigeria?",
+    "depth": "quick"
+   }
+  },
+  {
+   "seq": 2,
+   "type": "node_started",
+   "ts": "2026-12-28T18:09:24.424419Z",
+   "payload": {
+    "node": "plan"
+   }
+  },
+  {
+   "seq": 3,
+   "type": "model_call",
+   "ts": "2026-12-28T18:11:51.689566Z",
+   "payload": {
+    "model": "gemini-3.6-flash",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 269,
+    "output_tokens": 1071,
+    "seconds": 147.26
+   }
+  },
+  {
+   "seq": 4,
+   "type": "plan_ready",
+   "ts": "2026-12-28T18:11:51.717210Z",
+   "payload": {
+    "questions": [
+     {
+      "id": "q1",
+      "question": "What are the diagnostic accuracy metrics, such as sensitivity and specificity, of AI-powered chest X-ray software for tuberculosis screening in clinical evaluation studies conducted in Nigeria?"
+     },
+     {
+      "id": "q2",
+      "question": "How have international organizations and the Nigerian National Tuberculosis and Leprosy Control Programme (NTBLCP) evaluated and integrated AI chest X-ray tools into local screening guidelines?"
+     },
+     {
+      "id": "q3",
+      "question": "What key diagnostic limitations, subgroup performance variations (e.g., in HIV-positive individuals), and operational challenges affect the reliability of AI chest X-ray TB screening in Nigeria?"
+     }
+    ],
+    "notes": [
+     "kept 4 of 6 starting queries (first-round search budget)"
+    ]
+   }
+  },
+  {
+   "seq": 5,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:11:51.717374Z",
+   "payload": {
+    "node": "plan",
+    "seconds": 147.29
+   }
+  },
+  {
+   "seq": 6,
+   "type": "node_started",
+   "ts": "2026-12-28T18:11:51.720354Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q1",
+    "round": 0
+   }
+  },
+  {
+   "seq": 7,
+   "type": "node_started",
+   "ts": "2026-12-28T18:11:51.730460Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q2",
+    "round": 0
+   }
+  },
+  {
+   "seq": 8,
+   "type": "node_started",
+   "ts": "2026-12-28T18:11:51.747084Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q3",
+    "round": 0
+   }
+  },
+  {
+   "seq": 9,
+   "type": "model_call",
+   "ts": "2026-12-28T18:11:59.692978Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 706,
+    "output_tokens": 24,
+    "seconds": 7.93
+   }
+  },
+  {
+   "seq": 10,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:11:59.699395Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray TB screening diagnostic accuracy Nigeria"
+   }
+  },
+  {
+   "seq": 11,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:01.915942Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray TB screening diagnostic accuracy Nigeria",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "7 | PDF | Tuberculosis | Screening (Medicine)",
+      "url": "https://www.scribd.com/document/1073280454/7",
+      "domain": "scribd.com"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+      "domain": "pmc.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "AI-Powered Ultra-Portable X-ray Systems Transform TB Screening in Nigeria’s Remote Mining Communities",
+      "url": "https://global.infervision.com/blog/ai-powered-ultra-portable-x-ray-systems-transform-tb-screening-in-nigerias-remote-mining-communities",
+      "domain": "global.infervision.com"
+     },
+     {
+      "title": "Comparing the accuracy of computer-aided detection (CAD) software and radiologists from multiple countries for tuberculosis detection in chest X-Rays | Scientif",
+      "url": "https://www.nature.com/articles/s41598-025-06164-w",
+      "domain": "nature.com"
+     },
+     {
+      "title": "TB detection improved with AI X-ray screening in Nigeria | MinXray, Inc. posted on the topic | LinkedIn",
+      "url": "https://www.linkedin.com/posts/minxray-inc-_tb-ai-yeswecanendtb-activity-7369372805215227904-h7G6",
+      "domain": "linkedin.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 12,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:04.025900Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 699,
+    "output_tokens": 26,
+    "seconds": 12.26
+   }
+  },
+  {
+   "seq": 13,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:04.037327Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria NTBLCP AI chest X ray TB screening guidelines"
+   }
+  },
+  {
+   "seq": 14,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:06.185344Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "Nigeria NTBLCP AI chest X ray TB screening guidelines",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+      "url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+      "domain": "ntblcp.org.ng"
+     },
+     {
+      "title": "Federal Ministry of Health",
+      "url": "https://www.ntblcp.org.ng/content/uploads/2023/06/DESK-GUIDE-FOR-PREVENTION-DIAGNOSIS-AND-TREATMENT-OF-TUBERCULOSIS-IN-CHILDREN-AND-ADOLESCENTS-IN-NIGERIA.pdf",
+      "domain": "ntblcp.org.ng"
+     },
+     {
+      "title": "https://ntblcp.org.ng/content/uploads/2023/06/FINAL-SOP-CONTACT-INVESTIGATION-AND-TPT_JAN-2021-1.pdf",
+      "url": "https://ntblcp.org.ng/content/uploads/2023/06/FINAL-SOP-CONTACT-INVESTIGATION-AND-TPT_JAN-2021-1.pdf",
+      "domain": "ntblcp.org.ng"
+     },
+     {
+      "title": "https://pdfs.semanticscholar.org/ca17/6d69b48e5ea644a929cfe9dce31678d01c16.pdf",
+      "url": "https://pdfs.semanticscholar.org/ca17/6d69b48e5ea644a929cfe9dce31678d01c16.pdf",
+      "domain": "pdfs.semanticscholar.org"
+     },
+     {
+      "title": "Operational feasibility of the ultra-portable digital X-rays with Computer-Aided Detection (CAD) for community active case finding for TB in Nigeria: Health car",
+      "url": "https://journals.plos.org/globalpublichealth/article?id=10.1371%2Fjournal.pgph.0005234",
+      "domain": "journals.plos.org"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 15,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:08.145178Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 710,
+    "output_tokens": 24,
+    "seconds": 16.38
+   }
+  },
+  {
+   "seq": 16,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:08.155453Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray TB screening limitations HIV Nigeria"
+   }
+  },
+  {
+   "seq": 17,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:09.233897Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X ray TB screening limitations HIV Nigeria",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+      "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+      "domain": "bioengineer.org"
+     },
+     {
+      "title": "Addressing Abuja’s Drug-resistant TB Diagnosis, Treatment Gaps - News Agency Of Nigeria",
+      "url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+      "domain": "nannews.ng"
+     },
+     {
+      "title": "Implementation of Portable Digital Chest X-ray Machine for Tuberculosis Contact Tracing in Oyo and Osun States, Nigeria: A Formative Assessment",
+      "url": "https://www.mdpi.com/2673-527X/4/3/15",
+      "domain": "mdpi.com"
+     },
+     {
+      "title": "Comparing the accuracy of computer-aided detection (CAD) software and radiologists from multiple countries for tuberculosis detection in chest X-Rays | Scientif",
+      "url": "https://www.nature.com/articles/s41598-025-06164-w",
+      "domain": "nature.com"
+     },
+     {
+      "title": "https://gh.bmj.com/content/10/8/e019270.full.pdf",
+      "url": "https://gh.bmj.com/content/10/8/e019270.full.pdf",
+      "domain": "gh.bmj.com"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 18,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:14.357555Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1648,
+    "output_tokens": 41,
+    "seconds": 12.43
+   }
+  },
+  {
+   "seq": 19,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:14.370987Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence\" \"Nigeria\" PMC11622919"
+   }
+  },
+  {
+   "seq": 20,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:16.675205Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "web_search",
+    "query": "\"Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence\" \"Nigeria\" PMC11622919",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+      "domain": "pmc.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39681894",
+      "domain": "pubmed.ncbi.nlm.nih.gov"
+     },
+     {
+      "title": "Implementation costs and cost-effectiveness of ultraportable chest X-ray with artificial intelligence in active case finding for tuberculosis in Nigeria | PLOS ",
+      "url": "https://journals.plos.org/digitalhealth/article?id=10.1371%2Fjournal.pdig.0000894",
+      "domain": "journals.plos.org"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria | BMC Global and Pu",
+      "url": "https://bmcglobalpublichealth.biomedcentral.com/articles/10.1186/s44263-023-00017-2",
+      "domain": "bmcglobalpublichealth.biomedcentral.com"
+     },
+     {
+      "title": "Implementation costs and cost-effectiveness of ultraportable chest X-ray with artificial intelligence in active case finding for tuberculosis in Nigeria",
+      "url": "https://journals.plos.org/digitalhealth/article/file?id=10.1371%2Fjournal.pdig.0000894&type=printable",
+      "domain": "journals.plos.org"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 21,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:18.876523Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1883,
+    "output_tokens": 24,
+    "seconds": 12.68
+   }
+  },
+  {
+   "seq": 22,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:18.888259Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "WHO AI chest x ray CAD tuberculosis guidelines recommendations"
+   }
+  },
+  {
+   "seq": 23,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:18.888280Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "web_search",
+    "query": "WHO AI chest x ray CAD tuberculosis guidelines recommendations",
+    "outcome": "refused: search budget used"
+   }
+  },
+  {
+   "seq": 24,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:23.666956Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2134,
+    "output_tokens": 80,
+    "seconds": 4.77
+   }
+  },
+  {
+   "seq": 25,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:23.679649Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf"
+   }
+  },
+  {
+   "seq": 26,
+   "type": "source_added",
+   "ts": "2026-12-28T18:12:29.546015Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+    "title": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+    "via": "tavily",
+    "chars": 34273
+   }
+  },
+  {
+   "seq": 27,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:29.546161Z",
+   "payload": {
+    "question_id": "q2",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 28,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:29.832736Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1562,
+    "output_tokens": 29,
+    "seconds": 20.59
+   }
+  },
+  {
+   "seq": 29,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:29.842904Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X-ray tuberculosis screening Nigeria limitations HIV OR operational OR performance"
+   }
+  },
+  {
+   "seq": 30,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:29.842927Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "web_search",
+    "query": "AI chest X-ray tuberculosis screening Nigeria limitations HIV OR operational OR performance",
+    "outcome": "refused: search budget used"
+   }
+  },
+  {
+   "seq": 31,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:34.514395Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3448,
+    "output_tokens": 487,
+    "seconds": 4.96
+   }
+  },
+  {
+   "seq": 32,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:12:34.533488Z",
+   "payload": {
+    "id": "q2-e1",
+    "question_id": "q2",
+    "round": 0,
+    "claim": "Nigeria's National Tuberculosis and Leprosy Control Program (NTBLCP) has adapted World Health Organization recommendations for utilizing ultra-portable digital X-rays (UPDX) integrated with artificial intelligence for early TB diagnosis in adults and children aged 4 years and above.",
+    "quote": "In Nigeria, the National TB and Leprosy Control Program (NTBLCP) has adapted the WHO guidelines for use of UPDX for early diagnosis of TB in children 4 years and above and adults.",
+    "source_url": "https://journals.plos.org/globalpublichealth/article?id=10.1371%2Fjournal.pgph.0005234",
+    "verdict": "page_not_read"
+   }
+  },
+  {
+   "seq": 33,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:12:34.533565Z",
+   "payload": {
+    "id": "q2-e2",
+    "question_id": "q2",
+    "round": 0,
+    "claim": "Where a digital X-ray with artificial intelligence yields results suggestive of tuberculosis, local guidance requires managing the case as presumptive TB with the chest X-ray interpreted by a trained clinician.",
+    "quote": "Where digital x-ray with artificial intelligence is suggestive of TB, manage as presumptive TB with chest x-ray interpreted by a trained clinician.",
+    "source_url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 34,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:12:34.533585Z",
+   "payload": {
+    "id": "q2-e3",
+    "question_id": "q2",
+    "round": 0,
+    "claim": "The introduction of portable digital X-ray (PDX) devices equipped with artificial intelligence by organizations such as the KNCV Tuberculosis Foundation Nigeria helped supplement traditional symptom-based active case finding (ACF) interventions.",
+    "quote": "TB screening in Nigeria was routinely symptom-based before the in-troduction of portable digital X-ray (PDX) with artificial intelligence (AI) by KNCV Tuberculosis Foundation Nigeria (KNCV",
+    "source_url": "https://pdfs.semanticscholar.org/ca17/6d69b48e5ea644a929cfe9dce31678d01c16.pdf",
+    "verdict": "page_not_read"
+   }
+  },
+  {
+   "seq": 35,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:12:34.533717Z",
+   "payload": {
+    "node": "research",
+    "seconds": 42.8,
+    "question_id": "q2",
+    "round": 0
+   }
+  },
+  {
+   "seq": 36,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:38.502148Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 2650,
+    "output_tokens": 39,
+    "seconds": 21.82
+   }
+  },
+  {
+   "seq": 37,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:38.507924Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919"
+   }
+  },
+  {
+   "seq": 38,
+   "type": "source_added",
+   "ts": "2026-12-28T18:12:40.205463Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria",
+    "via": "ncbi",
+    "chars": 24744
+   }
+  },
+  {
+   "seq": 39,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:40.205483Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 40,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:46.163008Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4152,
+    "output_tokens": 53,
+    "seconds": 5.95
+   }
+  },
+  {
+   "seq": 41,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:12:46.175177Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/digitalhealth/article?id=10.1371%2Fjournal.pdig.0000894"
+   }
+  },
+  {
+   "seq": 42,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:48.555060Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 18.71,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 43,
+   "type": "source_added",
+   "ts": "2026-12-28T18:12:50.804442Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "url": "https://journals.plos.org/digitalhealth/article?id=10.1371%2Fjournal.pdig.0000894",
+    "title": "Implementation costs and cost-effectiveness of ultraportable chest X-ray with artificial intelligence in active case finding for tuberculosis in Nigeria",
+    "via": "http",
+    "chars": 40618
+   }
+  },
+  {
+   "seq": 44,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:12:50.804451Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://journals.plos.org/digitalhealth/article?id=10.1371%2Fjournal.pdig.0000894",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 45,
+   "type": "model_call",
+   "ts": "2026-12-28T18:12:54.313700Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4185,
+    "output_tokens": 190,
+    "seconds": 3.5
+   }
+  },
+  {
+   "seq": 46,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:12:54.322396Z",
+   "payload": {
+    "id": "q1-e1",
+    "question_id": "q1",
+    "round": 0,
+    "claim": "Using an AI abnormality score of 0.50 for chest X-ray interpretation identified 89.4% of people with tuberculosis with a specificity of 62.8% in a study conducted in northeast Nigeria.",
+    "quote": "Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 47,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:12:54.322689Z",
+   "payload": {
+    "node": "research",
+    "seconds": 62.6,
+    "question_id": "q1",
+    "round": 0
+   }
+  },
+  {
+   "seq": 48,
+   "type": "model_call",
+   "ts": "2026-12-28T18:13:01.399386Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1716,
+    "output_tokens": 42,
+    "seconds": 4.41
+   }
+  },
+  {
+   "seq": 49,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:13:01.408918Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps"
+   }
+  },
+  {
+   "seq": 50,
+   "type": "source_added",
+   "ts": "2026-12-28T18:13:08.686439Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "title": "Addressing Abuja’s Drug-resistant TB Diagnosis, Treatment Gaps",
+    "via": "http",
+    "chars": 13758
+   }
+  },
+  {
+   "seq": 51,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:13:08.686453Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 52,
+   "type": "model_call",
+   "ts": "2026-12-28T18:13:15.343827Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3062,
+    "output_tokens": 46,
+    "seconds": 6.65
+   }
+  },
+  {
+   "seq": 53,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:13:15.351430Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria"
+   }
+  },
+  {
+   "seq": 54,
+   "type": "source_added",
+   "ts": "2026-12-28T18:13:17.652778Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+    "title": "AI Chest X-rays Detect TB and Heart Disease in Rural Nigeria",
+    "via": "http",
+    "chars": 9594
+   }
+  },
+  {
+   "seq": 55,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:13:17.652791Z",
+   "payload": {
+    "question_id": "q3",
+    "round": 0,
+    "tool": "read_page",
+    "url": "https://bioengineer.org/ai-chest-x-rays-detect-tb-and-heart-disease-in-rural-nigeria",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 56,
+   "type": "model_call",
+   "ts": "2026-12-28T18:13:23.152792Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3901,
+    "output_tokens": 288,
+    "seconds": 5.49
+   }
+  },
+  {
+   "seq": 57,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:13:23.162237Z",
+   "payload": {
+    "id": "q3-e1",
+    "question_id": "q3",
+    "round": 0,
+    "claim": "AI-supported chest X-ray screening cannot independently confirm tuberculosis or determine drug resistance.",
+    "quote": "However, it cannot independently confirm the disease or establish whether the infection is drug-resistant.",
+    "source_url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 58,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:13:23.162307Z",
+   "payload": {
+    "id": "q3-e2",
+    "question_id": "q3",
+    "round": 0,
+    "claim": "Molecular diagnostic tests are required after AI screening because the system cannot distinguish between drug-susceptible and drug-resistant TB.",
+    "quote": "“AI-supported chest X-ray screening cannot distinguish between drug-susceptible and drug-resistant TB. \n“Molecular diagnostic tests are required to establish whether a person has drug-susceptible or DR-TB,” Sheshi said.",
+    "source_url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 59,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:13:23.162451Z",
+   "payload": {
+    "node": "research",
+    "seconds": 91.42,
+    "question_id": "q3",
+    "round": 0
+   }
+  },
+  {
+   "seq": 60,
+   "type": "node_started",
+   "ts": "2026-12-28T18:13:23.163448Z",
+   "payload": {
+    "node": "assess"
+   }
+  },
+  {
+   "seq": 61,
+   "type": "model_call",
+   "ts": "2026-12-28T18:13:24.787662Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 1.62,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 62,
+   "type": "model_call",
+   "ts": "2026-12-28T18:13:36.235991Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 1.43,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 63,
+   "type": "model_call",
+   "ts": "2026-12-28T18:14:08.466150Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "seconds": 2.22,
+    "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+   }
+  },
+  {
+   "seq": 64,
+   "type": "model_call",
+   "ts": "2026-12-28T18:15:48.937327Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 675,
+    "output_tokens": 227,
+    "seconds": 10.42
+   }
+  },
+  {
+   "seq": 65,
+   "type": "assessment",
+   "ts": "2026-12-28T18:15:48.961439Z",
+   "payload": {
+    "round": 0,
+    "coverage": {
+     "q1": "partial",
+     "q2": "partial",
+     "q3": "partial"
+    },
+    "follow_ups": [
+     {
+      "question_id": "q1",
+      "query": "AI chest X ray tuberculosis screening Nigeria sensitivity specificity"
+     }
+    ],
+    "notes": [
+     "kept 1 of 3 follow-ups (search budget; missing first)"
+    ]
+   }
+  },
+  {
+   "seq": 66,
+   "type": "round_started",
+   "ts": "2026-12-28T18:15:48.961825Z",
+   "payload": {
+    "round": 1,
+    "questions": [
+     "q1"
+    ]
+   }
+  },
+  {
+   "seq": 67,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:15:48.961857Z",
+   "payload": {
+    "node": "assess",
+    "seconds": 145.8
+   }
+  },
+  {
+   "seq": 68,
+   "type": "node_started",
+   "ts": "2026-12-28T18:15:48.965463Z",
+   "payload": {
+    "node": "research",
+    "question_id": "q1",
+    "round": 1
+   }
+  },
+  {
+   "seq": 69,
+   "type": "model_call",
+   "ts": "2026-12-28T18:15:51.475183Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 813,
+    "output_tokens": 24,
+    "seconds": 2.49
+   }
+  },
+  {
+   "seq": 70,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:15:51.487093Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "web_search",
+    "query": "AI chest X ray tuberculosis screening Nigeria sensitivity specificity"
+   }
+  },
+  {
+   "seq": 71,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:15:53.984582Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "web_search",
+    "query": "AI chest X ray tuberculosis screening Nigeria sensitivity specificity",
+    "outcome": "5 results",
+    "results": [
+     {
+      "title": "7 | PDF | Tuberculosis | Screening (Medicine)",
+      "url": "https://www.scribd.com/document/1073280454/7",
+      "domain": "scribd.com"
+     },
+     {
+      "title": "Comparing the accuracy of computer-aided detection (CAD) software and radiologists from multiple countries for tuberculosis detection in chest X-Rays | Scientif",
+      "url": "https://www.nature.com/articles/s41598-025-06164-w",
+      "domain": "nature.com"
+     },
+     {
+      "title": "Sensitivity-Optimized Tuberculosis Triage Using Nigerian Chest X-Rays",
+      "url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+      "domain": "papers.miccai.org"
+     },
+     {
+      "title": "(PDF) Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria",
+      "url": "https://www.researchgate.net/publication/374504021_Comparing_tuberculosis_symptom_screening_to_chest_X-ray_with_artificial_intelligence_in_an_active_case_finding_campaign_in_Northeast_Nigeria",
+      "domain": "researchgate.net"
+     },
+     {
+      "title": "Comparing tuberculosis symptom screening to chest X-ray with artificial intelligence in an active case finding campaign in Northeast Nigeria",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+      "domain": "pmc.ncbi.nlm.nih.gov"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 72,
+   "type": "model_call",
+   "ts": "2026-12-28T18:15:55.153543Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1807,
+    "output_tokens": 39,
+    "seconds": 1.16
+   }
+  },
+  {
+   "seq": 73,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:15:55.158295Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919"
+   }
+  },
+  {
+   "seq": 74,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:15:55.158320Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "outcome": "already read"
+   }
+  },
+  {
+   "seq": 75,
+   "type": "model_call",
+   "ts": "2026-12-28T18:16:02.589098Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 3309,
+    "output_tokens": 47,
+    "seconds": 7.43
+   }
+  },
+  {
+   "seq": 76,
+   "type": "tool_call_started",
+   "ts": "2026-12-28T18:16:02.600937Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf"
+   }
+  },
+  {
+   "seq": 77,
+   "type": "source_added",
+   "ts": "2026-12-28T18:16:07.200291Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+    "title": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+    "via": "http",
+    "chars": 22015
+   }
+  },
+  {
+   "seq": 78,
+   "type": "tool_call_finished",
+   "ts": "2026-12-28T18:16:07.200301Z",
+   "payload": {
+    "question_id": "q1",
+    "round": 1,
+    "tool": "read_page",
+    "url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+    "outcome": "ok"
+   }
+  },
+  {
+   "seq": 79,
+   "type": "model_call",
+   "ts": "2026-12-28T18:16:08.869346Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 4796,
+    "output_tokens": 343,
+    "seconds": 1.67
+   }
+  },
+  {
+   "seq": 80,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:16:08.888963Z",
+   "payload": {
+    "id": "q1-e2",
+    "question_id": "q1",
+    "round": 1,
+    "claim": "An AI triage model using a DenseNet-121 architecture evaluated on a Nigerian chest X-ray test set achieved 98.67% sensitivity and 99.78% specificity when utilizing external TB-specific pretraining combined with local fine-tuning.",
+    "quote": "A threshold selected on the validation set and fixed before independent test evaluation achieved 98.67% sensitivity and 99.78% specificity on the Nigerian test set.",
+    "source_url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 81,
+   "type": "evidence_added",
+   "ts": "2026-12-28T18:16:08.889039Z",
+   "payload": {
+    "id": "q1-e3",
+    "question_id": "q1",
+    "round": 1,
+    "claim": "In a rural field campaign study in northeast Nigeria, an AI abnormality score threshold of 0.30 or higher identified 14.5% of screened individuals with abnormal chest X-rays.",
+    "quote": "Overall, 769 (14.5%) had abnormality scores of 0.3 or higher, and 447 (8.4%) had a score of 0.5 or higher.",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "verdict": "verified"
+   }
+  },
+  {
+   "seq": 82,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:16:08.889236Z",
+   "payload": {
+    "node": "research",
+    "seconds": 19.92,
+    "question_id": "q1",
+    "round": 1
+   }
+  },
+  {
+   "seq": 83,
+   "type": "node_started",
+   "ts": "2026-12-28T18:16:08.889925Z",
+   "payload": {
+    "node": "assess"
+   }
+  },
+  {
+   "seq": 84,
+   "type": "model_call",
+   "ts": "2026-12-28T18:16:14.479732Z",
+   "payload": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 846,
+    "output_tokens": 285,
+    "seconds": 5.58
+   }
+  },
+  {
+   "seq": 85,
+   "type": "assessment",
+   "ts": "2026-12-28T18:16:14.502826Z",
+   "payload": {
+    "round": 1,
+    "coverage": {
+     "q1": "partial",
+     "q2": "partial",
+     "q3": "partial"
+    },
+    "follow_ups": [],
+    "notes": [
+     "kept 0 of 3 follow-ups (search budget; missing first)"
+    ]
+   }
+  },
+  {
+   "seq": 86,
+   "type": "conflict_found",
+   "ts": "2026-12-28T18:16:14.502925Z",
+   "payload": {
+    "evidence_ids": [
+     "q1-e1",
+     "q1-e2"
+    ],
+    "summary": "They report vastly different sensitivity and specificity values for AI chest X-ray models evaluated in Nigeria."
+   }
+  },
+  {
+   "seq": 87,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:16:14.502954Z",
+   "payload": {
+    "node": "assess",
+    "seconds": 5.61
+   }
+  },
+  {
+   "seq": 88,
+   "type": "node_started",
+   "ts": "2026-12-28T18:16:14.504585Z",
+   "payload": {
+    "node": "write"
+   }
+  },
+  {
+   "seq": 89,
+   "type": "report_started",
+   "ts": "2026-12-28T18:16:14.504889Z",
+   "payload": {
+    "attempt": 1
+   }
+  },
+  {
+   "seq": 90,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.027862Z",
+   "payload": {
+    "text": "## Executive summary\n\nAI-"
+   }
+  },
+  {
+   "seq": 91,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.124968Z",
+   "payload": {
+    "text": "powered chest X-ray tools demonstrate high sensitivity for tuberculosis (TB) screening in Nigeria, but overall reliability depends on software"
+   }
+  },
+  {
+   "seq": 92,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.245640Z",
+   "payload": {
+    "text": " configuration, training, and threshold selection [q1-e1, q1-e2]. Reported sensitivity ranges from 89.4"
+   }
+  },
+  {
+   "seq": 93,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.314954Z",
+   "payload": {
+    "text": "% to 98.67%, while specificity varies widely between 62.8% and 99."
+   }
+  },
+  {
+   "seq": 94,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.384147Z",
+   "payload": {
+    "text": "78% across different studies and settings [q1-e1, q1-e2]. In field deployments,"
+   }
+  },
+  {
+   "seq": 95,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.475291Z",
+   "payload": {
+    "text": " adjusting abnormality thresholds significantly alters screening yield [q1-e3]. To integrate these tools safely, the Nigerian National Tuberculosis and"
+   }
+  },
+  {
+   "seq": 96,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.585115Z",
+   "payload": {
+    "text": " Leprosy Control Programme (NTBLCP) directs that suggestive AI outputs be managed as presumptive TB requiring confirmation by a trained clinician ["
+   }
+  },
+  {
+   "seq": 97,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.666231Z",
+   "payload": {
+    "text": "q2-e2]. Crucially, AI screening tools cannot confirm TB or detect drug resistance, making follow-up molecular testing"
+   }
+  },
+  {
+   "seq": 98,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.745239Z",
+   "payload": {
+    "text": " essential [q3-e1, q3-e2].\n\n## Key findings\n\n- A DenseNet-1"
+   }
+  },
+  {
+   "seq": 99,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.793779Z",
+   "payload": {
+    "text": "21 model combining external TB pretraining with local fine-tuning achieved 98.67% sensitivity and "
+   }
+  },
+  {
+   "seq": 100,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.865116Z",
+   "payload": {
+    "text": "99.78% specificity on a Nigerian test set [q1-e2].\n- A field evaluation"
+   }
+  },
+  {
+   "seq": 101,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:32.945435Z",
+   "payload": {
+    "text": " in northeast Nigeria using an abnormality score threshold of 0.50 demonstrated 89.4% sensitivity and 62."
+   }
+  },
+  {
+   "seq": 102,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.043779Z",
+   "payload": {
+    "text": "8% specificity [q1-e1].\n- Threshold selection impacts field yield: a 0.30 abnormality"
+   }
+  },
+  {
+   "seq": 103,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.143175Z",
+   "payload": {
+    "text": " threshold flagged 14.5% of screened individuals in rural northeast Nigeria, whereas a 0.50 threshold flagged"
+   }
+  },
+  {
+   "seq": 104,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.223591Z",
+   "payload": {
+    "text": " 8.4% [q1-e3].\n- NTBLCP guidelines specify that X-rays suggestive of TB by"
+   }
+  },
+  {
+   "seq": 105,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.303807Z",
+   "payload": {
+    "text": " AI must be managed as presumptive TB and interpreted by a trained clinician [q2-e2].\n- AI chest X-ray"
+   }
+  },
+  {
+   "seq": 106,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.426363Z",
+   "payload": {
+    "text": " screening cannot independently diagnose TB or differentiate between drug-susceptible and drug-resistant TB, requiring secondary molecular testing [q3-e1,"
+   }
+  },
+  {
+   "seq": 107,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.475476Z",
+   "payload": {
+    "text": " q3-e2].\n\n## Detailed analysis\n\n### Diagnostic accuracy of AI chest X-ray software in Nigeria\nEvalu"
+   }
+  },
+  {
+   "seq": 108,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.626308Z",
+   "payload": {
+    "text": "ations of AI chest X-ray software in Nigeria report varying accuracy metrics depending on model optimization and study design. A fine-tuned Dense"
+   }
+  },
+  {
+   "seq": 109,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.744308Z",
+   "payload": {
+    "text": "Net-121 architecture evaluated on a Nigerian test set—using external TB-specific pretraining and local fine-tuning—achieved"
+   }
+  },
+  {
+   "seq": 110,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.794298Z",
+   "payload": {
+    "text": " 98.67% sensitivity and 99.78% specificity using a fixed threshold established on a"
+   }
+  },
+  {
+   "seq": 111,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:33.905091Z",
+   "payload": {
+    "text": " validation set [q1-e2]. \n\nIn contrast, an evaluation in northeast Nigeria using a default AI abnormality score threshold of"
+   }
+  },
+  {
+   "seq": 112,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.023640Z",
+   "payload": {
+    "text": " 0.50 yielded a sensitivity of 89.4% and a specificity of 62.8%"
+   }
+  },
+  {
+   "seq": 113,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.033671Z",
+   "payload": {
+    "text": " [q1-e1]. Field campaign evidence from rural northeast Nigeria highlights the operational sensitivity of score cutoffs: setting"
+   }
+  },
+  {
+   "seq": 114,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.112677Z",
+   "payload": {
+    "text": " an abnormality score threshold at 0.30 identified 14.5% (769 individuals) as abnormal, while"
+   }
+  },
+  {
+   "seq": 115,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.183074Z",
+   "payload": {
+    "text": " raising the threshold to 0.50 reduced the flagged population to 8.4% (447 individuals)"
+   }
+  },
+  {
+   "seq": 116,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.304125Z",
+   "payload": {
+    "text": " [q1-e3].\n\nInterpretation: Diagnostic accuracy and screening volume are strongly influenced by whether the model relies on standard"
+   }
+  },
+  {
+   "seq": 117,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.426175Z",
+   "payload": {
+    "text": " off-the-shelf thresholds or locally fine-tuned algorithms.\n\n### Guidelines and integration by Nigerian health authorities\nThe Nigerian National"
+   }
+  },
+  {
+   "seq": 118,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.516063Z",
+   "payload": {
+    "text": " Tuberculosis and Leprosy Control Programme (NTBLCP) has established clinical guidance for integrating AI chest X-ray tools into local"
+   }
+  },
+  {
+   "seq": 119,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.625877Z",
+   "payload": {
+    "text": " TB screening workflows [q2-e2]. Under current NTBLCP guidelines, an AI chest X-ray result"
+   }
+  },
+  {
+   "seq": 120,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.704383Z",
+   "payload": {
+    "text": " suggestive of tuberculosis does not constitute a final diagnosis; instead, the patient must be managed as a case of presumptive TB [q2"
+   }
+  },
+  {
+   "seq": 121,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.784917Z",
+   "payload": {
+    "text": "-e2]. Additionally, the guideline mandates that the chest X-ray image must be formally reviewed and interpreted by a trained clinician [q"
+   }
+  },
+  {
+   "seq": 122,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.855294Z",
+   "payload": {
+    "text": "2-e2]. The available evidence does not specify how international health organizations have evaluated or integrated these tools within Nigeria specifically"
+   }
+  },
+  {
+   "seq": 123,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:34.995656Z",
+   "payload": {
+    "text": ".\n\n### Limitations and operational challenges\nAI chest X-ray tools face clear diagnostic boundaries in clinical workflows. The software"
+   }
+  },
+  {
+   "seq": 124,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.065264Z",
+   "payload": {
+    "text": " cannot independently confirm TB infection, nor can it determine whether an infection is drug-resistant [q3-e1]."
+   }
+  },
+  {
+   "seq": 125,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.156290Z",
+   "payload": {
+    "text": " Because the AI system cannot distinguish drug-susceptible TB from drug-resistant TB (DR-TB), subsequent molecular diagnostic tests"
+   }
+  },
+  {
+   "seq": 126,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.306345Z",
+   "payload": {
+    "text": " are mandatory to establish the precise diagnosis and drug resistance profile [q3-e2].\n\nThe provided evidence is insufficient to evaluate subgroup performance variations"
+   }
+  },
+  {
+   "seq": 127,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.353932Z",
+   "payload": {
+    "text": ", such as diagnostic accuracy specific to HIV-positive individuals in Nigeria.\n\n## Conflicting evidence and limitations\n\n### Conf"
+   }
+  },
+  {
+   "seq": 128,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.425747Z",
+   "payload": {
+    "text": "licting evidence\n- **Diagnostic performance metrics:** Sources [q1-e1] and [q1-e2]"
+   }
+  },
+  {
+   "seq": 129,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.546190Z",
+   "payload": {
+    "text": " present divergent diagnostic accuracy figures. Source [q1-e2] reports near-perfect performance (98.67% sensitivity,"
+   }
+  },
+  {
+   "seq": 130,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.625371Z",
+   "payload": {
+    "text": " 99.78% specificity) using a fine-tuned DenseNet-121 model. Source ["
+   }
+  },
+  {
+   "seq": 131,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.674780Z",
+   "payload": {
+    "text": "q1-e1] reports lower performance (89.4% sensitivity, 62.8% specificity) at"
+   }
+  },
+  {
+   "seq": 132,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.786276Z",
+   "payload": {
+    "text": " an abnormality score of 0.50 in northeast Nigeria.\n  Interpretation: This variation is likely attributable to differences in software"
+   }
+  },
+  {
+   "seq": 133,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.865855Z",
+   "payload": {
+    "text": " architecture, training methodology (local fine-tuning vs. general scoring), and evaluation settings (retrospective test set vs. prospective"
+   }
+  },
+  {
+   "seq": 134,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:35.986218Z",
+   "payload": {
+    "text": " field deployment).\n\n### Limitations of the evidence\n- **Subgroup analysis:** The evidence does not address performance variations across key vulnerable"
+   }
+  },
+  {
+   "seq": 135,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.113518Z",
+   "payload": {
+    "text": " populations, such as pediatric patients or HIV-positive individuals.\n- **International evaluation:** The data covers local NTBLCP operational"
+   }
+  },
+  {
+   "seq": 136,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.193261Z",
+   "payload": {
+    "text": " protocols but lacks details regarding international agency evaluations (e.g., WHO prequalification or recommendations) for Nigeria.\n-"
+   }
+  },
+  {
+   "seq": 137,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.346213Z",
+   "payload": {
+    "text": " **Field infrastructure:** The evidence does not provide details on health system constraints, digital X-ray equipment availability, or connectivity"
+   }
+  },
+  {
+   "seq": 138,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.476250Z",
+   "payload": {
+    "text": " challenges in remote areas.\n\n## Conclusions\nAI chest X-ray tools serve as effective primary triage mechanisms for TB screening in Nigeria, demonstrating"
+   }
+  },
+  {
+   "seq": 139,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.545536Z",
+   "payload": {
+    "text": " high potential sensitivity [q1-e1, q1-e2]. However, real-world field evaluations highlight"
+   }
+  },
+  {
+   "seq": 140,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.676294Z",
+   "payload": {
+    "text": " reduced specificity and a high dependency on threshold calibration [q1-e1, q1-e3]. Because AI tools cannot confirm"
+   }
+  },
+  {
+   "seq": 141,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.784720Z",
+   "payload": {
+    "text": " TB or detect drug resistance, NTBLCP guidelines correctly restrict AI usage to initial screening, requiring follow-up clinician review"
+   }
+  },
+  {
+   "seq": 142,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.835035Z",
+   "payload": {
+    "text": " and confirmatory molecular testing [q2-e2, q3-e1, q3-e2]."
+   }
+  },
+  {
+   "seq": 143,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.947052Z",
+   "payload": {
+    "text": " Readers can have high confidence regarding the triage role and legal workflow of AI tools in Nigeria, but moderate confidence regarding baseline real"
+   }
+  },
+  {
+   "seq": 144,
+   "type": "report_delta",
+   "ts": "2026-12-28T18:16:36.994684Z",
+   "payload": {
+    "text": "-world accuracy due to conflicting performance metrics across studies."
+   }
+  },
+  {
+   "seq": 145,
+   "type": "model_call",
+   "ts": "2026-12-28T18:16:37.119224Z",
+   "payload": {
+    "model": "gemini-3.6-flash",
+    "provider": "google_genai",
+    "fallback": false,
+    "input_tokens": 1178,
+    "output_tokens": 3767,
+    "seconds": 22.61
+   }
+  },
+  {
+   "seq": 146,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:16:37.122982Z",
+   "payload": {
+    "node": "write",
+    "seconds": 22.62
+   }
+  },
+  {
+   "seq": 147,
+   "type": "node_started",
+   "ts": "2026-12-28T18:16:37.125529Z",
+   "payload": {
+    "node": "verify"
+   }
+  },
+  {
+   "seq": 148,
+   "type": "report_ready",
+   "ts": "2026-12-28T18:16:37.127714Z",
+   "payload": {
+    "written_by": "model",
+    "citations": 6,
+    "words": 822
+   }
+  },
+  {
+   "seq": 149,
+   "type": "quality",
+   "ts": "2026-12-28T18:16:37.127882Z",
+   "payload": {
+    "citation_markers": 33,
+    "citations_resolved": 33,
+    "citation_valid_rate": 1.0,
+    "key_findings": 5,
+    "key_findings_cited": 5,
+    "key_findings_cited_rate": 1.0,
+    "evidence_given": 6,
+    "evidence_cited": 6,
+    "sources_cited": 4,
+    "sections_missing": [],
+    "issues": []
+   }
+  },
+  {
+   "seq": 150,
+   "type": "node_finished",
+   "ts": "2026-12-28T18:16:37.127908Z",
+   "payload": {
+    "node": "verify",
+    "seconds": 0.0
+   }
+  },
+  {
+   "seq": 151,
+   "type": "run_status",
+   "ts": "2026-12-28T18:16:37.128752Z",
+   "payload": {
+    "status": "completed",
+    "seconds": 432.7,
+    "errors": 0
+   }
+  }
+ ],
+ "report": {
+  "markdown": "# Research report\n\n> Research summary generated by AI from web sources. Not medical, pharmaceutical or legal advice.\n\n## Executive summary\n\nAI-powered chest X-ray tools demonstrate high sensitivity for tuberculosis (TB) screening in Nigeria, but overall reliability depends on software configuration, training, and threshold selection [1][2]. Reported sensitivity ranges from 89.4% to 98.67%, while specificity varies widely between 62.8% and 99.78% across different studies and settings [1][2]. In field deployments, adjusting abnormality thresholds significantly alters screening yield [3]. To integrate these tools safely, the Nigerian National Tuberculosis and Leprosy Control Programme (NTBLCP) directs that suggestive AI outputs be managed as presumptive TB requiring confirmation by a trained clinician [4]. Crucially, AI screening tools cannot confirm TB or detect drug resistance, making follow-up molecular testing essential [5][6].\n\n## Objective\n\nHow reliable are AI chest X-ray tools for TB screening in Nigeria?\n\n## Method\n\nScout split the objective into 3 research questions and researched them in parallel over 2 rounds: 5 web searches and 6 pages read. Every quote was checked in code against the page it came from: 6 of 8 were found there, and only those were given to the writer. Every citation below was checked in code.\n\n| Question | Status | Verified evidence |\n|---|---|---:|\n| q1: What are the diagnostic accuracy metrics, such as sensitivity and specificity, of AI-powered chest X-ray software for tuberculosis screening in clinical evaluation studies conducted in Nigeria? | Answered | 3 |\n| q2: How have international organizations and the Nigerian National Tuberculosis and Leprosy Control Programme (NTBLCP) evaluated and integrated AI chest X-ray tools into local screening guidelines? | Answered | 1 |\n| q3: What key diagnostic limitations, subgroup performance variations (e.g., in HIV-positive individuals), and operational challenges affect the reliability of AI chest X-ray TB screening in Nigeria? | Answered | 2 |\n\n## Key findings\n\n- A DenseNet-121 model combining external TB pretraining with local fine-tuning achieved 98.67% sensitivity and 99.78% specificity on a Nigerian test set [2].\n- A field evaluation in northeast Nigeria using an abnormality score threshold of 0.50 demonstrated 89.4% sensitivity and 62.8% specificity [1].\n- Threshold selection impacts field yield: a 0.30 abnormality threshold flagged 14.5% of screened individuals in rural northeast Nigeria, whereas a 0.50 threshold flagged 8.4% [3].\n- NTBLCP guidelines specify that X-rays suggestive of TB by AI must be managed as presumptive TB and interpreted by a trained clinician [4].\n- AI chest X-ray screening cannot independently diagnose TB or differentiate between drug-susceptible and drug-resistant TB, requiring secondary molecular testing [5][6].\n\n## Detailed analysis\n\n### Diagnostic accuracy of AI chest X-ray software in Nigeria\nEvaluations of AI chest X-ray software in Nigeria report varying accuracy metrics depending on model optimization and study design. A fine-tuned DenseNet-121 architecture evaluated on a Nigerian test set—using external TB-specific pretraining and local fine-tuning—achieved 98.67% sensitivity and 99.78% specificity using a fixed threshold established on a validation set [2]. \n\nIn contrast, an evaluation in northeast Nigeria using a default AI abnormality score threshold of 0.50 yielded a sensitivity of 89.4% and a specificity of 62.8% [1]. Field campaign evidence from rural northeast Nigeria highlights the operational sensitivity of score cutoffs: setting an abnormality score threshold at 0.30 identified 14.5% (769 individuals) as abnormal, while raising the threshold to 0.50 reduced the flagged population to 8.4% (447 individuals) [3].\n\nInterpretation: Diagnostic accuracy and screening volume are strongly influenced by whether the model relies on standard off-the-shelf thresholds or locally fine-tuned algorithms.\n\n### Guidelines and integration by Nigerian health authorities\nThe Nigerian National Tuberculosis and Leprosy Control Programme (NTBLCP) has established clinical guidance for integrating AI chest X-ray tools into local TB screening workflows [4]. Under current NTBLCP guidelines, an AI chest X-ray result suggestive of tuberculosis does not constitute a final diagnosis; instead, the patient must be managed as a case of presumptive TB [4]. Additionally, the guideline mandates that the chest X-ray image must be formally reviewed and interpreted by a trained clinician [4]. The available evidence does not specify how international health organizations have evaluated or integrated these tools within Nigeria specifically.\n\n### Limitations and operational challenges\nAI chest X-ray tools face clear diagnostic boundaries in clinical workflows. The software cannot independently confirm TB infection, nor can it determine whether an infection is drug-resistant [5]. Because the AI system cannot distinguish drug-susceptible TB from drug-resistant TB (DR-TB), subsequent molecular diagnostic tests are mandatory to establish the precise diagnosis and drug resistance profile [6].\n\nThe provided evidence is insufficient to evaluate subgroup performance variations, such as diagnostic accuracy specific to HIV-positive individuals in Nigeria.\n\n## Conflicting evidence and limitations\n\n### Conflicting evidence\n- **Diagnostic performance metrics:** Sources [1] and [2] present divergent diagnostic accuracy figures. Source [2] reports near-perfect performance (98.67% sensitivity, 99.78% specificity) using a fine-tuned DenseNet-121 model. Source [1] reports lower performance (89.4% sensitivity, 62.8% specificity) at an abnormality score of 0.50 in northeast Nigeria.\n  Interpretation: This variation is likely attributable to differences in software architecture, training methodology (local fine-tuning vs. general scoring), and evaluation settings (retrospective test set vs. prospective field deployment).\n\n### Limitations of the evidence\n- **Subgroup analysis:** The evidence does not address performance variations across key vulnerable populations, such as pediatric patients or HIV-positive individuals.\n- **International evaluation:** The data covers local NTBLCP operational protocols but lacks details regarding international agency evaluations (e.g., WHO prequalification or recommendations) for Nigeria.\n- **Field infrastructure:** The evidence does not provide details on health system constraints, digital X-ray equipment availability, or connectivity challenges in remote areas.\n\n## Conclusions\n\nAI chest X-ray tools serve as effective primary triage mechanisms for TB screening in Nigeria, demonstrating high potential sensitivity [1][2]. However, real-world field evaluations highlight reduced specificity and a high dependency on threshold calibration [1][3]. Because AI tools cannot confirm TB or detect drug resistance, NTBLCP guidelines correctly restrict AI usage to initial screening, requiring follow-up clinician review and confirmatory molecular testing [4][5][6]. Readers can have high confidence regarding the triage role and legal workflow of AI tools in Nigeria, but moderate confidence regarding baseline real-world accuracy due to conflicting performance metrics across studies.\n\n## References\n\n1. \"Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.\" (pmc.ncbi.nlm.nih.gov, <https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919>)\n2. \"A threshold selected on the validation set and fixed before independent test evaluation achieved 98.67% sensitivity and 99.78% specificity on the Nigerian test set.\" (papers.miccai.org, <https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf>)\n3. \"Overall, 769 (14.5%) had abnormality scores of 0.3 or higher, and 447 (8.4%) had a score of 0.5 or higher.\" (pmc.ncbi.nlm.nih.gov, <https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919>)\n4. \"Where digital x-ray with artificial intelligence is suggestive of TB, manage as presumptive TB with chest x-ray interpreted by a trained clinician.\" (ntblcp.org.ng, <https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf>)\n5. \"However, it cannot independently confirm the disease or establish whether the infection is drug-resistant.\" (nannews.ng, <https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps>)\n6. \"“AI-supported chest X-ray screening cannot distinguish between drug-susceptible and drug-resistant TB. “Molecular diagnostic tests are required to establish whether a person has drug-susceptible or DR-TB,” Sheshi said.\" (nannews.ng, <https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps>)\n",
+  "citations": [
+   {
+    "number": 1,
+    "quote": "Using an AI abnormality score of 0.50 identified 89.4% of people with TB with a specificity of 62.8%.",
+    "domain": "pmc.ncbi.nlm.nih.gov",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "evidence_id": "q1-e1",
+    "question_id": "q1",
+    "claim": "Using an AI abnormality score of 0.50 for chest X-ray interpretation identified 89.4% of people with tuberculosis with a specificity of 62.8% in a study conducted in northeast Nigeria."
+   },
+   {
+    "number": 2,
+    "quote": "A threshold selected on the validation set and fixed before independent test evaluation achieved 98.67% sensitivity and 99.78% specificity on the Nigerian test set.",
+    "domain": "papers.miccai.org",
+    "source_url": "https://papers.miccai.org/miccai-2026-sat/paper/MIRASOL_029.pdf",
+    "evidence_id": "q1-e2",
+    "question_id": "q1",
+    "claim": "An AI triage model using a DenseNet-121 architecture evaluated on a Nigerian chest X-ray test set achieved 98.67% sensitivity and 99.78% specificity when utilizing external TB-specific pretraining combined with local fine-tuning."
+   },
+   {
+    "number": 3,
+    "quote": "Overall, 769 (14.5%) had abnormality scores of 0.3 or higher, and 447 (8.4%) had a score of 0.5 or higher.",
+    "domain": "pmc.ncbi.nlm.nih.gov",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11622919",
+    "evidence_id": "q1-e3",
+    "question_id": "q1",
+    "claim": "In a rural field campaign study in northeast Nigeria, an AI abnormality score threshold of 0.30 or higher identified 14.5% of screened individuals with abnormal chest X-rays."
+   },
+   {
+    "number": 4,
+    "quote": "Where digital x-ray with artificial intelligence is suggestive of TB, manage as presumptive TB with chest x-ray interpreted by a trained clinician.",
+    "domain": "ntblcp.org.ng",
+    "source_url": "https://ntblcp.org.ng/content/uploads/2023/06/RAPID-ADVICE-ON-DIAGNOSIS-AND-TREATMENT-OF-CHILD-AND-ADOLESCENT-TUBERCULOSIS-IN-NIGERIA.pdf",
+    "evidence_id": "q2-e2",
+    "question_id": "q2",
+    "claim": "Where a digital X-ray with artificial intelligence yields results suggestive of tuberculosis, local guidance requires managing the case as presumptive TB with the chest X-ray interpreted by a trained clinician."
+   },
+   {
+    "number": 5,
+    "quote": "However, it cannot independently confirm the disease or establish whether the infection is drug-resistant.",
+    "domain": "nannews.ng",
+    "source_url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "evidence_id": "q3-e1",
+    "question_id": "q3",
+    "claim": "AI-supported chest X-ray screening cannot independently confirm tuberculosis or determine drug resistance."
+   },
+   {
+    "number": 6,
+    "quote": "“AI-supported chest X-ray screening cannot distinguish between drug-susceptible and drug-resistant TB. “Molecular diagnostic tests are required to establish whether a person has drug-susceptible or DR-TB,” Sheshi said.",
+    "domain": "nannews.ng",
+    "source_url": "https://nannews.ng/addressing-abujas-drug-resistant-tb-diagnosis-treatment-gaps",
+    "evidence_id": null,
+    "question_id": null,
+    "claim": null
+   }
+  ]
+ },
+ "summary": {
+  "status": "completed",
+  "questions_done": "3/3",
+  "evidence_verified": "6/8",
+  "citation_valid_rate": 1.0,
+  "report_issues": 0,
+  "rounds": 2,
+  "searches": 5,
+  "pages": 6,
+  "model_calls": {
+   "gemini-3.6-flash": 2,
+   "gemini-3.5-flash-lite": 24
+  },
+  "fallback_calls": 0,
+  "failed_model_calls": 4,
+  "input_tokens": 46149,
+  "output_tokens": 7196,
+  "tavily_credits": 6,
+  "errors": [],
+  "seconds": 432.7
+ },
+ "domains": [
+  "bioengineer.org",
+  "journals.plos.org",
+  "nannews.ng",
+  "ntblcp.org.ng",
+  "papers.miccai.org",
+  "pmc.ncbi.nlm.nih.gov"
+ ]
+}
